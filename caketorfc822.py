@@ -24,7 +24,7 @@ def cake_to_rfc822(smtp_from, smtp_to, msglist, date):
     containingmessage['From'] = smtp_from
     containingmessage['To'] = smtp_to
     containingmessage['Date'] = date
-    containingmessage['Subject'] = 'A CAKE encoded message.'
+    containingmessage['Subject'] = "It's a CAKE message, the subject is inside."
     containingmessage['Message-ID'] = _mutils.make_msgid()
     blurb = MIMEText("This is a CAKE encoded message.\n"\
                      "You need CAKE to read it.\n")
