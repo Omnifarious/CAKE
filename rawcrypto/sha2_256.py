@@ -56,7 +56,7 @@ class sha2_256(object):
         if len(args) > 1:
             raise TypeError("sha2_256() takes at most 1 argument (%d given)" %
                             len(args))
-        if (len(args) == 0) or (isinstance(args[0], str):
+        if (len(args) == 0) or isinstance(args[0], str):
             self.this = _SHA2_256()
             if len(args) > 0:
                 self.this.update(args[0])
