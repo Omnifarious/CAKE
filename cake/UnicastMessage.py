@@ -52,7 +52,7 @@ shared state between the source and destination aside from knowledge
 of the other's public key."""
     __slots__ = ('srcname', 'destname', 'srccookie', 'destcookie',
                  '_srcname', '_destname', '_srccookie', '_destcookie',
-                 '_msg', '__weakref__')
+                 '_msg')
     def __init__(self, msg_type,
                  srcname, destname,
                  srccookie, destcookie='\0'*6, encrypted=True):
