@@ -117,8 +117,8 @@ message categories.</p>
         anybody who wants to read them that make some global statement that's
         signed by someone's key.</p>
 
-        <p>If you want to privately send someone an assertion, there will be a
-        message in category 0,0,0 that allows you to enclose an assertion
+        <p>If you want to privately send someone an assertion, there will be
+        a message in category 0,0,0 that allows you to enclose an assertion
         inside an encrypted message to someone.</p>
       </td>
     </tr>
@@ -146,12 +146,15 @@ message categories.</p>
       <td class="bit">1</td>
       <td class="bit">1</td>
       <td rowspan="2" class="desc"><span>Multiple destination,
-        nonsession</span><p>These messages are for multicast messages not
-        associated with a pre-established session.  Multicast messages have
-        multiple recipients, but only one source.  The message types here are
-        intended to mirror the message types available in category 0,0,0.  For
-        the recipient, receiving a multicast message should be much like
-        receiving an ordinary unicast message.</td>
+        nonsession</span>
+
+        <p>These messages are for multicast messages not associated with a
+        pre-established session. Multicast messages have multiple recipients,
+        but only one source. The message types here are intended to mirror
+        the message types available in category 0,0,0. For the recipient,
+        receiving a multicast message should be much like receiving an
+        ordinary unicast message.</p>
+      </td>
     </tr>
     <tr>
       <td colspan="3"></td>
@@ -177,7 +180,7 @@ message categories.</p>
       <td class="bit">1</td>
       <td class="bit">1</td>
       <td rowspan="2" class="desc"><span>Experimental application
-        specific</span> 
+        specific</span>
 
         <p>These are for experimental message categories. I don't anticipate
         these ever being used for anything actually. I hope the already
