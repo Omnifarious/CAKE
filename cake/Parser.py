@@ -179,31 +179,25 @@ class Parser(object):
         self.fields.append(('expiretime', expiretime, s[40:48]))
         return buffer(s, 48)
     def _parseEncHeader(self, s):
-        from rawcrypto import CTRModeAES
-        from rawcrypto import shad_256
-        from rawcrypto import shad_384
-        destkey = _db.privateKey(self.msg.destname)
+        from cake.EncryptionHeader import EncryptionHeader
         if len(s) < 2:
             raise LengthError(len(s), 2)
         (lenenc, off) = _unpackcount_off(s)
         if (len(s) - off) < lenenc:
             raise LengthError((len(s) - off), lenenc)
-        fullenchdr = s[0:(off + lenenc)] # With the length,
-        s = buffer(s, off)
-        enchdr = s[0:lenenc]  # Now, without the length.
-        s = buffer(s, lenenc)
-        if len(enchdr) < 65:
+        if lenenc < 65:
             raise CryptographyError("Somehow, the encryption header is too "
                                     "short!")
-        hmacbytes = enchdr[-64:]
-        randbytes = enchdr[:-64]
-        randbytes = destkey.decryptData(randbytes)
-        keypieces = shad_384(randbytes).digest()
-        self.decryptor = CTRModeAES(keypieces[0:32], keypieces[32:])
-        hmacbytes = self.decryptor.decryptBytes(hmacbytes)
-        self.hmackey = shad_256(hmacbytes).digest()
+        fullenchdr = s[0:(off + lenenc)] # With the length,
+        s = buffer(s, off)
+        enchdrdata = s[0:lenenc]
+        s = buffer(s, lenenc)
+        enchdr = EncryptionHeader(self.msg.destname,
+                                  enchdrdata[0:-64], enchdrdata[-64:])
+        self.hmackey = enchdr.decrypted_hmackey
+        self.decryptor = enchdr.decryptor
         self.fields.append(('enchdr',
-                            (keypieces[0:32], keypieces[32:], self.hmackey),
+                            (enchdr.enckey, self.hmackey),
                             fullenchdr))  # Save that data for HMAC
         return s
     def _parseMessages(self, s):
@@ -246,25 +240,17 @@ class Parser(object):
             hmaccer = hmac(shad_256, self.hmackey)
         return s
     def _parseSignature(self, msghash, s, srcname):
-        from rawcrypto.Fortuna import Fortuna
+        from cake.Graphologist import Graphologist
         if len(s) < 3:
             raise LengthError(len(s), 3)
         (siglen, newoff) = _unpackcount_off(s)
         s = buffer(s, newoff)
         if len(s) < siglen:
             raise LengthError(len(s), siglen)
-        (sigtype, newoff) = _unpackcount_off(s)
-        if sigtype != 0:
-            raise _errors.CryptographyError("I only know how to handle type "\
-                                            "0 signatures, not type %d!" %\
-                                            sigtype)
-        sigdata = s[newoff:siglen]
+        sigdata = s[0:siglen]
         s = buffer(s, siglen)
-        sourcekey = _db.publicKey(srcname)
-        prng = Fortuna()
-        prng.seed(msghash)
-        msgsigrnd = prng.getRandomOctets(sourcekey.maxmsgdatabits // 8)
-        if not sourcekey.checkSignature(msgsigrnd, sigdata):
+        sigverifier = Graphologist(srcname)
+        if not sigverifier.verifySignature(msghash, sigdata):
             raise _errors.SignatureError()
         return s
 
