@@ -1,0 +1,130 @@
+# CAKE - Key Adressed Crypto Encapsulation reference protocol implementation
+# Copyright (C) 2004  Eric M. Hopper  <hopper@omnifarious.org>
+#
+# This program is free software; you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+# Place, Suite 330, Boston, MA 02111-1307 USA
+
+__copyright__ = intern(
+    """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
+Copyright (C) 2004  Eric M. Hopper  <hopper@omnifarious.org>
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+Place, Suite 330, Boston, MA 02111-1307 USA""")
+
+from __future__ import generators
+
+__version__ = '$Rev$'
+__date__ = '$Date$'
+__author__ = '$Author$'
+__verinfo__ = {
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
+
+import os
+import os.path
+import errno
+
+path = [ os.path.abspath('.') ]
+if os.environ.has_key('HOME'):
+    path.append(os.path.join(os.path.abspath(os.environ['HOME']), '.cake'))
+
+defaultnew = path[-1]
+
+def pubKeyLocations(name):
+    pjoin = os.path.join
+    nameext = name + '.pubkey'
+    for p in path:
+        yield pjoin(p, 'pubkeys', nameext)
+        yield pjoin(p, 'pubkeys', name)
+
+def privKeyLocations(name):
+    pjoin = os.path.join
+    nameext = name + '.prvkey'
+    for p in path:
+        yield pjoin(p, 'prvkeys', nameext)
+        yield pjoin(p, 'prvkeys', name)
+
+def newPubKeyLocation(name):
+    return os.path.join(defaultnew, 'pubkeys', name + '.pubkey')
+
+def newPrivKeyLocation(name):
+    return os.path.join(defaultnew, 'prvkeys', name + '.prvkey')
+
+def combineAssertLocations(namedict):
+    pjoin = os.path.join
+    for p in path:
+        retdict = dict()
+        for ditem in retdict.iteritems():
+            dtuple = tuple(ditem[1])
+            retdict[ditem[0]] = pjoin(p, 'asserts', *dtuple)
+        yield retdict
+
+import errno
+
+def _makepath(p, mode = 0775):
+    if p == '':
+        return
+    try:
+        os.mkdir(p)
+    except OSError, e:
+        if e.errno == errno.EEXIST:
+            return
+        elif e.errno == errno.ENOENT:
+            _makepath(os.path.dirname(p))
+            os.mkdir(p)
+        else:
+            raise
+    os.chmod(p, mode)
+
+def newAssertLocations(namedict):
+    pjoin = os.path.join
+    dirname = os.path.dirname
+    p = defaultnew
+    retdict = dict()
+    for ditem in namedict.iteritems():
+        dtuple = tuple(ditem[1])
+        fullname = pjoin(p, 'asserts', *dtuple)
+        retdict[ditem[0]] = fullname
+        _makepath(dirname(fullname))
+    return retdict
+
+from errors import SetupError
+
+def _mk_onecakedir(d):
+    try:
+        _makepath(d, 0700)
+    except EnvironmentError, e:
+        raise SetupError(e)
+
+def setup():
+    opath = os.path
+    pjoin = opath.join
+    cakehome = defaultnew
+    _mk_onecakedir(cakehome)
+    _mk_onecakedir(pjoin(cakehome, 'prvkeys'))
+    _mk_onecakedir(pjoin(cakehome, 'pubkeys'))
+    _mk_onecakedir(pjoin(cakehome, 'asserts'))
+
+setup()
