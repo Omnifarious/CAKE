@@ -49,6 +49,7 @@ import errors
 import config
 import errno
 import rfc3548
+import re
 from weakref import WeakValueDictionary
 
 def nameKey(key):
@@ -292,3 +293,23 @@ def fetchAsserts(cnr):
                    filteredlist.iterkeys())
     filteredlist = None
     return asrtlist
+
+def fetchPrivateKeyNames():
+    names = {}
+    osp = os.path
+    fnamestr = '<fname>'
+    fnamestr_esc = re.escape(fnamestr)
+    for p in config.privKeyLocations(fnamestr):
+        dr = osp.dirname(p)
+        if dr == '':
+            dr = '.'
+        fname = osp.basename(p)
+        fname = re.escape(fname)
+        fname = fname.replace(fnamestr_esc, '(?P<keyname>[A-Za-z0-7]{52})')
+        fnamere = re.compile('^' + fname + '$')
+        for dfname in os.listdir(dr):
+            m = fnamere.match(dfname)
+            if m:
+                keyname = rfc3548.a2b_base32(m.group('keyname'))
+                names[keyname] = osp.join(dr, dfname)
+    return names.keys()
