@@ -7,7 +7,7 @@
 // luck would have it, C++ has types like that too.  Here is defined a
 // nice translation between the two.
 
-%include my_std_string_1_3_19.i
+%include my_std_string.i
 
 %apply unsigned long { ::std::size_t, std::size_t }
 %apply std::string { octet_string }
