@@ -10,24 +10,8 @@ del sys
 del os
 del cryptopy
 
-def long_to_bin(lnum, pad):
-    l = []
-    while lnum > 0:
-        l.append(chr(lnum & 0xff))
-        lnum >>= 8
-    if (len(l) == 0) or ((len(l) % pad) != 0):
-        l.extend(list('\0' * (pad - len(l) % pad)))
-    l.reverse()
-    return ''.join(l)
-
-def bin_to_long(s):
-    l = 0L
-    for c in s:
-        l <<= 8
-        l |= ord(c)
-    return l
-
 from pract_crypto import PRNG
+from longconvert import packl as _packl
 
 class Fortuna(PRNG):
     import crypto.cipher.aes as aes
@@ -44,32 +28,31 @@ class Fortuna(PRNG):
     def seed(self, seed):
         if len(seed) != 32:
             raise ValueError("seed must be exactly 32 bytes long.")
-    def __next16(self):
-        enc_counter = self.aes.encryptBlock(long_to_bin(self.counter, 16))
-        self.counter += 1
-        return enc_counter
+        self.aes.setKey(seed)
+    def __getblocks(self, numblocks):
+        blocks = [None for i in xrange(0, numblocks)]
+        counter = self.counter
+        for i in xrange(0, numblocks):
+            enc_counter = self.aes.encryptBlock(_packl(counter, 16))
+            blocks[i] = enc_counter
+            counter += 1
+        self.counter = counter
+        return ''.join(blocks)
     def getRandomOctets(self, num_octets):
-        if (num_octets < 0):
-            raise ValueError("num_octets must be positive.")
+        if (num_octets <= 0):
+            raise ValueError("num_octets must be greater than 0.")
         if (num_octets > 2**20):
             num_octets = 2**20
-        result = []
-        while num_octets > 0:
-            result.extend(list(self.__next16()))
-            num_octets -= 16
-        if num_octets < 0:
-            newseed = result[num_octets:]
-            result[num_octets:] = []
-        else:
-            newseed = []
+        numblocks = (((num_octets % 16) != 0) and 3) or 2
+        numblocks += num_octets / 16
+        result = self.__getblocks(numblocks)
+        newseed = result[num_octets:]
+        result = result[:num_octets]
         if self.entropy_source and \
            (self.entropy_source.entropyEstimate() > 32) and \
            ((Fortuna.time() - self.last_seed) >= 0.1):
             newseed = self.entropy_source.getSeed(32)
             self.last_seed = Fortuna.time()
-        else:
-            newseed.extend(list(self.__next16()))
-            newseed.extend(list(self.__next16()))
         self.seed(newseed[0:32])
         return ''.join(result)
     def setEntropySource(self, entropy_source):
