@@ -57,7 +57,7 @@ class KeyAssertion(_Assertion):
     def __repr__(self):
         return '<CAKE KeyAssertion [ dropdead = %s, key = %s ]>' % \
                (_time.ctime(self._dropdead / 1000),
-                KeyName(self._key).printableName())
+                _KeyName(self._key).printableName())
 
     def getAssertionType(self):
         return 0
