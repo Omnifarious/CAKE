@@ -46,17 +46,17 @@ blocksize = 1
 digest_size = digestsize = _SHA2_512().digestSize()
 internal_blocksize = 128
 
-class sha2_512:
+class sha2_512(object):
     blocksize = 1
     digest_size = _SHA2_512().digestSize()
     digestsize = _SHA2_512().digestSize()
     internal_blocksize = 128
-    __slots__ = ('this')
+    __slots__ = ('this', '__weakref__')
     def __init__(self, *args):
         if len(args) > 1:
             raise TypeError("sha2_512() takes at most 1 argument (%d given)" %
                             len(args))
-        if (len(args) == 0) or (args[0].__class__ is ''.__class__):
+        if (len(args) == 0) or isinstance(args[0], str):
             self.this = _SHA2_512()
             if len(args) > 0:
                 self.this.update(args[0])
@@ -71,7 +71,7 @@ class sha2_512:
     def hexdigest(self):
         return self.this.getHexDigest()
     def update(self, s):
-        if not (s.__class__ is ''.__class__):
+        if not isinstance(s, str):
             raise TypeError("update() argument 1 must be a string")
         self.this.update(s)
 
