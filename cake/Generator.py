@@ -249,8 +249,9 @@ class Generator(object):
 def test():
     from cake.UnicastMessage import UnicastMessage
     import cake._testkeys as testkeys
+    import cake.db as db
     from cake.Parser import Parser
-    from cake.errors import VerificatinError
+    from cake.errors import VerificationError
     from cake.errors import SignatureError
     m = UnicastMessage(0, testkeys.privkeyname, testkeys.pubkeyname,
                        '123456')
@@ -271,10 +272,36 @@ def test():
     s2 = s[0:120] + '0' + s[121:]
     try:
         m2 = p.parseStr(s2)
-    except VerificatinError, e:
+    except VerificationError, e:
         p = Parser()
         pass
     s2 = s[0:395] + '0' + s[396:]
+    try:
+        m2 = p.parseStr(s2)
+    except SignatureError, e:
+        p = Parser()
+    # Finish UnicastMessage
+    from cake.KeyAssertion import KeyAssertion
+    from cake.AssertionMessage import AssertionMessage
+    import time
+    now = long(time.time() * 1000L)
+    ka = KeyAssertion(now + (30L * 366 * 24 * 60 * 60 * 1000), testkeys.pubkey)
+    m = AssertionMessage(ka.getAssertionType(), testkeys.privkeyname,
+                         now, now + (366L * 24 * 60 * 60 * 1000))
+    m.msg = ka
+    s = ''.join(Generator(m))
+    p = Parser()
+    m2 = p.parseStr(s)
+    print m
+    print m2
+    assert m.msg_type == m2.msg_type
+    assert m.msg_class == m2.msg_class
+    assert m.assertername == m2.assertername
+    assert m.starttime == m2.starttime
+    assert m.expiretime == m2.expiretime
+    assert m.msg.dropdead == m2.msg.dropdead
+    assert db.nameKey(m.msg.key) == db.nameKey(m2.msg.key)
+    s2 = s[0:120] + '0' + s[121:]
     try:
         m2 = p.parseStr(s2)
     except SignatureError, e:
