@@ -172,7 +172,6 @@ def addKey(key):
         keyfile = config.newPrivKeyLocation(asckeyname)
     else:
         raise TypeError("Unknown key type: %r" % key)
-    _mk_cakedirs()
     try:
         infiledata = file(keyfile, 'rb').read()
     except:
