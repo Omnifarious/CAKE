@@ -44,17 +44,14 @@ from urlparse import urlparse as _urlparse
 import time as _time
 from cake.Parser import Parser as _Parser
 from cake.CAKENIPMessage import CAKENIPRequest as _CAKENIPRequest
+import itertools
 
 def _timefilter(qryres, now):
-    parseStr = _Parser.parseStr
-    for fname in qryres:
-        am = parseStr(file(fname, 'rb').read())
-        (start, expire, url) = (am.starttime, am.expiretime, am.msg.url)
-        if (now >= expire):
-            continue
-        if (now < start):
-            continue
-        yield am
+    parser = _Parser()
+    mapi = itertools.imap(lambda x, p = parser.parseStr: (x,p(x)), qryres)
+    timefilter = lambda x,n=now:
+        (now < x[1].starttime) and (now >= x[1].expire)
+    return itertools.ifilter(timefilter, mapi)
 
 def transportsForDestinations(destknames, scheme=None, now=None, hints=None):
     now = now or long(_time.time() * 1000L)
