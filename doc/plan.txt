@@ -1,0 +1,28 @@
+Three layers
+
+First layer is a socket-like interface for application programs to
+use.
+
+The middle layer will be the main CAKE engine.  It'll do most of the
+work of checking sequence numbers and other similar things.
+
+The bottom layer is the transport layer, it will handle putting CAKE
+messages into whatever sort of packaging they need to go over some
+particular transport.
+
+Transport selection will happen by examining the available
+LocationAssertions for a key with some heuristic applied to decide which
+one is the best.
+
+If a message arrives from a particular key on a particular transport,
+that transport will be considered a good one for that key for some
+period of time.  This may depend on the transport, and our level of
+knowledge about that key.
+
+The mail application protocol has a specific provision for dealing with
+people who's transport (email) address we know, but who may not have a
+CAKE key, or have a CAKE key we don't know.
+
+Other application protocols may have a similar mechanism.
+
+For now, users will have to configure transport endpoints.
