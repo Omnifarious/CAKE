@@ -1,10 +1,38 @@
-# $Id$
-# $URL$
+"""This module contains functions for converting large non-negative
+integers to platform independent strings (byte arrays) and back again.
+
+The module divides large numbers into two categories.  The first is of
+arbitrary size, the second is intended to count something that
+actually exists.
+
+When you just want to take some random integer and encode it, use the functions for dealing with the first sort, which are:
+
+packl
+unpackl
+
+When you want to encode a message length, protocol number, type
+number, or some other value that's a count of something (like bytes,
+protocols or types), use these two functions:
+
+packcount
+unpackcount
+
+A count includes its own length in the encoding, whereas the encoding
+of a simple integer does not.  It is common to place a count of the
+bytes in an integer before the integer itself.  It's encouraged for a
+count that counts the size of another part of the message to always
+count octets, not bits or some other value."""
+
+_version = """$Id$
+$URL$"""
 
 from struct import pack as _pack
 from struct import unpack as _unpack
 
 def packl(lnum, pad = 1):
+    if lnum < 0:
+        raise RangeError("Cannot use packl to convert a negative integer "
+                         "to a string.")
     count = 0
     l = []
     while lnum > 0:
@@ -77,7 +105,8 @@ this function to encode the length of that encoding."""
         assert len(s) % 2 == 0
         countlen = len(s) // 2
         if countlen > 255:
-            raise RangeError("A count must take fewer than 4080 bits to represent!")
+            raise RangeError("A count must take fewer than 4080 bits to "
+                             "represent!")
         return chr(255) + chr(countlen) + s
 
 def unpackcount(s):
@@ -101,7 +130,8 @@ don't start with a valid count value."""
             raise ValueError("The passed in string isn't a valid count!")
         length += 2
         if length > len(s):
-            raise ValueError("The passed in string is too short, and isn't a valid count.")
+            raise ValueError("The passed in string is too short, and isn't "
+                             "a valid count.")
         count = unpackl(s[2:length])
         if count < 2**31:
             count = int(count)
