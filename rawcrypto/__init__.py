@@ -1,8 +1,10 @@
 _version = """$Id$
 $URL$"""
 
-from pract_crypto import RawRSAPublic
-from pract_crypto import RawRSAPrivate
+from pubkey import PublicKey
+from pubkey import PrivateKey
+from rsapubkey import PublicKey as RSAPublicKey
+from rsapubkey import PrivateKey as RSAPrivateKey
 import sechashes
 from hmac import hmac
 from CTRMode import CTRModeAES
