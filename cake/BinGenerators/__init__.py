@@ -49,6 +49,7 @@ import Message
 import AssertionMessage
 import UnicastMessage
 import CAKENIPMessage
+import LocationAssertion
 
 def Generate(ob):
     return _adlib.getAdapter(BinGenerator.BinGenerator, ob)

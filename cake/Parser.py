@@ -122,24 +122,38 @@ class Parser(object):
         restof_s = buffer(restof_s, newoff)
         if len(s) < msglen:
             raise LengthError(len(restof_s), msglen)
+        msgbuf = buffer(restof_s, 0, msglen)
         if self.msg.msg_type == 0:
-            self.msg.msg = self._parseKeyAssertion(restof_s, msglen)
+            self.msg.msg = self._parseKeyAssertion(msgbuf)
+        elif self.msg.msg_type == 1:
+            self.msg.msg = self._parseLocationAssertion(msgbuf)
         else:
-            self.msg.msg = str(restof_s[0:msglen])
+            self.msg.msg = str(msgbuf)
         restof_s = buffer(restof_s, msglen)
         msghash = shad_256(s[0:-len(restof_s)]).digest()
         self._parseSignature(msghash, restof_s, self.msg.assertername)
         msg = self.msg
         self.__init__()
         return msg
-    def _parseKeyAssertion(self, s, msglen):
+    def _parseKeyAssertion(self, s):
         from cake.KeyAssertion import KeyAssertion
-        if msglen < 9:
-            raise LengthError(msglen, 9)
+        if len(s) < 9:
+            raise LengthError(len(s), 9)
         dropdead = _unpack(">Q", buffer(s, 0, 8))[0]
         s = buffer(s, 8)
         key = _db.deserializeKey(str(s))
         return KeyAssertion(dropdead, key)
+    def _parseLocationAssertion(self, s):
+        from cake.LocationAssertion import LocationAssertion
+        import codecs
+        if len(s) < 1:
+            raise LengthError(len(s), 1)
+        url = codecs.getdecoder('utf-8')(s)[0]
+        try:
+            url = str(url)
+        except UnicodeError, e:
+            pass
+        return LocationAssertion(url)
     def _parseCAKENIPMessage(self, s):
         from cake.CAKENIPMessage import CAKENIPMessage
         if len(s) < 3:

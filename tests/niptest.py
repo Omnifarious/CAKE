@@ -44,6 +44,7 @@ import rfc3548
 import cake.db
 import time
 import cake.KeyAssertion
+import cake.LocationAssertion
 import cake.AssertionMessage
 import cake.CAKENIPMessage
 import cake.UnicastMessage
@@ -70,6 +71,9 @@ kam11.msg = ka1
 kam12 = cake.AssertionMessage.AssertionMessage(0, k2n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
 kam12.msg = ka1
 
+kaml = cake.AssertionMessage.AssertionMessage(0, k1n, long(time.time() * 1000L) - 1000L * 10L * 60L, long(time.time() * 1000L) + year // 6)
+kaml.msg = cake.LocationAssertion.LocationAssertion('mailto:hopper@omnifarious.org')
+
 ka2 = cake.KeyAssertion.KeyAssertion((time.time() * 1000L) + 30 * year, k2)
 kam22 = cake.AssertionMessage.AssertionMessage(0, k2n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
 kam22.msg = ka2
@@ -81,7 +85,7 @@ q2 = cake.CAKENIPMessage.CAKENIPRequest(k1n, False, (0L, 1L), (k2n,))
 
 cnpmb = cake.CAKENIPMessage.CAKENIPMessage()
 cnpmb.questions = (q1, q2)
-cnpmb.publicanswers = (kam11, kam22)
+cnpmb.publicanswers = (kam11, kam22, kaml)
 cnpmb.privateanswers = (kam12, kam21)
 cnpm = cake.UnicastMessage.UnicastMessage(0, k1n, k2n, '\0'*6)
 cnpm.msg = cnpmb
