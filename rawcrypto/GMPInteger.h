@@ -15,6 +15,7 @@
 #include <gmp.h>
 #include <string>
 #include <stdexcept>
+#include "cryptotypes.h"
 
 namespace eh {
 namespace gmp {
@@ -80,6 +81,20 @@ class Integer
    const Integer &operator =(const Integer &rhs);
    Integer(const Integer &rhs);
 };
+
+inline void toInteger(Integer &n, const pract_crypto::octet_string &str);
+const pract_crypto::octet_string to_octet_string(Integer &n);
+
+//-----------------------------inline functions--------------------------------
+
+inline void toInteger(Integer &n, const pract_crypto::octet_string &str)
+{
+   if(  str.size() <= 0  ){
+      mpz_set_ui(n.n(), 0U);
+   } else {
+      mpz_import(n.n(), str.size(), 1, 1, 0, 0, str.data());
+   }
+}
 
 } // namespace gmp
 } // namespace eh

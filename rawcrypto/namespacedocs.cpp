@@ -1,6 +1,10 @@
 /** \brief Stuff written by Eric Hopper
  */
 namespace eh {
+/** \brief Some classes for general cryptographic concepts and algorithms.
+ */
+namespace crypto {
+}
 /** \brief Some classes to implement ideas from <a href="http://www.macfergus.com/pc/">Practical Cryptography</a>.
  *
  * Practical Cryptography is authored by <a
