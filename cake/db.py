@@ -54,10 +54,16 @@ if os.environ.get('HOME'):
     path.append(os.path.join(os.environ['HOME'], '.cake'))
 
 def nameKey(key):
+    privkey = None
     if isinstance(key, _pubkey.PrivateKey):
+        privkey = key
         key = key.publicKey()
     packed = serializeKey(key)
-    return shad_256(packed).digest()
+    name = shad_256(packed).digest()
+    if privkey:
+        _privkeycache[name] = privkey
+    _pubkeycache[name] = key
+    return name
 
 def serializeKey(key):
     return longconvert.packcount(key.keytype) + key.serialize()
@@ -90,6 +96,7 @@ def publicKey(keyid):
             pubkey = deserializeKey(file(testname + '.pubkey', 'r').read())
         if pubkey:
             if nameKey(pubkey) != keyid:
+                BadKeyError = errors.BadKeyError
                 raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
                                   "the ID doesn't match the file name." % \
                                   (rfc3548.b2a_base32(nameKey(pubkey)),
@@ -98,7 +105,7 @@ def publicKey(keyid):
     if not pubkey:
         try:
             prvkey = privateKey(keyid)
-            pubkey = prvkey.getPublic()
+            pubkey = prvkey.publicKey()
             pubkey.thisown = 1
         except errors.BadPrivateKeyError:
             pass
@@ -126,6 +133,7 @@ def privateKey(keyid):
             privkey = deserializeKey(file(testname + '.prvkey', 'r').read())
         if privkey:
             if nameKey(privkey) != keyid:
+                BadKeyError = errors.BadKeyError
                 raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
                                   "the ID doesn't match the file name." % \
                                   (rfc3548.b2a_base32(nameKey(privkey)),
