@@ -90,8 +90,10 @@ void AES_CTR::setCounterInitial(const octet_string &ctr_start)
 
 const octet_string AES_CTR::getBlocks(::std::size_t n)
 {
+#ifndef NDEBUG
    const uint64_t old_lower = lower_;
    const ::std::size_t orig_n = n;
+#endif
    octet_string retval;
    if(  n > 0  ){
       char enc_out[64];
