@@ -71,7 +71,7 @@ class sha2_256(object):
     def hexdigest(self):
         return self.this.getHexDigest()
     def update(self, s):
-        if not isintance(s, str):
+        if not isinstance(s, str):
             raise TypeError("update() argument 1 must be a string")
         self.this.update(s)
 
