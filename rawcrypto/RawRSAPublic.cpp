@@ -17,6 +17,10 @@ class RawRSAPublic::Impl
 {
  public:
    Integer n_;
+   Integer sig_e_;
+   Integer enc_e_;
+
+   Impl() : sig_e_(3UL), enc_e_(5UL) { }
 };
 #endif
 
@@ -40,22 +44,22 @@ const octet_string RawRSAPublic::getN() const
 
 const octet_string RawRSAPublic::encryptData(const octet_string &data) const
 {
-   Integer e(getEncryptE());
+   Impl &impl_ = *pimpl_;
    Integer enc;
    Integer orig;
    toInteger(orig, data);
-   mpz_powm(enc.n(), orig.n(), e.n(), pimpl_->n_.n());
+   mpz_powm(enc.n(), orig.n(), impl_.enc_e_.n(), impl_.n_.n());
    return to_octet_string(enc);
 }
 
 const octet_string
 RawRSAPublic::decryptSignature(const octet_string &signature) const
 {
-   Integer e(getSignE());
+   Impl &impl_ = *pimpl_;
    Integer dec;
    Integer sig;
    toInteger(sig, signature);
-   mpz_powm(dec.n(), sig.n(), e.n(), pimpl_->n_.n());
+   mpz_powm(dec.n(), sig.n(), impl_.sig_e_.n(), impl_.n_.n());
    return to_octet_string(dec);
 }
 
