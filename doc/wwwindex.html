@@ -13,6 +13,13 @@ div.title {
 div.title span.meek {
    font-size: 0.8em;
 }
+dl.doc dt {
+   margin-left: 0.5em;
+   font-weight: bold;
+}
+dl.doc dd ul {
+   margin-left: -2em;
+}
   </style>
 </head>
 
@@ -48,13 +55,20 @@ the Internet</a></p>
 
 <p>Right now, I just have a collection of documents that aren't tied together
 especially well. Here's a nice list of them:</p>
-<ul>
-  <li><a href="basictypes.html">Basic types used in building CAKE
-  messages</a></li>
-  <li><a href="message_num.html">CAKE Message Numbers</a></li>
-  <li><a href="message_000.html">The family of single destination,
-    non-session messages</a></li>
-</ul>
+<dl class="doc">
+  <dt>CAKE protocol version 0</dt>
+    <dd><ul>
+        <li><a href="basictypes.html">Basic types used in building CAKE
+          messages</a></li>
+        <li><a href="message_num.html">CAKE Message Numbers</a></li>
+        <li><a href="message_000.html">The family of single destination,
+          non-session messages</a></li>
+      </ul>
+    </dd>
+  <dt>CAKE protocol version 1</dt>
+    <dd>I don't really have any documentation for this yet. Protocol version
+      1 only has some minor refinements over protocol 0.</dd>
+</dl>
 
 <p>I also have a <a href="http://www.cakem.net/mywiki">Wiki</a> I created for
 the project.</p>
