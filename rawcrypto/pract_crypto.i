@@ -77,13 +77,6 @@ class RawRSAPrivate
 
    //! Create a new private key from a source of random numbers.
    static RawRSAPrivate *newRandomKey(PRNG &prng);
-
-%pythoncode %{
-    def __getstate__(self):
-       return (self.getP(), self.getQ())
-    def __setstate__(self, state):
-       self.__init__(state[0], state[1])
-%}
 };
 
 class RawRSAPublic
@@ -107,13 +100,6 @@ class RawRSAPublic
 
    const octet_string decryptSignature(const_oct &signature) const;
    const octet_string encryptData(const_oct &data) const;
-
-%pythoncode %{
-    def __getstate__(self):
-       return self.getN()
-    def __setstate__(self, state):
-       self.__init__(state)
-%}
 };
 
 class SHA2_256
