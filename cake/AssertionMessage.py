@@ -1,6 +1,6 @@
-__version__ = '$Rev$'
-__date__ = '$Date$'
-__author__ = '$Author$'
+__version__ = '$Rev$'[6:-2]
+__date__ = '$Date$'[7:-2]
+__author__ = '$Author$'[9:-2]
 __verinfo__ = {
     'URL': '$URL$',
     'Id': '$Id$'
