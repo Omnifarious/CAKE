@@ -11,6 +11,7 @@
 #include "SHA2_384.h"
 #include "SHA2_512.h"
 #include "PRNG.h"
+#include "AES_CTR.h"
 
 // Import all of the types used in the interface into the global namespace of
 // this translation unit.
@@ -21,6 +22,7 @@ using ::eh::pract_crypto::SHA2_256;
 using ::eh::pract_crypto::SHA2_384;
 using ::eh::pract_crypto::SHA2_512;
 using ::eh::pract_crypto::PRNG;
+using ::eh::pract_crypto::AES_CTR;
 
 typedef const octet_string const_oct;
 typedef const_oct &const_oct_ref;
@@ -43,6 +45,14 @@ typedef const_oct &const_oct_ref;
     $1 = reinterpret_cast<uint8_t *>(PyString_AsString($input));
     $2 = PyString_Size($input);
 };
+
+%typemap(in) uint64_t {
+   $1 = PyLong_AsUnsignedLongLong($input);
+}
+
+%typemap(out) uint64_t {
+   $result = PyLong_FromUnsignedLongLong($1);
+}
 
 class RawRSAPrivate
 {
@@ -148,4 +158,20 @@ class PRNG
    virtual void completeSeed(const_oct &theseed);
 
    virtual octet_string getRandomOctets(::std::size_t num_octets);// = 0;
+};
+
+class AES_CTR
+{
+ public:
+   AES_CTR();
+
+   void setKey(const_oct &key);
+
+   void setCounterInitial(const_oct &ctr_start);
+   void setCounterUpper(uint64_t upper_half);
+   void setCounterLower(uint64_t lower_half);
+   uint64_t getCounterUpper() const;
+   uint64_t getCounterLower() const;
+
+   const octet_string getBlocks(unsigned int n);
 };
