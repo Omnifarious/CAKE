@@ -48,6 +48,7 @@ import struct as _struct
 import cake.db as _db
 
 class Generator(object):
+    __copyright__ = __copyright__
     def __init__(self, message):
         if not isinstance(message, _Message):
             raise TypeError("message must be of type %s" % _Message)
@@ -177,9 +178,24 @@ class Generator(object):
         outstr = None
         outlen = 0
         yield self._wrapBlock(parmlist)
-    def generateSignature(self, msghash):
+    def generateAssertionHeader(self):
+        return ''.join((self._msg.assertername,
+                        _struct.pack('>QQ',
+                                     self._msg.starttime,
+                                     self._msg.expiretime)))
+    def generateAssertionData(self):
+        msg = self._msg.msg
+        if msg is None:
+            raise ValueError("Can't output an assertion message with no "
+                             "body.")
+        from cStringIO import StringIO
+        outstr = StringIO()
+        outstr.write(_longconvert.packcount(len(msg)))
+        outstr.write(msg)
+        return outstr.getvalue()
+    def generateSignature(self, msghash, signername):
         from rawcrypto.Fortuna import Fortuna
-        sourcekey = _db.privateKey(self._msg.srcname)
+        sourcekey = _db.privateKey(signername)
         prng = Fortuna()
         prng.seed(msghash)
         sigrnd = prng.getRandomOctets(sourcekey.maxmsgdatabits // 8)
@@ -208,7 +224,21 @@ class Generator(object):
                 hasher.update(d)
                 yield d
         d = None
-        yield self.generateSignature(hasher.digest())
+        yield self.generateSignature(hasher.digest(), self._msg.srcname)
+    def _next_assert(self):
+        from rawcrypto import shad_256
+        hasher = shad_256()
+        d = self.generateMessage()
+        hasher.update(d)
+        yield d
+        d = self.generateAssertionHeader()
+        hasher.update(d)
+        yield d
+        d = self.generateAssertionData()
+        hasher.update(d)
+        yield d
+        d = None
+        yield self.generateSignature(hasher.digest(), self._msg.assertername)
     def _next_assert(self):
         d = self.generateMessage()
         yield d
@@ -217,8 +247,8 @@ class Generator(object):
             msgclass = self._msg.msg_class
             if msgclass == _Message.CLS_UNICAST:
                 self.gen = self._next_unicast()
-#            elif msgclass == _Message.CLS_ASSERT:
-#                self.gen = self._next_assert()
+            elif msgclass == _Message.CLS_ASSERT:
+                self.gen = self._next_assert()
             else:
                 raise NotImplementedError("Not sure how to handle %s messages "\
                                           "yet." % \
