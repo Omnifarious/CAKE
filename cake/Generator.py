@@ -274,8 +274,6 @@ def test():
     s = ''.join(Generator(m))
     p = Parser()
     m2 = p.parseStr(s)
-    print m
-    print m2
     assert m.msg_type == m2.msg_type
     assert m.msg_class == m2.msg_class
     assert m.assertername == m2.assertername
