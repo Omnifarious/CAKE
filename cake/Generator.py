@@ -54,7 +54,9 @@ class Generator(object):
         fields.append(('destname', data[1]))
         fields.append(('srccookie', data[2]))
         fields.append(('destcookie', data[3]))
-        return ''.join(data)
+        s = ''.join(data)
+        assert len(s) == (32 + 32 + 6 + 6)
+        return s
     def generateEncryptionHeader(self):
         from rawcrypto import prng
         from rawcrypto import CTRModeAES
@@ -70,6 +72,7 @@ class Generator(object):
                 randbytes = firstc + randbytes[1:]
         else:
             randbytes = prng.getRandomOctets(keybits // 8)
+        randbytes = randbytes.lstrip('\0')  # Strip leading 0s.
         hmacbytes = prng.getRandomOctets(64)
         keypieces = shad_384(randbytes).digest()
         self.hmackey = shad_256(hmacbytes).digest()
@@ -91,6 +94,7 @@ class Generator(object):
         if hmaccer:
             hmaccer.update(outlenstr)
             hmaccer.update(outdata)
+            outdata = self.encryptor.encryptBytes(outdata)
             outhmac = self.encryptor.encryptBytes(hmaccer.digest())
             outdata = ''.join((outlenstr, outdata, outhmac))
         else:
@@ -109,16 +113,14 @@ class Generator(object):
             outlen += len(m)
             outstr.write(m)
             if outlen >= 1000:
-                parmlist = [self.encryptor.encryptBytes(outstr.getvalue()),
-                            outlen, hmaccer]
+                parmlist = [outstr.getvalue(), outlen, hmaccer]
                 outstr = StringIO()
                 outlen = 0
                 hmaccer = hmac(shad_256, self.hmackey)
                 yield self._wrapBlock(parmlist)
                 parmlist = None
         assert outlen < 1000
-        parmlist = [self.encryptor.encryptBytes(outstr.getvalue()),
-                    outlen, hmaccer]
+        parmlist = [outstr.getvalue(), outlen, hmaccer]
         outstr = None
         outlen = 0
         hmaccer = None
