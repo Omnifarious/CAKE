@@ -31,8 +31,6 @@ using ::eh::pract_crypto::octet_string;
 class RawRSAPrivate
 {
  public:
-   RawRSAPrivate(const_oct_ref p, const_oct_ref q,
-                 const_oct_ref d_sign, const_oct_ref d_decrypt);
    RawRSAPrivate(const_oct_ref p, const_oct_ref q);
    virtual ~RawRSAPrivate();
 
