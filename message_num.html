@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+      "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>CAKE Message Types</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <style type="text/css">
+table {
+   border-collapse: collapse;
+}
+td {
+   padding: 0.2em 0.3em 0.2em 0.3em;
+}
+thead {
+   border-style: solid;
+   border-width: 3px;
+   border-left-width: thin;
+   border-right-width: thin;
+   font-weight: bold;
+}
+td.bit {
+   height: 1.5em;
+}
+td.desc {
+   vertical-align: top;
+   text-align: left;
+   padding-top: 0.1em;
+   padding-bottom: 0.3em;
+}
+td.desc > span:first-child {
+   font-size: 1.1em;
+   font-weight: bold;
+}
+td.desc p {
+   padding-bottom: 0;
+   margin-bottom: 0;
+}
+td.reserved {
+   vertical-align: center;
+   text-align: left;
+   padding-top: 0;
+   padding-bottom: 0;
+   font-size: 2.5em;
+   font-weight: bold;
+}
+  </style>
+</head>
+
+<body>
+<p>Since CAKE message type numbers are counts, which can get to be pretty
+large, information that divides message types into various categories are
+stored in the low bits of the message number instead of the high bits as is
+traditionally done in other protocols in which bits actually matter.</p>
+
+<p>A CAKE message type number's trailing 4 bits are layed out like this:</p>
+
+<table border="1">
+  <tbody>
+    <tr>
+      <td>Remaining bits</td>
+      <td>Bits 3-1</td>
+      <td>Bit 0</td>
+    </tr>
+    <tr>
+      <td>Specific to the message category</td>
+      <td>Message category</td>
+      <td>Encryption flag (0 means encrypted)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The message category bits (bits 3, 2, and 1) have specify the follow
+message categories.</p>
+
+<table border="1">
+  <thead align="center">
+    <tr>
+      <td colspan="3">Message Category bit #</td>
+      <td rowspan="2">Category name and description</td>
+    </tr>
+    <tr style="font-weight: bold">
+      <td>3</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td rowspan="2" class="desc"><span>Single destination,
+        nonsession</span>
+
+        <p>Lots and lots of blather designed to take up lots of space in the
+        table to see what the layout algorithm does with it. I hope this
+        takes up lots of horizontal space and many lines because I'd like to
+        see what happens when this cell expands on both directions.</p>
+
+        <p>If I put in two paragraphs, it's even more like to expand
+        vertically, don't you think?</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+      <td rowspan="2" class="desc"><span>Assertion</span>
+
+        <p>None of these messages will ever have an encryption flag of 0.
+        None of them are encrypted. Assertions are intended as messages to
+        anybody who wants to read them that make some global statement that's
+        signed by someone's key.</p>
+
+        <p>If you want to privately send someone an assertion, there will be a
+        message in category 0,0,0 that allows you to enclose an assertion
+        inside an encrypted message to someone.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+      <td rowspan="2" class="desc"><span>Session establishment and
+        continuation</span>
+
+        <p>These messages are for establishing continuing sessions that have
+        various properties. Sessions require more state to be shared between
+        participants, but are often more efficient, more reliable, more
+        secure, or some combination thereof.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td rowspan="2" class="desc"><span>Multiple destination,
+        nonsession</span><p>These messages are for multicast messages not
+        associated with a pre-established session.  Multicast messages have
+        multiple recipients, but only one source.  The message types here are
+        intended to mirror the message types available in category 0,0,0.  For
+        the recipient, receiving a multicast message should be much like
+        receiving an ordinary unicast message.</td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td rowspan="3" class="reserved">Reserved</td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td rowspan="2" class="desc"><span>Experimental application
+        specific</span> 
+
+        <p>These are for experimental message categories. I don't anticipate
+        these ever being used for anything actually. I hope the already
+        defined categories is sufficient.</p>
+
+        <p>If this proves to be needed, it will only be used temporarily,
+        until the exact nature of the new category is nailed down. Then it
+        will be added to the main protocol under an official category.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>
