@@ -49,24 +49,21 @@ class RSAPublicKey
     * symmetric key.  The other side will be expected to decrypt the bitstring,
     * then hash it to obtain the symmetric key.
     */
-   virtual void createSymmetricKey(unsigned int bits,
-                                   octet_string &key,
-                                   octet_string &encrypted_key) const;
+   void createSymmetricKey(unsigned int bits,
+                           octet_string &key,
+                           octet_string &encrypted_key) const;
 
+ protected:
    /** \brief Create a digital signature using the algorithm from Practical Cryptography
-    * @param msgid A hash of the message who's signature is to be verified.
+    * @param msg_prng A PRNG seeded with the hash of the message who's signature is to be verified.
     * @param signature The signature data to be check the msgid against.
     * @return true if the signature matches, false otherwise.
     *
-    * This differs from verifySignature (hidden in this class) in that it uses
-    * the algorithm from Practical Cryptography.  This uses the
-    * <code>msgid</code> as a seed for a cryptographically secure random number
-    * generator, then generates a random number and verifies that
+    * This uses the provided PRNG to generate a random number and verifies that
     * <code>signature</code> decrypts (using the public signature exponent) to
     * the same random number.
     */
-   bool verifySignature_PC(const octet_string &msgid,
-                           const octet_string &signature) const;
+   bool verifySignature_PC(PRNG &msg_prng, const octet_string &signature) const;
 
  private:
    class Impl;

@@ -9,6 +9,7 @@
 #endif
 
 #include "PCRSAPublic.h"
+#include "PCPRNG.h"
 #include "GMPInteger.h"
 
 namespace eh {
@@ -69,6 +70,13 @@ RSAPublicKey::~RSAPublicKey()
 {
    delete pimpl_;
    const_cast<Impl *&>(pimpl_) = 0;
+}
+
+void RSAPublicKey::createSymmetricKey(unsigned int bits,
+                                      octet_string &key,
+                                      octet_string &encrypted_key) const
+{
+   assert(bits < keybits_);
 }
 
 } // namespace pract_crypto
