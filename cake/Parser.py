@@ -155,7 +155,7 @@ class Parser(object):
             url = str(url)
         except UnicodeError, e:
             pass
-        return LocationAssertion(url)
+        return LocationAssertion(keyname, url)
     def _parseCAKENIPMessage(self, s):
         from cake.CAKENIPMessage import CAKENIPMessage
         if len(s) < 3:
