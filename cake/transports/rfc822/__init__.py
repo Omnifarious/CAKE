@@ -142,6 +142,7 @@ def pureCAKEMessage(msglist, smtp_from, smtp_to = None):
 
 def partialCAKEMessage(msglist, smtp_from, smtp_to, mailmsg = None):
     msglist = tuple(msglist)
+    cakefrom = None
     for msg in msglist:
         if not isinstance(msg, _cMessage):
             raise TypeError("msglist must be a list of %r" % _cMessage)
@@ -160,26 +161,27 @@ def partialCAKEMessage(msglist, smtp_from, smtp_to, mailmsg = None):
         mailmsg = _cMailMessage(mailmsg)
     if isinstance(mailmsg, _cMailMessage):
         mailmsg = mailmsg.mailmsg
-    containingmessge = _eMMessage()
-    containingmessge['From'] = _eUtils.formataddr(('', smtp_from))
-    containingmessge['To'] = _eUtils.formataddr(('', smtp_to))
-    containingmessge['Date'] = mailmsg.get('Date',
+    containingmessage = _eMMessage()
+    containingmessage['From'] = _eUtils.formataddr(('', smtp_from))
+    containingmessage['To'] = _eUtils.formataddr(('', smtp_to))
+    containingmessage['Date'] = mailmsg.get('Date',
                                            _eUtils.formatdate(localtime = True))
-    containingmessge['Message-ID'] = mailmsg.get('Message-ID',
+    containingmessage['Message-ID'] = mailmsg.get('Message-ID',
                                                  _eUtils.make_msgid())
-    containingmessge['Subject'] = mailmsg.get('Subject',
+    containingmessage['Subject'] = mailmsg.get('Subject',
                                               'A clear CAKE message.')
-    containingmessge.attach(_eMText(
+    containingmessage.attach(_eMText(
         "This is a message sent by someone using CAKE.  Using CAKE prevents\n"\
         "forged email and spam, but both sides have to use it in order for\n"\
         "it to work.  Please consider using CAKE yourself, it's freely\n"\
         "downloadable from http://www.cakem.net/\n",
         _charset='iso-8859-1'))
-    containingmessage.attach(_eMsgMessage(_eMsgMessage))
+    containingmessage.attach(_eMsgMessage(mailmsg))
     cakemessages = _eMMessage()
     for msg in msglist:
-        xcakemsg = _MIMEBase('application', 'x-cake')
-        xcakemsg.set_payload(''.join(_ckgen(message)))
+        xcakemsg = _eMBase('application', 'x-cake')
+        xcakemsg.set_payload(''.join(_ckgen(msg)))
         _eEncoders.encode_base64(xcakemsg)
         cakemessages.attach(xcakemsg)
     containingmessage.attach(cakemessages)
+    return containingmessage
