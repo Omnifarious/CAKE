@@ -53,10 +53,11 @@ preclude their representation in other formats, though the exact details of
 such representations are not described in this document. All implementations
 <strong>must</strong> understand the binary representation.</p>
 
-<p>The reason a binary representation was chosen as canonical is that
+<p>The reason I've chosen a binary representation as canonical is that
 cryptography requires that messages in transit retain their precise forms.
-Changes in whitespacing or character encoding defeat digital signature and
-message authentication algorithms designed to encure message integrity.</p>
+Changes in whitespace or character encoding defeat digital signature and
+message authentication algorithms that are designed to ensure message
+integrity.</p>
 
 <h2>Brief, explanatory descriptions</h2>
 <dl class="typelist">
@@ -64,9 +65,9 @@ message authentication algorithms designed to encure message integrity.</p>
     <dd><p>A <em>count</em> is a positive integer of limited size. The limit
       on the size of a <em>count</em> is quite large, and should be large
       enough that you could concievably use it to count all of the subatomic
-      particles in the visible universe. The limited size was considered
-      acceptable as a <em>count</em> is supposed to be a count of something
-      that exists. It is not meant to represent any arbitrary number.</p>
+      particles in the visible universe. The limited size is acceptable as a
+      <em>count</em> is supposed to be a count of something that exists. It
+      is not meant to represent any arbitrary number.</p>
       <a href="#count_detail">Link to octet-by-octet description</a></dd>
   <dt><a id="key_name">key name</a></dt>
     <dd><p>A key name is a fixed length string of octets holding the unique
@@ -89,9 +90,9 @@ message authentication algorithms designed to encure message integrity.</p>
 <p>A <em>count</em> is a positive integer of limited size. The limit on the
 size of a <em>count</em> is quite large, and should be large enough that you
 could concievably use it to count all of the subatomic particles in the
-visible universe. The limited size was considered acceptable as a
-<em>count</em> is supposed to be a count of something that exists. It is not
-meant to represent any arbitrary number.</p>
+visible universe. The limited size is acceptable as a <em>count</em> is
+supposed to be a count of something that exists. It is not meant to represent
+any arbitrary number.</p>
 
 <p><em>count</em>s are encoded rather strangely to minimize their length.
 There are three main ways of encoding a <em>count</em>, and they are each
@@ -120,7 +121,7 @@ good for a particular range of <em>count</em> values.</p>
         the most complex encoding. Here is some psuedocode showing how the
         octets (in <code>count_octets</code> produce the <em>count</em> value
         (in <code>count_value</code>):</p>
-        <pre>upper_5bits %lt;- count_octets[0] - 223
+        <pre>upper_5bits &lt;- count_octets[0] - 223
 lower_8bits &lt;- count_octets[1]
 count_value = (upper_5bits * 256) + lower_8bits + 223</pre>
         <br />
