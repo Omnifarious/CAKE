@@ -145,12 +145,9 @@ class Generator(object):
         for d in self.generateData():
             hasher.update(d)
             yield d
+        d = None
         yield self.generateSignature(hasher.digest())
     def next(self):
         if self.gen is None:
             self.gen = self._next()
-        try:
-            return self.gen.next()
-        except:
-            self.gen = None
-            raise
+        return self.gen.next()
