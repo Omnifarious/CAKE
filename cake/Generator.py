@@ -43,6 +43,9 @@ __version__ = {
     }
 
 from Message import Message as _Message
+from KeyAssertion import KeyAssertion as _KeyAssertion
+from Assertion import Assertion as _Assertion
+from cakeutils import fullname as _fullname
 import longconvert as _longconvert
 import struct as _struct
 import cake.db as _db
@@ -188,11 +191,20 @@ class Generator(object):
         if msg is None:
             raise ValueError("Can't output an assertion message with no "
                              "body.")
-        from cStringIO import StringIO
-        outstr = StringIO()
-        outstr.write(_longconvert.packcount(len(msg)))
-        outstr.write(msg)
-        return outstr.getvalue()
+        if isinstance(msg, _Assertion):
+            return self.generateAssertionDataFromAssertion(msg)
+        else:
+            from cStringIO import StringIO
+            outstr = StringIO()
+            outstr.write(_longconvert.packcount(len(msg)))
+            outstr.write(msg)
+            return outstr.getvalue()
+    def generateAssertionDataFromAssertion(self, assertion):
+        if not isinstance(assertion, _KeyAssertion):
+            raise TypeError("I don't know how to handle Assertion messages "\
+                            "of type %s" % _fullname(assertion))
+        return ''.join((_struct.pack('>Q', assertion.dropdead),
+                        _db.serializeKey(assertion.key)))
     def generateSignature(self, msghash, signername):
         from rawcrypto.Fortuna import Fortuna
         sourcekey = _db.privateKey(signername)
