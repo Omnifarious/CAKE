@@ -9,13 +9,14 @@ __version__ = {
 from Message import Message as _Message
 from Assertion import Assertion as _Assertion
 from cakeutils import fullname
+import cake.db as _db
 import time as _time
+import rfc3548
 
 class AssertionMessage(_Message):
     "A message that's for anybody who gets it.  The message represents an\n"
     "assertion signed by one or more keys."
-    __slots__ = ('assertername', 'starttime', 'expiretime', 'msg',
-                 '_assertername', '_starttime', '_expiretime', '_msg')
+    __slots__ = ('_assertername', '_starttime', '_expiretime', '_msg')
     def __init__(self, msg_type, assertername, starttime, expiretime):
         _Message.__init__(self, msg_type, encrypted = False)
         self.assertername = assertername
@@ -41,7 +42,7 @@ class AssertionMessage(_Message):
         self._msg = msg
     def getMessage(self):
         return self._msg
-    def setAasserterName(self, assertername):
+    def setAsserterName(self, assertername):
         if (not isinstance(assertername, str)) or (len(assertername) != 32):
             raise TypeError("assertername must be a 32 character string.")
         self._assertername = assertername
@@ -61,8 +62,9 @@ class AssertionMessage(_Message):
         self._expiretime = expiretime
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
-        return '<CAKE AssertionMessage [ %s, %s -> %s, %s ]>' % \
+        return "<CAKE AssertionMessage [ %s, '%s', %s -> %s, %s ]>" % \
                      (msgrepr,
+                      rfc3548.b2a_base32(self.assertername),
                       _time.ctime(self._starttime / 1000.0),
                       _time.ctime(self._expiretime / 1000.0),
                       repr(self._msg and \
@@ -72,6 +74,9 @@ class AssertionMessage(_Message):
 
     msg_class = property(lambda x: _Message.CLS_ASSERT, None, None,
                          _Message.msg_class.__doc__)
+    assertername = property(lambda x: x._assertername, setAsserterName, None,
+                            "The key that signs this assertion, who's owner "\
+                            "is declaring the assertion to\nbe true.")
     starttime = property(lambda x: x._starttime, setStartTime, None,
                          "The time at which the assertion starts being true.")
     expiretime = property(lambda x: x._expiretime, setExpireTime, None,

@@ -203,8 +203,10 @@ class Generator(object):
         if not isinstance(assertion, _KeyAssertion):
             raise TypeError("I don't know how to handle Assertion messages "\
                             "of type %s" % _fullname(assertion))
-        return ''.join((_struct.pack('>Q', assertion.dropdead),
-                        _db.serializeKey(assertion.key)))
+        dropdeadstr = _struct.pack('>Q', assertion.dropdead)
+        serkey = _db.serializeKey(assertion.key)
+        return ''.join((_longconvert.packcount(len(dropdeadstr) + len(serkey)),
+                        dropdeadstr, serkey))
     def generateSignature(self, msghash, signername):
         from rawcrypto.Fortuna import Fortuna
         sourcekey = _db.privateKey(signername)
