@@ -4,6 +4,10 @@
 
 // For a log, see svn-ChangeLog.txt
 
+#ifdef __GNUG__
+#  pragma implementation "RawRSAPublic.h"
+#endif
+
 #include "RawRSAPublic.h"
 #include "GMPInteger.h"
 
