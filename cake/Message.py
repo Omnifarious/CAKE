@@ -15,7 +15,7 @@ class Message(object):
     CLS_EXPERIMENTAL = 7
     classcode = {}
 
-    def __init__(self, msg_type, encrypted=True, protocol=0):
+    def __init__(self, msg_type, encrypted=True, protocol=1):
         self.protocol = protocol
         self.msg_type = msg_type
         self.encrypted = encrypted

@@ -17,8 +17,8 @@ class Generator(object):
     def __init__(self, message):
         if not isinstance(message, _Message):
             raise TypeError("message must be of type %s" % _Message)
-        if message.protocol != 0:
-            raise TypeError("I only know how to handle protocol 0 messages.")
+        if message.protocol != 1:
+            raise TypeError("I only know how to handle protocol 1 messages.")
         if message.msg_class is None:
             raise TypeError("I can't handle messages of no class.")
         self._msg = message
