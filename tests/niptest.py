@@ -74,7 +74,7 @@ kam12 = cake.AssertionMessage.AssertionMessage(0, k2n, now - year // 6, now + 2 
 kam12.msg = ka1
 
 kaml = cake.AssertionMessage.AssertionMessage(0, k1n, long(time.time() * 1000L) - 1000L * 10L * 60L, long(time.time() * 1000L) + year // 6)
-kaml.msg = cake.LocationAssertion.LocationAssertion('mailto:hopper@omnifarious.org')
+kaml.msg = cake.LocationAssertion.LocationAssertion(k1n, 'mailto:hopper@omnifarious.org')
 
 now += 1
 ka2 = cake.KeyAssertion.KeyAssertion(now + 30 * year, k2)

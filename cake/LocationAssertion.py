@@ -44,15 +44,18 @@ from rawcrypto import PublicKey as _PublicKey
 from rawcrypto import PrivateKey as _PrivateKey
 from cake.Assertion import Assertion as _Assertion
 from urlparse import urlparse as _urlparse
+import rfc3548
 
 class LocationAssertion(_Assertion):
-    __slots__ = ('_url')
+    __slots__ = ('_url', '_keyname')
 
-    def __init__(self, url):
+    def __init__(self, keyname, url):
+        self.keyname = keyname
         self.url = url
 
     def __repr__(self):
-        return '<CAKE LocationAssertion [ url = %r ]>' % self._url
+        return '<CAKE LocationAssertion [ %s @ url = %r ]>' % \
+               (rfc3548.b2a_base32(self._keyname), self._url)
 
     def getAssertionType(self):
         return 1
@@ -65,5 +68,15 @@ class LocationAssertion(_Assertion):
         tp = _urlparse(url)
         self._url = url
 
+    def setKeyname(self, keyname):
+        if not (isinstance(keyname, str) or (len(str) != 32)):
+            raise TypeError('keyname must be a 32 character string.')
+        self._keyname = keyname
+
+    def getKeyNamesAbout(self):
+        return (self._keyname,)
+
     url = property(lambda x: x._url, setURL, None,
                    "The URL describing the location of a CAKE entitiy.")
+    keyname = property(lambda x: x._keyname, setKeyname, None,
+                       "The key that's located at the URL.")

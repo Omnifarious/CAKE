@@ -146,8 +146,10 @@ class Parser(object):
     def _parseLocationAssertion(self, s):
         from cake.LocationAssertion import LocationAssertion
         import codecs
-        if len(s) < 1:
+        if len(s) < 33:
             raise LengthError(len(s), 1)
+        keyname = s[0:32]
+        s = buffer(s, 32)
         url = codecs.getdecoder('utf-8')(s)[0]
         try:
             url = str(url)

@@ -58,7 +58,7 @@ class LocationAssertion(Assertion):
         if not assertion:
             raise StopIteration()
         location = assertion.url.encode('utf-8')
-        lenstr = _longconvert.packcount(len(location))
-        return ''.join((lenstr, location))
+        lenstr = _longconvert.packcount(len(assertion.keyname) + len(location))
+        return ''.join((lenstr, assertion.keyname, location))
 
 _adlib.addAdapter(BinGenerator, _LocationAssertionType, LocationAssertion)
