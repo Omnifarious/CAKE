@@ -8,3 +8,6 @@ __version__ = {
 
 from nonsession import createFullMessage
 from nonsession import deconstructFullMessage
+
+from Message import Message
+from UnicastMessage import UnicastMessage
