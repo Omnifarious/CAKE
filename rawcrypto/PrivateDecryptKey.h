@@ -17,7 +17,7 @@
 namespace eh {
 namespace crypto {
 
-/** \class PublicDecryptKey
+/** \class PrivateDecryptKey
  * \brief An interface class for private keys capable of decrypting information.
  */
 class PrivateDecryptKey
@@ -44,6 +44,7 @@ class PrivateDecryptKey
     * bit of your encrypted data, this function won't detect it.
     */
    virtual const octet_string decryptBits(const octet_string &bits) = 0;
+
  private:
    // Make these private like a good abstract base class should.
    PrivateDecryptKey(const PrivateDecryptKey &);
