@@ -236,7 +236,7 @@ class Parser(object):
             msghmac = self.decryptor.decryptBytes(s[0:32])
             s = buffer(s, 32)
             if msghmac != hmaccer.digest():
-                raise _errors.VerificatinError()
+                raise _errors.VerificationError()
             hmaccer = hmac(shad_256, self.hmackey)
         return s
     def _parseSignature(self, msghash, s, srcname):

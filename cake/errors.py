@@ -52,10 +52,10 @@ class SignatureError(CryptographyError):
     def __init__(self, msg = None):
         CryptographyError.__init__(self, (msg or SignatureError.__doc__))
 
-class VerificatinError(CryptographyError):
+class VerificationError(CryptographyError):
     "A message has a bad HMAC."
     def __init__(self, msg = None):
-        CryptographyError.__init__(self, (msg or VerificatinError.__doc__))
+        CryptographyError.__init__(self, (msg or VerificationError.__doc__))
 
 class BadKeyError(KeyError):
     "Unable to find a key."

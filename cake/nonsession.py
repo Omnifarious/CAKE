@@ -50,7 +50,7 @@ from rawcrypto import hmac
 from rawcrypto import sha2_256
 from errors import CryptographyError
 from errors import SignatureError
-from errors import VerificatinError
+from errors import VerificationError
 import db
 
 class EncryptionHeader(object):
@@ -278,5 +278,5 @@ def deconstructFullMessage(msg):
     hmaccalc.update(msg[0:hmachdrend])
     hmaccalc.update(message)
     if hmacval != hmaccalc.digest():
-        raise VerificatinError()
+        raise VerificationError()
     return (source, dest, message)
