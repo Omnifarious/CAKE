@@ -13,9 +13,9 @@ import types as _types
 from struct import pack as _pack
 
 class UnicastMessage(_Message):
-    "A single source, single destination CAKE message not requiring any\n"\
-    "shared state between the source and destination aside from knowledge\n"\
-    "of the other's public key."
+    """A single source, single destination CAKE message not requiring any
+shared state between the source and destination aside from knowledge
+of the other's public key."""
     __slots__ = ('srcname', 'destname', 'srccookie', 'destcookie',
                  '_srcname', '_destname', '_srccookie', '_destcookie',
                  '_msglist', '_hasgen')
