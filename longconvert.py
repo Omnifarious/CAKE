@@ -109,6 +109,35 @@ this function to encode the length of that encoding."""
                              "represent!")
         return chr(255) + chr(countlen) + s
 
+def unpackcount_off(s, off = 0):
+    """unpackcount(a string, offset in string of something created by packcount)
+   -> a tuple
+     the tuple is (count, offset of byte after count).
+
+See the documentation for packcount for a little more of an
+explanation.  A ValueError exception will be thrown for strings that
+don't start with a valid count value."""
+    fc = ord(s[off])
+    if fc < 223:
+        return (fc, off + 1)
+    elif fc < (223 + 32):
+        upper = fc - 223
+        lower = ord(s[off + 1])
+        count = ((upper << 8) | lower) + 223
+        return (count, off + 2)
+    else:
+        length = ord(s[off + 1]) * 2
+        if length <= 0:
+            raise ValueError("The passed in string isn't a valid count!")
+        length += 2
+        if length > (len(s) - off):
+            raise ValueError("The passed in string is too short, and isn't "
+                             "a valid count.")
+        count = unpackl(s[(off + 2):(off + length)])
+        if count < 2**31:
+            count = int(count)
+        return (count, off + length)
+
 def unpackcount(s):
     """unpackcount(a string beginning with something created by packcount) -> a tuple
     the tuple is (count, remainder of s).
@@ -116,26 +145,8 @@ def unpackcount(s):
 See the documentation for packcount for a little more of an
 explanation.  A ValueError exception will be thrown for strings that
 don't start with a valid count value."""
-    fc = ord(s[0])
-    if fc < 223:
-        return (fc, s[1:])
-    elif fc < (223 + 32):
-        upper = fc - 223
-        lower = ord(s[1])
-        count = ((upper << 8) | lower) + 223
-        return (count, s[2:])
-    else:
-        length = ord(s[1]) * 2
-        if length <= 0:
-            raise ValueError("The passed in string isn't a valid count!")
-        length += 2
-        if length > len(s):
-            raise ValueError("The passed in string is too short, and isn't "
-                             "a valid count.")
-        count = unpackl(s[2:length])
-        if count < 2**31:
-            count = int(count)
-        return (count, s[length:])
+    (count, newoff) = unpackcount_off(s, 0)
+    return (count, s[newoff:])
 
 from time import time as _time
 
