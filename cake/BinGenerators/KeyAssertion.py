@@ -41,8 +41,8 @@ __verinfo__ = {
     }
 
 from cake.KeyAssertion import KeyAssertion as _KeyAssertionType
-from cake.BinGenerators.BinGenerator import BinGenerator
-from cake.BinGenerators.Assertion import Assertion
+from BinGenerator import BinGenerator
+from Assertion import Assertion
 import cake.AdapterLib as _adlib
 import struct as _struct
 import cake.db as _db
