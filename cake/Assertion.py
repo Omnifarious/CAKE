@@ -41,7 +41,7 @@ __verinfo__ = {
     }
 
 class Assertion(object):
-    __slots__ = ();
+    __slots__ = ('__weakref__');
 
     def __init__(self):
         if self.__class__ is Assertion:
