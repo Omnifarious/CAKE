@@ -41,9 +41,9 @@ __verinfo__ = {
     }
 
 import cake.db as _cdb
-import time
+import time as _time
 from email.MIMEMultipart import MIMEMultipart as _eMMessage
-from email.MIMEMultipart import MIMEMessage as _eMsgMessage
+from email.MIMEMessage import MIMEMessage as _eMsgMessage
 from email.MIMEBase import MIMEBase as _eMBase
 from email.MIMEText import MIMEText as _eMText
 import email.Utils as _eUtils
@@ -54,15 +54,15 @@ from cake.Message import Message as _cMessage
 from cake.UnicastMessage import UnicastMessage as _UnicastMessage
 from cake.MailMessage import MailMessage as _cMailMessage
 
-import urlparse
-if 'mailto' not in urlparse.uses_query:
-    urlparse.uses_query.append('mailto')
+import urlparse as _urlparse
+if 'mailto' not in _urlparse.uses_query:
+    _urlparse.uses_query.append('mailto')
 
 def best822Address(cakeaddrs, now = None):
     "Given a list of CAKE key names, return the mailto: URL that will reach\n"\
     "as many of them as possible."
     addrmap = {}
-    now = now or long(time.time() * 1000L)
+    now = now or long(_time.time() * 1000L)
     prvkeynames = _cdb.fetchPrivateKeyNames()
     for addr in cakeaddrs:
         qryres = _cdb.fetchAsserts(
@@ -75,7 +75,7 @@ def best822Address(cakeaddrs, now = None):
                 continue
             if (now < am.starttime):
                 continue
-            url = urlparse.urlparse(am.msg.url)
+            url = _urlparse.urlparse(am.msg.url)
             if (url[0] != 'mailto'):
                 continue
             if addrmap.has_key(url[2]):

@@ -53,10 +53,10 @@ class MailMessage(_UnicastBody):
     def setMailMsg(self, mailmsg):
         "Set the contained mail message to mailmsg.  If mailmsg is a string,\n\
 it is parsed as an RFC822 mail message."
-        if isinstance(s, _emailMessage):
+        if isinstance(mailmsg, _emailMessage):
             self._mailmsg = mailmsg
-        elif isinstance(s, str):
-            self._mailmsg = _emailmessage_from_string(s)
+        elif isinstance(mailmsg, str):
+            self._mailmsg = _emailmessage_from_string(mailmsg)
         else:
             raise TypeError("mailmsg must be of type %r or a string containing an RFC822 mail message." % _emailMessage)
     mailmsg = property(lambda x: x._mailmsg, setMailMsg, None,
