@@ -32,12 +32,12 @@ You should have received a copy of the GNU General Public License along with
 this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 Place, Suite 330, Boston, MA 02111-1307 USA""")
 
-__version__ = '$Rev: 255 $'
-__date__ = '$Date: 2004-06-23 14:21:56 -0700 (Wed, 23 Jun 2004) $'
-__author__ = '$Author: hopper $'
+__version__ = '$Rev$'
+__date__ = '$Date$'
+__author__ = '$Author$'
 __verinfo__ = {
-    'URL': '$URL: https://svn.generalpresence.com:5131/cake/trunk/C++/pract_crypto/templates/pythoncake.py $',
-    'Id': '$Id: pythoncake.py 255 2004-06-23 21:21:56Z hopper $'
+    'URL': '$URL$',
+    'Id': '$Id$'
     }
 
 from distutils.core import setup, Extension
