@@ -1,0 +1,156 @@
+from __future__ import generators
+
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
+
+from Message import Message as _Message
+import longconvert as _longconvert
+import struct as _struct
+import cake.db as _db
+
+class Generator(object):
+    def __init__(self, message):
+        if not isinstance(message, _Message):
+            raise TypeError("message must be of type %s" % _Message)
+        if message.protocol != 0:
+            raise TypeError("I only know how to handle protocol 0 messages.")
+        if message.msg_class is None:
+            raise TypeError("I can't handle messages of no class.")
+        self._msg = message
+        self.fields = []
+        self.gen = None
+    def __iter__(self):
+        return self
+    def generateMessage(self):
+        packc = _longconvert.packcount
+        packl = _longconvert.packl
+        msg = self._msg
+        fields = self.fields
+        data = [None] * 3
+        data[0] = packc(msg.protocol)
+        flags = (msg.msg_class << 1) | ((msg.encrypted and 1) or 0)
+        data[1] = _struct.pack('>H', flags)
+        data[2] = packc(msg.msg_type)
+        self.fields.append(('protocol', data[0]))
+        fields.append(('msg_flags', data[1]))
+        fields.append(('msg_type', data[2]))
+        return ''.join(data)
+    def generateUnicastHeader(self):
+        packc = _longconvert.packcount
+        packl = _longconvert.packl
+        msg = self._msg
+        fields = self.fields
+        data = [None] * 4
+        data[0] = msg.srcname
+        data[1] = msg.destname
+        data[2] = msg.srccookie
+        data[3] = msg.destcookie
+        fields.append(('srcname', data[0]))
+        fields.append(('destname', data[1]))
+        fields.append(('srccookie', data[2]))
+        fields.append(('destcookie', data[3]))
+        return ''.join(data)
+    def generateEncryptionHeader(self):
+        from rawcrypto import prng
+        from rawcrypto import CTRModeAES
+        from rawcrypto import shad_256
+        from rawcrypto import shad_384
+        packl = _longconvert.packl
+        destkey = _db.publicKey(self._msg.destname)
+        keybits = destkey.maxencryptbits
+        if (keybits % 8) != 0:
+            randbytes = prng.getRandomOctets(keybits // 8 + 1)
+            firstc = chr(ord(randbytes[0]) & (0xff >> (8 - keybits % 8)))
+            if firstc != randbytes[0]:
+                randbytes = firstc + randbytes[1:]
+        else:
+            randbytes = prng.getRandomOctets(keybits // 8)
+        hmacbytes = prng.getRandomOctets(64)
+        keypieces = shad_384(randbytes).digest()
+        self.hmackey = shad_256(hmacbytes).digest()
+        self.encryptor = CTRModeAES(keypieces[0:32], keypieces[32:])
+        randbytes = destkey.encryptData(randbytes)
+        hmacbytes = self.encryptor.encryptBytes(hmacbytes)
+        assert len(hmacbytes) == 64
+        countdata = _longconvert.packcount(len(randbytes) + len(hmacbytes))
+        headerdata = ''.join((countdata, randbytes, hmacbytes))
+        self.fields.append(('enchdr', headerdata))
+        return headerdata
+    def _wrapBlock(self, parmlist):
+        outdata, outlen, hmaccer = parmlist
+        parmlist[0] = None
+        parmlist[1] = None
+        parmlist[2] = None
+        assert outlen == len(outdata)
+        outlenstr = _longconvert.packcount(outlen)
+        hmaccer.update(outlenstr)
+        hmaccer.update(outdata)
+        outhmac = self.encryptor.encryptBytes(hmaccer.digest())
+        outdata = ''.join((outlenstr, outdata, outhmac))
+        return outdata
+    def generateData(self):
+        from cStringIO import StringIO
+        from rawcrypto import hmac
+        from rawcrypto import shad_256
+        hmaccer = hmac(shad_256, self.hmackey)
+        for field in self.fields:
+            hmaccer.update(field[1])
+        outstr = StringIO()
+        outlen = 0
+        for m in self._msg.getMessage():
+            outlen += len(m)
+            outstr.write(m)
+            if outlen >= 1000:
+                parmlist = [self.encryptor.encryptBytes(outstr.getvalue()),
+                            outlen, hmaccer]
+                outstr = StringIO()
+                outlen = 0
+                hmaccer = hmac(shad_256, self.hmackey)
+                yield self._wrapBlock(parmlist)
+                parmlist = None
+        assert outlen < 1000
+        parmlist = [self.encryptor.encryptBytes(outstr.getvalue()),
+                    outlen, hmaccer]
+        outstr = None
+        outlen = 0
+        hmaccer = None
+        yield self._wrapBlock(parmlist)
+    def generateSignature(self, msghash):
+        from rawcrypto.Fortuna import Fortuna
+        sourcekey = _db.privateKey(self._msg.srcname)
+        prng = Fortuna()
+        prng.seed(msghash)
+        sigrnd = prng.getRandomOctets(sourcekey.maxmsgdatabits // 8)
+        sig = sourcekey.createSignature(sigrnd)
+        sigtype = _longconvert.packcount(0)
+        siglen = _longconvert.packcount(len(sigtype) + len(sig))
+        return ''.join((siglen, sigtype, sig))
+    def _next(self):
+        from rawcrypto import shad_256
+        hasher = shad_256()
+        d = self.generateMessage()
+        hasher.update(d)
+        yield d
+        d = self.generateUnicastHeader()
+        hasher.update(d)
+        yield d
+        d = self.generateEncryptionHeader()
+        hasher.update(d)
+        yield d
+        for d in self.generateData():
+            hasher.update(d)
+            yield d
+        yield self.generateSignature(hasher.digest())
+    def next(self):
+        if self.gen is None:
+            self.gen = self._next()
+        try:
+            return self.gen.next()
+        except:
+            self.gen = None
+            raise
