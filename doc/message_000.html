@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>The 000 CAKE Message Type</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <style type="text/css">
+div.title {
+   text-align: center;
+}
+table {
+   border-collapse: collapse;
+}
+td {
+   padding: 0.2em 0.3em 0.2em 0.3em;
+}
+thead {
+   border-style: solid;
+   border-width: 3px;
+   border-left-width: thin;
+   border-right-width: thin;
+   font-weight: bold;
+}
+caption {
+   padding-bottom: 3pt;
+}
+tr.sectionhead {
+   font-size: 1.2em;
+   text-align: center;
+}
+tr.sectionhead div.note {
+   font-size: 0.7em;
+   text-align: left;
+   font-weight: normal;
+}
+table span.note {
+   font-style: italic;
+   font-size: 0.7em;
+}
+div.section {
+   margin-left: 14pt;
+}
+  </style>
+</head>
+
+<body>
+
+<div class="title">
+<h1>Single destination, non-session messages</h1>
+
+<h2>The 000 message family</h2>
+</div>
+
+<h3>The <a href="message_num.html">message number</a></h3>
+
+<div class="section">
+<p>These messages are the workhorse of CAKE. The basic model is a
+non-multicast IP packet. Delivery isn't necessarily reliable, though over
+some transports (like SMTP) it is expected that delivery is reliable.</p>
+
+<p>All messages in this family are signed by their source key, and they are
+usually encrypted to their destination key.</p>
+
+<p>The message number part of these messages is like a TCP port number. It
+identifies the protocol the messages are intended for. It is external to the
+message because I think people and organizations should be able to filter
+messages by what their intended purpose is.</p>
+
+<p>The message number part of these messages also has some structure. The
+last bit (bit 4 in the full message number) is the 'application specific'
+bit. All messages that are in some registered protocol will have a 0 in this
+bit.</p>
+
+<table border="1">
+  <caption>Message number bit layout for Single destination, non-session
+  messages messages.</caption>
+  <tbody>
+    <tr>
+      <td>Remaining bits</td>
+      <td>Bit 4</td>
+      <td>Bits 3-1</td>
+      <td>Bit 0</td>
+    </tr>
+    <tr>
+      <td>Protocol specifier</td>
+      <td>Application specific flag</td>
+      <td>000</td>
+      <td>Encryption flag (0 means encrypted)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Messages that have the application specific flag set have a protocol
+specifier with no globally specified meaning. Application writers are
+encouraged do some work to ensure that their numbers don't overlap with
+others, but it's not a disaster if they do.</p>
+</div>
+
+<h3>The format of a message</h3>
+
+<div class="section">
+<p>This will get rather complicated as parts of the message are covered by
+the signature, parts are covered by the MAC, parts are MACed in the form they
+appear in in the message, and parts are MACed in their unencrypted form.</p>
+
+<p>There are two main subtypes of message, encrypted and unencrypted.
+Unencrypted messages are still signed and are still address to a public
+key.</p>
+
+<p>In the interests of clarity, I've layed out the fields of a message in the
+following table. There is a column flagging parts that are signed with a 'M',
+or a 'D' meaning that the form that appears in the message is signed, or the
+unencrypted form is signed. There is a column flagging parts that are MACed
+in a similar way.</p>
+
+<table border="1">
+  <caption>Message layout for encrypted messages</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Basic field type</td>
+      <td>Signed?</td>
+      <td>MACed?</td>
+    </tr>
+    <tr class="sectionhead">
+      <td colspan="4">Parts common to all CAKE messages</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CAKE protocol version<br />
+        <span class="note">Always 0</span></td>
+      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td>M</td>
+      <td>M</td>
+    </tr>
+    <tr>
+      <td>Message number</td>
+      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td>M</td>
+      <td>M</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="4">Message family 000 header</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source key</td>
+      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td>M</td>
+      <td>M</td>
+    </tr>
+    <tr>
+      <td>Destination key</td>
+      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td>M</td>
+      <td>M</td>
+    </tr>
+    <tr>
+      <td>Encryption header</td>
+      <td><a href="basictypes.html#vls"><em>variable length
+      string</em></a></td>
+      <td>M</td>
+      <td>M</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="4">Message data chunk (repeated)
+
+        <div class="note">
+        <p>Message data appears in chunks. Only the last chunk may be less
+        than 1000 octets long. The MAC of the first chunk includes the header
+        information. The MACs of the remaining chunks only include the length
+        field for that chunk, and the unencrypted chunk data.</p>
+
+        <p>This is resistant to chunk reordering because decrypting the chunk
+        (and its MAC) will result in gibberish if its order is different from
+        where it was in the original message.</p>
+        </div>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Encrypted message data<br />
+        <span class="note">The length is unencrypted, but the message data
+        is.</span></td>
+      <td><a href="basictypes.html#vls"><em>variable length
+      string</em></a></td>
+      <td>M</td>
+      <td>D</td>
+    </tr>
+    <tr>
+      <td>Encrypted MAC<br />
+        <span class="note">Using HMAC</span></td>
+      <td>fixed length: 32 octets</td>
+      <td>M</td>
+      <td></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="4">Signature</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signature data</td>
+      <td><a href="basictypes.html#vls"><em>variable length
+      string</em></a></td>
+      <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+</body>
+</html>
