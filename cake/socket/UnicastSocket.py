@@ -99,22 +99,19 @@ class UnicastSocket(object):
                                                        self._protocol,
                                                        self._encrypted,
                                                        self._hints)
-    def sendMessage(self, dstkey, msg):
+    def sendMessage(self, dstkey, msg, **hints):
         dstkey = _keystuff.asKeyName(dstkey)
-        if preferred_scheme is None:
-            preferred_scheme = self._preferred_scheme
+        encrypted = self._encrypted
+        if hints.has_key('encrypted'):
+            encrypted = (hints['encrypted'] and True) or False
+            del hints['encrypted']
         if self._hints is not None:
-            if hints is not None:
-                thints = self._hints.copy()
-                thints.update(hints)
-                hints = thints
-            else:
-                hints = self._hints
-        if hints is None:
-            hints = {}
-        encrypt = hints.get('encrypted', True)
+            thints = self._hints.copy()
+            thints.update(hints)
+            hints = thints
         ckmsg = _ckum(self._protocol, self._srckey, dstkey, '\0'*6, '\0'*6,
                       encrypted)
         ckmsg.msg = msg
-        # Reset the message type as assigning a message can change it right now.
+        # Reset the message type as assigning a message can change it right
+        # now.
         ckmsg.msg_type = self._protocol
