@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>The CAKE Message Layout</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
+</head>
+
+<body>
+<h1 class="title">The CAKE Message Layout (v1)</h1>
+
+<p>All CAKE messages share a common header. Part of the header contains a
+message type that determines the format of the rest of the message.</p>
+
+<p class="note"><span class="note">Note:</span> There may be portions of the
+CAKE protocol (specifically messages exchanged as part of a session) that do
+not start with this header. This document is not intended to document them.
+To find documentation for those, find the specific CAKE session negotiation
+messages (which do follow this format) that set up the session type that
+you're interested in.</p>
+
+<table class="meslayout" border="1">
+  <caption>CAKE Standard Message Header</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td style="width: 65%">Basic field type</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CAKE protocol version<br />
+        <span class="note">Always 1</span></td>
+      <td>protocol</td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
+    </tr>
+    <tr>
+      <td>Message flags</td>
+      <td>flags</td>
+      <td>2 octets (16 bits) stored in MSB first order (aka network byte
+        order). These bits have internal structure described later.</td>
+    </tr>
+    <tr>
+      <td>Message type</td>
+      <td>msgtype</td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
+    </tr>
+    <tr>
+      <td>Remainder of message</td>
+      <td></td>
+      <td>Determined by the message class part of the 'flags' field.</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

@@ -6,46 +6,10 @@
   <title>The 000 CAKE Message Type</title>
   <meta name="Version" content="$Rev$ - $URL$" />
   <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
   <style type="text/css">
-div.title {
-   text-align: center;
-}
-table {
-   border-collapse: collapse;
-}
-table.meslayout {
-   width: 90%;
-   margin-left: 3%;
-}
-td {
-   padding: 0.2em 0.3em 0.2em 0.3em;
-}
-thead {
-   border-style: solid;
-   border-width: 3px;
-   border-left-width: thin;
-   border-right-width: thin;
-   font-weight: bold;
-}
-caption {
-   padding-bottom: 3pt;
-}
-tr.sectionhead {
-   font-size: 1.2em;
-   text-align: center;
-}
-tr.sectionhead div.note {
-   font-size: 0.7em;
-   text-align: left;
-   font-weight: normal;
-}
-table span.note {
-   font-style: italic;
-   font-size: 0.7em;
-}
-div.section {
-   margin-left: 14pt;
-}
+div.title { text-align: center; }
+div.section { margin-left: 14pt; }
   </style>
 </head>
 
@@ -136,13 +100,13 @@ in a similar way.</p>
     <tr>
       <td>CAKE protocol version<br />
         <span class="note">Always 0</span></td>
-      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
       <td>M</td>
       <td>M</td>
     </tr>
     <tr>
       <td>Message number</td>
-      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
       <td>M</td>
       <td>M</td>
     </tr>
@@ -155,19 +119,19 @@ in a similar way.</p>
   <tbody>
     <tr>
       <td>Source key</td>
-      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
       <td>M</td>
       <td>M</td>
     </tr>
     <tr>
       <td>Destination key</td>
-      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
       <td>M</td>
       <td>M</td>
     </tr>
     <tr>
       <td>Encryption header</td>
-      <td><a href="basictypes.html#vls"><em>variable length
+      <td><a href="../basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td>M</td>
       <td>M</td>
@@ -195,7 +159,7 @@ in a similar way.</p>
       <td>Encrypted message data<br />
         <span class="note">The length is unencrypted, but the message data is
         encrypted.</span></td>
-      <td><a href="basictypes.html#vls"><em>variable length
+      <td><a href="../basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td>M</td>
       <td>D</td>
@@ -216,7 +180,7 @@ in a similar way.</p>
   <tbody>
     <tr>
       <td>Signature data</td>
-      <td><a href="basictypes.html#vls"><em>variable length
+      <td><a href="../basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td></td>
       <td></td>
@@ -273,12 +237,12 @@ following table. There is a column flagging parts that are signed.</p>
     <tr>
       <td>CAKE protocol version<br />
         <span class="note">Always 0</span></td>
-      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
       <td>M</td>
     </tr>
     <tr>
       <td>Message number</td>
-      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
       <td>M</td>
     </tr>
   </tbody>
@@ -290,12 +254,12 @@ following table. There is a column flagging parts that are signed.</p>
   <tbody>
     <tr>
       <td>Source key</td>
-      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
       <td>M</td>
     </tr>
     <tr>
       <td>Destination key</td>
-      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
       <td>M</td>
     </tr>
   </tbody>
@@ -313,7 +277,7 @@ following table. There is a column flagging parts that are signed.</p>
   <tbody>
     <tr>
       <td>Message data</td>
-      <td><a href="basictypes.html#vls"><em>variable length
+      <td><a href="../basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td>M</td>
     </tr>
@@ -326,7 +290,7 @@ following table. There is a column flagging parts that are signed.</p>
   <tbody>
     <tr>
       <td>Signature data</td>
-      <td><a href="basictypes.html#vls"><em>variable length
+      <td><a href="../basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td></td>
     </tr>

@@ -6,15 +6,15 @@
   <title>CAKE Message Types</title>
   <meta name="Version" content="$Rev$ - $URL$" />
   <link rev="made" href="mailto:eric-www@omnifarious.org" />
-  <link rel="stylesheet" href="protodesc.css" type="text/css" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
 </head>
 
 <body>
 <p>Since CAKE message type numbers are <a
-href="basictypes.html#count"><em>count</em></a>s, which can get to be pretty
-large, information that divides message types into various categories are
-stored in the low bits of the message number instead of the high bits as is
-traditionally done in other protocols in which bits actually matter.</p>
+href="../basictypes.html#count"><em>count</em></a>s, which can get to be
+pretty large, information that divides message types into various categories
+are stored in the low bits of the message number instead of the high bits as
+is traditionally done in other protocols in which bits actually matter.</p>
 
 <p>A CAKE message type number's trailing 4 bits are layed out like this:</p>
 
@@ -33,8 +33,10 @@ traditionally done in other protocols in which bits actually matter.</p>
     </tr>
   </tbody>
 </table>
-<br/>
-<br/>
+<br />
+<br />
+
+
 <table border="1">
   <caption>Message category bits (bits 3-1 of the message number)</caption>
   <thead align="center">
@@ -53,7 +55,8 @@ traditionally done in other protocols in which bits actually matter.</p>
       <td class="bit">0</td>
       <td class="bit">0</td>
       <td class="bit">0</td>
-      <td rowspan="2" class="desc"><span>Single destination, nonsession</span>
+      <td rowspan="2" class="desc"><span>Single destination,
+        nonsession</span>
 
         <p>These messages are like advanced UDP packets. They don't require
         any data to have previously been exchanged with the recipient and

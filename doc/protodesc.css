@@ -1,3 +1,12 @@
+h1.title {
+   text-align: center;
+}
+p.note {
+   font-size: 0.7em;
+}
+p.note span.note {
+   font-weight: bold;
+}
 table {
    border-collapse: collapse;
 }
@@ -13,6 +22,23 @@ thead {
 }
 caption {
    padding-bottom: 3pt;
+}
+table.meslayout {
+   width: 90%;
+   margin-left: 3%;
+}
+tr.sectionhead {
+   font-size: 1.2em;
+   text-align: center;
+}
+tr.sectionhead div.note {
+   font-size: 0.7em;
+   text-align: left;
+   font-weight: normal;
+}
+table span.note {
+   font-style: italic;
+   font-size: 0.7em;
 }
 td.bit {
    height: 1.5em;
