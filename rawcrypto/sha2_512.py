@@ -1,24 +1,28 @@
 # $Id$
 # $URL$
 
+from pract_crypto import SHA2_512 as _SHA2_512
+
 blocksize = 1
-digest_size = digestsize = 64
+digest_size = digestsize = _SHA2_512().digestSize()
+internal_blocksize = 128
 
 class sha2_512:
-    from pract_crypto import SHA2_512 as __SHA2_512
+    blocksize = 1
+    digest_size = _SHA2_512().digestSize()
+    digestsize = _SHA2_512().digestSize()
+    internal_blocksize = 128
+    __slots__ = ('this')
     def __init__(self, *args):
-        self.blocksize = blocksize
-        self.digest_size = digest_size
-        self.digestsize = digestsize
         if len(args) > 1:
             raise TypeError("sha2_512() takes at most 1 argument (%d given)" %
                             len(args))
         if (len(args) == 0) or (args[0].__class__ is ''.__class__):
-            self.this = self.__SHA2_512()
+            self.this = _SHA2_512()
             if len(args) > 0:
                 self.this.update(args[0])
         elif isinstance(args[0], self.__class__):
-            self.this = self.__SHA2_512(args[0].this)
+            self.this = _SHA2_512(args[0].this)
         else:
             raise TypeError("Any argument to sha2_512() must be a string")
     def copy(self):
