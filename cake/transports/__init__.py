@@ -45,6 +45,17 @@ import time as _time
 from cake.Parser import Parser as _Parser
 from cake.CAKENIPMessage import CAKENIPRequest as _CAKENIPRequest
 
+def _timefilter(qryres, now):
+    parseStr = _Parser.parseStr
+    for fname in qryres:
+        am = parseStr(file(fname, 'rb').read())
+        (start, expire, url) = (am.starttime, am.expiretime, am.msg.url)
+        if (now >= expire):
+            continue
+        if (now < start):
+            continue
+        yield am
+
 def transportsForDestinations(destknames, scheme=None, now=None, hints=None):
     now = now or long(_time.time() * 1000L)
     addrmap = dict()
@@ -54,13 +65,7 @@ def transportsForDestinations(destknames, scheme=None, now=None, hints=None):
             _CAKENIPRequest(addr, False, asserttypes = (1,),
                             relevantkeys = ([addr] + prvkeynames))
             )
-        for fname in qryres:
-            am = _Parser().parseStr(file(fname, 'rb').read())
-            (start, expire, url) = (am.starttime, am.expiretime, am.msg.url)
-            if (now >= expire):
-                continue
-            if (now < start):
-                continue
+        for am in _timefilter(qryres, now):
             if scheme and (scheme != _urlparse(url)[0]):
                 continue
             if not addrmap.has_key(url):
