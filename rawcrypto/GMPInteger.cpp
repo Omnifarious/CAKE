@@ -10,6 +10,7 @@
 
 #include "GMPInteger.h"
 #include "cryptotypes.h"
+#include <cassert>
 
 namespace eh {
 namespace gmp {
