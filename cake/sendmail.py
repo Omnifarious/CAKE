@@ -83,7 +83,6 @@ _periodre = re.compile('^\.(?:\r)?$')
 import popen2
 
 def sendCAKE(opts, sendmail, argv):
-    print >>sys.stderr, "opts == %s" % str(opts)
     try:
         period_ends = True
         fromaddrs = []
@@ -114,28 +113,15 @@ def sendCAKE(opts, sendmail, argv):
     tok = cake.db.privateKey(rfc3548.a2b_base32(toaddrs[:-10]))
     msghdr, garbage = readHeaders(sys.stdin)
     garbage = None
-    if (len(msghdr.get_all('To', [])) > 1) or \
-       (len(msghdr.get_all('From', [])) > 1):
-        raise BadCAKEError("Message header doesn't match from and to given "\
-                           "on command line.")
-    msgto = msghdr.get('To', None)
-    if msgto is None:
-        msghdr['To'] = msgto = email.Utils.formataddr(('', toaddrs))
-    elif email.Utils.parseaddr(msgto)[1].lower() != toaddrs:
-        raise BadCAKEError("Message header doesn't match from and to given "\
-                           "on command line.")
-    msgfrom = msghdr.get('From', None)
-    if msgfrom is None:
-        msghdr['From'] = msgfrom = fromaddrs
-    elif email.Utils.parseaddr(msgfrom)[1].lower() != fromaddrs:
-        raise BadCAKEError("Message header doesn't match from and to given "\
-                           "on command line.")
     date = msghdr.get('Date', None)
     if date is None:
         msghdr['Date'] = date = email.Utils.formatdate(localtime=True)
     rawhdr = StringIO.StringIO(msghdr.as_string())
     garbage, rawhdr = readHeaders(rawhdr)
+    garbage = None
     rawmsg = StringIO.StringIO()
+    rawmsg.write(rawhdr)
+    rawhdr = None
     if not period_ends:
         rawmsg.write(sys.stdin.read())
     else:
@@ -149,7 +135,7 @@ def sendCAKE(opts, sendmail, argv):
                                                "caketest@omnifarious.org",
                                                tok,
                                                rawmsg)
-    print >>sys.stderr, "Running: '%s' -i -f '%s' -- '%s'" % (sendmail, "hopper@omnifarious.org", "caketest@omnifarious.org")
+    file('/tmp/logargs.log', 'a').write("** Sending a CAKE message.\n===============\n")
     tosendmail = os.popen("'%s' -i -f '%s' -- '%s'" % (sendmail, "hopper@omnifarious.org", "caketest@omnifarious.org"), 'w')
     tosendmail.write(cakemessage)
     tosendmail.close()
@@ -157,7 +143,6 @@ def sendCAKE(opts, sendmail, argv):
 
 if __name__ == "__main__":
     setup_cakedb_path()
-    print >>sys.stderr, "sys.argv == %s" % str(sys.argv)
     opts = parseSendmailArgs(sys.argv[1:])
     try:
         sendCAKE(opts, "/etc/alternatives/mta", sys.argv)
