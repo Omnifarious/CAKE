@@ -93,9 +93,9 @@ def bestDestinationURL(addr, schemes=None, now=None):
 
 def transportForDestination(addr, scheme=None, now=None, hints=None):
     now = now or long(_time.time() * 1000L)
-    besturl = bestDestinationURL(addr, scheme, now)
+    besturl = hints.get('desturl', None) or bestDestinationURL(addr, scheme, now)
     urlparts = _urlparse(x.url)
-    return transport_factories[urlparts[0]].transportTo(besturl, urlparts)
+    return transport_factories[urlparts[0]](besturl, urlparts, hints)
 
 def _mod_init():
     import urlparse as mod_urlparse
