@@ -172,7 +172,7 @@ class PRNG
    virtual ::std::size_t completeSeedSize() const;
    virtual void completeSeed(const octet_string &theseed);
 
-   virtual octet_string getRandomOctets(::std::size_t num_octets);// = 0;
+   virtual const octet_string getRandomOctets(::std::size_t num_octets);// = 0;
 };
 
 class AES_CTR

@@ -36,7 +36,7 @@ namespace pract_crypto {
 
 using ::std::size_t;
 
-octet_string PRNG::getRandomOctets(size_t num_octets)
+const octet_string PRNG::getRandomOctets(size_t num_octets)
 {
    if(  num_octets > sizeof(buf)  ){
       return octet_string(buf, buf + sizeof(buf));

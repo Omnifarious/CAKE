@@ -92,7 +92,7 @@ class PRNG
     * octets (256Kio).  Other reuqests may be arbitrarily truncated, but will
     * always return at least 256Kio.
    */
-   virtual octet_string getRandomOctets(size_t num_octets);
+   virtual const octet_string getRandomOctets(size_t num_octets);
 };
 
 } // namespace pract_crypto
