@@ -4,7 +4,9 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <title>CAKE Basic Types</title>
-  <meta name="Version" content="$Rev$ - $URL$" />
+  <meta name="Version"
+  content="$Rev$ - $URL$"
+  />
   <link rev="made" href="mailto:eric-www@omnifarious.org" />
   <style type="text/css">
 table {
@@ -133,7 +135,8 @@ count_value = (upper_5bits * 256) + lower_8bits + 223</pre>
     </tr>
     <tr>
       <td class="value"><code>255</code></td>
-      <td class="range"><code>0&nbsp;-&gt;&nbsp;2<sup>4080</sup>&nbsp;-&nbsp;1</code></td>
+      <td
+        class="range"><code>0&nbsp;-&gt;&nbsp;2<sup>4080</sup>&nbsp;-&nbsp;1</code></td>
       <td><p>This <em>count</em> consists of a variable number of octets. The
         first octet is the marker value, 255. The second is the half the
         number of octets to follow. A value of 0 for the second octet is not
@@ -151,6 +154,72 @@ count_value = (upper_5bits * 256) + lower_8bits + 223</pre>
         implementation <strong>must</strong>, of course, be able to read all
         the representations.</p>
       </td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>Example <em>count</em>s</h4>
+
+<p>Here are a few octet strings in hex representing <em>count</em>s, and the
+corresponding <em>count</em> value in decimal.</p>
+
+<table>
+  <tbody>
+    <tr>
+      <td>Hex string</td>
+      <td>Count value</td>
+    </tr>
+    <tr>
+      <td>00</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>ff 01 00 00</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>a3</td>
+      <td>163</td>
+    </tr>
+    <tr>
+      <td>de</td>
+      <td>222</td>
+    </tr>
+    <tr>
+      <td>df 00</td>
+      <td>223</td>
+    </tr>
+    <tr>
+      <td>e0 00</td>
+      <td>479 (479 - 223 = 256)</td>
+    </tr>
+    <tr>
+      <td>fe ff</td>
+      <td>8414</td>
+    </tr>
+    <tr>
+      <td>ff 01 20 de</td>
+      <td>8414</td>
+    </tr>
+    <tr>
+      <td>ff 01 01 00</td>
+      <td>256</td>
+    </tr>
+    <tr>
+      <td>ff 02 ff ff ff ff</td>
+      <td>4294967295 (2<sup>32</sup> - 1)</td>
+    </tr>
+    <tr>
+      <td>ff 02 00 00 00 01</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>ff 02 00 00 01</td>
+      <td>Illegal value</td>
+    </tr>
+    <tr>
+      <td>ff 00</td>
+      <td>Illegal value</td>
     </tr>
   </tbody>
 </table>
