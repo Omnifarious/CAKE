@@ -10,10 +10,15 @@ __version__ = {
 
 from Message import Message as _Message
 import types as _types
+from struct import pack as _pack
 
 class UnicastMessage(_Message):
+    "A single source, single destination CAKE message not requiring any\n"\
+    "shared state between the source and destination aside from knowledge\n"\
+    "of the other's public key."
     __slots__ = ('srcname', 'destname', 'srccookie', 'destcookie',
-                 '_msglist', '_hasgen', '_neednew')
+                 '_srcname', '_destname', '_srccookie', '_destcookie',
+                 '_msglist', '_hasgen')
     def __init__(self, msg_type,
                  srcname, destname,
                  srccookie, destcookie='\0'*6, encrypted=True):
@@ -23,39 +28,69 @@ class UnicastMessage(_Message):
         self.srccookie = srccookie
         self.destcookie = destcookie
         self._msglist = []
-        self._neednew = False
         self._hasgen = False
 
-    msg_class = property(lambda x: _Message.CLS_UNICAST, None, None,
-                         _Message.msg_class.__doc__)
-
     def addMessage(self, msg):
-        if not ((msg.__class__ is _types.GeneratorType) or \
-                (msg.__class__ is _types.StringType)):
-            raise TypeError("msg must be a generator of strings, or a string.")
-        else:
-            if self._neednew:
-                self._msglist = self._msglist[:]
-                self._neednew = False
-            if msg.__class__ is _types.GeneratorType:
-                self._hasgen = True
-            self._msglist.append(msg)
+        "Append a string, or all the strings produced by an iterator of\n"\
+        "strings to the end of your message.  String boundaries are not\n"\
+        "preserved when doing a subsequent getMessage."
+        if not isinstance(msg, _types.StringType):
+            try:
+                msg = iter(msg)
+            except:
+                raise TypeError("msg must be an iterator over strings, or a "\
+                                "string.")
+            self._hasgen = True
+        self._msglist.append(msg)
     def getMessage(self):
-        msglist = self._msglist
+        "Return a generator that will produce all a list strings that\n"\
+        "form the message body.  If there are any generators in the message\n"\
+        "body, this function is destructive."
         if self._hasgen:
+            msglist = self._msglist
             self._msglist = []
-            self._neednew = False
             self._hasgen = False
         else:
-            self._neednew = True
-        for m in msglist:
-            assert ((m.__class__ is _types.GeneratorType) or \
-                    (m.__class__ is _types.StringType))
-            if m.__class__ is _types.GeneratorType:
-                for s in m:
-                    yield s
-            else:
+            msglist = self._msglist[:]
+        msglist.reverse()
+        while len(msglist) > 0:
+            # Use 'pop' to remove references to things as they're no longer
+            # needed.  Try to be space efficient.
+            m = msglist.pop()
+            assert (isinstance(m, _types.StringType) or callable(m.next))
+            if isinstance(m, _types.StringType):
                 yield m
+            else:
+                # Assume that m is an iterator.
+                for s in m:
+                    if not isinstance(s, _types.StringType):
+                        raise TypeError("Someone put in an iterator that "\
+                                        "doesn't iterate over strings.\nThe "\
+                                        "iterator returned an object of type "\
+                                        "%s" % type(s), m)
+                    yield s
+    def setSource(self, srcname):
+        if (not isinstance(srcname, str)) or (len(srcname) != 32):
+            raise TypeError("srcname must be a 32 character string.")
+        self._srcname = srcname
+    def setDest(self, destname):
+        if (not isinstance(destname, str)) or (len(destname) != 32):
+            raise TypeError("destname must be a 32 character string.")
+        self._destname = destname
+    def _checkCookie(self, cookie, name):
+        usage = "%s must be a 6 character string, "\
+                "or a positive integer < 2**48" % name
+        if isinstance(cookie, str) and (len(cookie) != 6):
+            raise TypeError(usage)
+        if (isinstance(cookie, int) or isinstance(cookie, long)):
+            if ((cookie < 0) or (cookie >= 2**48)):
+                raise TypeError(usage)
+            cookie = _pack('>Q', cookie)[-6:]
+        return cookie
+    def setSourceCookie(self, srccookie):
+        self._srccookie = self._checkCookie(srccookie, "srccookie")
+    def setDestCookie(self, destcookie):
+        self._destcookie = self._checkCookie(destcookie, "srccookie")
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
         myrepr = '<CAKE UnicastMessage [ %s, %s ]>'
@@ -69,3 +104,15 @@ class UnicastMessage(_Message):
                 msgdata = "msg = [%s]" % repr(msgdata)
             return myrepr % (msgrepr, msgdata)
         assert 0
+
+    msg_class = property(lambda x: _Message.CLS_UNICAST, None, None,
+                         _Message.msg_class.__doc__)
+    srcname = property(lambda x: x._srcname, setSource, None,
+                       "The source key id of this message.")
+    destname = property(lambda x: x._destname, setDest, None,
+                       "The destination key id of this message.")
+    srccookie = property(lambda x: x._srccookie, setSourceCookie, None,
+                         "A value used by the destination in reply messages.")
+    destcookie = property(lambda x: x._destcookie, setDestCookie, None,
+                          "The srccookie of the message this is a reply to, "\
+                          "0 for messages that aren't a\nreply.")

@@ -15,16 +15,23 @@ class Message(object):
     CLS_EXPERIMENTAL = 7
     classcode = {}
 
-    def __init__(self, msg_class, msg_type, encrypted=True, protocol=0):
+    def __init__(self, msg_type, encrypted=True, protocol=0):
         self.protocol = protocol
-        self.msg_class = msg_class
         self.msg_type = msg_type
         self.encrypted = encrypted
+
+    msg_class = property(lambda x: None, None, None,
+                         "The class of a message.  None, or some member of "\
+                         "classcode.keys()")
+
     def __repr__(self):
         return '<CAKE Message [ protocol = %d, msg_class = %s, '\
                'encrypted = %s, msg_type = %d ]>' % \
-               (self.protocol, Message.classcode[self.msg_class], \
-                (self.encrypted and 'True') or 'False', self.msg_type)
+               (self.protocol,
+                ((self.msg_class is not None) and \
+                 Message.classcode[self.msg_class]) or None,
+                (self.encrypted and 'True') or 'False',
+                self.msg_type)
     def __str__(self):
         return self.__repr__()
 
