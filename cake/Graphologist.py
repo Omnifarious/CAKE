@@ -44,7 +44,7 @@ import errors as _errors
 import longconvert as _longconvert
 import cake.db as _db
 
-class Graphologer(object):
+class Graphologist(object):
     __copyright__ = __copyright__
     __slots__ = ('_signername', '__weakref__')
     def __init__(self, signername):
@@ -77,9 +77,9 @@ def test():
     from rawcrypto.sechashes import shad_256
     import cake._testkeys as testkeys
     msghash = shad_256("Fred Flintstone").digest()
-    graphologer = Graphologer(testkeys.pubkeyname)
-    sig = graphologer.sign(msghash)
-    assert graphologer.verifySignature(msghash, sig)
+    graphologist = Graphologist(testkeys.pubkeyname)
+    sig = graphologist.sign(msghash)
+    assert graphologist.verifySignature(msghash, sig)
 
 if __name__ == '__main__':
     test()
