@@ -95,6 +95,11 @@ in the constructor.
         else:
             randbytes = self.headerdata
         randbytes = self.key.decryptData(randbytes)
+        randsize = self.key.maxdecryptbits // 8
+        if self.key.maxdecryptbits % 8:
+            randsize += 1
+        if randsize > len(randbytes):
+            randbytes = ('\0' * (randsize - len(randbytes))) + randbytes
         self.encryptor = self.__EncryptorFromRandom(randbytes)
         if self.usehmac:
             self.hmackey = self.encryptor.decryptBytes(hmacbytes)
