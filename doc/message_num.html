@@ -20,6 +20,9 @@ thead {
    border-right-width: thin;
    font-weight: bold;
 }
+caption {
+   padding-bottom: 3pt;
+}
 td.bit {
    height: 1.5em;
 }
@@ -58,6 +61,7 @@ traditionally done in other protocols in which bits actually matter.</p>
 <p>A CAKE message type number's trailing 4 bits are layed out like this:</p>
 
 <table border="1">
+  <caption>Last 4 bits of a message number</caption>
   <tbody>
     <tr>
       <td>Remaining bits</td>
@@ -71,11 +75,10 @@ traditionally done in other protocols in which bits actually matter.</p>
     </tr>
   </tbody>
 </table>
-
-<p>The message category bits (bits 3, 2, and 1) have specify the follow
-message categories.</p>
-
+<br/>
+<br/>
 <table border="1">
+  <caption>Message category bits (bits 3-1 of the message number)</caption>
   <thead align="center">
     <tr>
       <td colspan="3">Message Category bit #</td>
