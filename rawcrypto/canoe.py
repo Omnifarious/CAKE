@@ -2,6 +2,27 @@ _version = """$Id$
 $URL$"""
 
 import longconvert
+import sha2_256
+import sha2_384
+from pract_crypto import RawRSAPrivate
+from pract_crypto import RawRSAPublic
+
+class shad_256(sha2_256.sha2_256):
+    def digest(self):
+        return sha2_256.sha2_256(sha2_256.sha2_256.digest(self)).digest()
+    def hexdigest(self):
+        return sha2_256.sha2_256(sha2_256.sha2_256.digest(self)).hexdigest()
+
+class shad_384(sha2_384.sha2_384):
+    def digest(self):
+        return sha2_384.sha2_384(sha2_384.sha2_384.digest(self)).digest()
+    def hexdigest(self):
+        return sha2_384.sha2_384(sha2_384.sha2_384.digest(self)).hexdigest()
+
+def AESKeyFromHash(data):
+    h = shad_384(data)
+    hash = h.digest()
+    return (hash[0:32], hash[32:])
 
 def newMessage(key, message, prng):
     from longconvert import packcount
@@ -32,9 +53,27 @@ def decryptMessage(key, message):
     symciph = CTRModeAES(symkey[0], symkey[1])
     return symciph.decryptBytes(message)
 
+def createSignatureData(key, message):
+    from Fortuna import Fortuna
+    prng = Fortuna()
+    prng.seed(shad_256(message).digest())
+    keybits = key.keyBits() - 1
+    return prng.getRandomOctets(keybits // 8)
+
+def createSignature(key, message):
+    sigdata = createSignatureData(key, message)
+    sigdata = key.createSignature(sigdata)
+    sigdata = longconvert.packcount(0) + sigdata
+    return sigdata
+
+def checkSignature(key, message, signature):
+    (type, sigdata) = longconvert.unpackcount(signature)
+    if type != 0:
+        raise TypeError("Signature isn't of a type I know how to verify.")
+    msgdata = createSignatureData(key, message)
+    return msgdata == key.decryptSignature(sigdata)
+
 def packRSAPublicKey(key):
-    from pract_crypto import RawRSAPrivate
-    from pract_crypto import RawRSAPublic
     if isinstance(key, RawRSAPrivate):
         key = key.newPublic()
     elif not isinstance(key, RawRSAPublic):
@@ -47,13 +86,5 @@ def packRSAPublicKey(key):
                     keyval))
 
 def nameRSAKey(key):
-    import sha2_256
     packed = packRSAPublicKey(key)
-    hash = sha2_256.new(packed).digest()
-    hash = sha2_256.new(hash)
-    hash.update(packed)
-    return hash.digest()
-
-
-# length
-#   sign( protocol, msgtype, source, dest, lenmsg, msg ), signature, sourcekey
+    return shad_256(packed).digest()
