@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
-      "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <title>CAKE Message Types</title>
@@ -91,8 +91,7 @@ message categories.</p>
       <td class="bit">0</td>
       <td class="bit">0</td>
       <td class="bit">0</td>
-      <td rowspan="2" class="desc"><span>Single destination,
-        nonsession</span>
+      <td rowspan="2" class="desc"><span>Single destination, nonsession</span>
 
         <p>Lots and lots of blather designed to take up lots of space in the
         table to see what the layout algorithm does with it. I hope this
@@ -112,10 +111,10 @@ message categories.</p>
       <td class="bit">1</td>
       <td rowspan="2" class="desc"><span>Assertion</span>
 
-        <p>None of these messages will ever have an encryption flag of 0.
-        None of them are encrypted. Assertions are intended as messages to
-        anybody who wants to read them that make some global statement that's
-        signed by someone's key.</p>
+        <p>All of these messages will be unencrypted and will have an
+        encryption flag of 0. Assertions are intended as messages that make
+        some kind of signed, global statement to be read by anybody who cares
+        to.</p>
 
         <p>If you want to privately send someone an assertion, there will be
         a message in category 0,0,0 that allows you to enclose an assertion
