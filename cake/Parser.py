@@ -267,3 +267,11 @@ class Parser(object):
         if not sourcekey.checkSignature(msgsigrnd, sigdata):
             raise _errors.SignatureError()
         return s
+
+def test():
+    import cake.Generator as Generator
+    # Generator's test also tests Parser
+    return Generator.test()
+
+if __name__ == "__main__":
+    raise SystemExit(test())
