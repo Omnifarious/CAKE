@@ -9,5 +9,58 @@ __version__ = {
 from Message import Message as _Message
 
 class AssertionMessage(_Message):
-    """A message that's for anybody who gets it.  The message represents an
-assertion signed by one or more keys.""""
+    "A message that's for anybody who gets it.  The message represents an\n"
+    "assertion signed by one or more keys."
+    __slots__ = ('assertername', 'createtime', 'expiretime', 'msg',
+                 '_assertername', '_createtime', '_expiretime', '_msg')
+    def __init__(self, msg_type, assertername, starttime, expiretime):
+        _Message.__init__(self, msg_type, encrypted = False)
+        self.assertername = assertername
+        self.starttime = starttime
+        self.expiretime = expiretime
+        self._msg = None
+
+    def setMessage(self, msg):
+        "Set the message that the asserting is attesting to the truth of."
+        if msg is None:
+            self._msg = None
+        elif not isinstance(msg, _types.StringType):
+            try:
+                msg = ''.join(iter(msg))
+            except:
+                raise TypeError("msg must be an iterable container of strings, "
+                                "or a string.")
+        self._msg = msg
+    def getMessage(self):
+        return self._msg
+    def setAasserterName(self, assertername):
+        if (not isinstance(assertername, str)) or (len(assertername) != 32):
+            raise TypeError("assertername must be a 32 character string.")
+        self._assertername = assertername
+    def setStartTime(self, starttime):
+        if (not (isinstance(starttime, int) or isinstance(starttime, long))) \
+           or (starttime < 0) or (starttime >= 2**64):
+            raise TypeError("starttime must be a positive integer number of "\
+                            "milliseconds since January 1, 1970 00:00 UTC "\
+                            "less than 18446744073709551616 (2**64)")
+        self._starttime = starttime
+    def setExpireTime(self, expiretime):
+        if (not (isinstance(expiretime, int) or isinstance(expiretime, long))) \
+           or (expiretime < 0) or (expiretime >= 2**64):
+            raise TypeError("expiretime must be a positive integer number of "\
+                            "milliseconds since January 1, 1970 00:00 UTC "\
+                            "less than 18446744073709551616 (2**64)")
+        self._expiretime = expiretime
+    def __repr__(self):
+        msgrepr = _Message.__repr__(self)
+        return'<CAKE Assertion [ %s, %s ]>' % \
+                     (msgrepr, repr(self._msg and self._msg[0:300]))
+
+    msg_class = property(lambda x: _Message.CLS_ASSERT, None, None,
+                         _Message.msg_class.__doc__)
+    starttime = property(lambda x: x._starttime, setStartTime, None,
+                         "The time at which the assertion starts being true.")
+    expiretime = property(lambda x: x._expiretime, setExpireTime, None,
+                         "The time at which the assertion stops being true.")
+    msg = property(lambda x: x._msg, setMessage, None,
+                   "The message who's truth is being asserted.")
