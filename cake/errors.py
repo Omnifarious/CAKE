@@ -75,3 +75,13 @@ class BadPrivateKeyError(BadKeyError):
     "Unable to find a private key."
     def __init__(self, keyid, msg = None):
         BadKeyError.__init__(self, keyid, msg)
+
+class SetupError(EnvironmentError):
+    def __init__(self, enverr):
+        EnvironmentError.__init__(self, "Unable to set up CAKE directories")
+        self.errno = enverr.errno
+        self.filename = enverr.filename
+        self.strerror = enverr.strerror
+    def __str__(self):
+        s = EnvironmentError.__str__(self)
+        return "%s - Unable to set up CAKE directories" % s

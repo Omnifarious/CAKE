@@ -46,6 +46,7 @@ from rawcrypto import shad_256
 import os
 import os.path
 import errors
+import errno
 import rfc3548
 from weakref import WeakValueDictionary
 
@@ -91,9 +92,9 @@ def publicKey(keyid):
     for dir in path:
         testname = pjoin(dir, 'pubkeys', asckeyid)
         if isfile(testname):
-            pubkey = deserializeKey(file(testname, 'r').read())
+            pubkey = deserializeKey(file(testname, 'rb').read())
         elif isfile(testname + '.pubkey'):
-            pubkey = deserializeKey(file(testname + '.pubkey', 'r').read())
+            pubkey = deserializeKey(file(testname + '.pubkey', 'rb').read())
         if pubkey:
             if nameKey(pubkey) != keyid:
                 BadKeyError = errors.BadKeyError
@@ -128,9 +129,9 @@ def privateKey(keyid):
     for dir in path:
         testname = pjoin(dir, 'prvkeys', asckeyid)
         if isfile(testname):
-            privkey = deserializeKey(file(testname, 'r').read())
+            privkey = deserializeKey(file(testname, 'rb').read())
         elif isfile(testname + '.prvkey'):
-            privkey = deserializeKey(file(testname + '.prvkey', 'r').read())
+            privkey = deserializeKey(file(testname + '.prvkey', 'rb').read())
         if privkey:
             if nameKey(privkey) != keyid:
                 BadKeyError = errors.BadKeyError
@@ -144,3 +145,50 @@ def privateKey(keyid):
         _privkeycache[keyid] = privkey
         return privkey
     raise errors.BadPrivateKeyError(keyid)
+
+def _mk_onecakedir(d):
+    SetupError = errors.SetupError
+    try:
+        os.mkdir(d)
+    except EnvironmentError, e:
+        if e.errno != errno.EEXIST:
+            raise SetupError(e)
+    try:
+        os.chmod(d, 0700)
+    except EnvironmentError, e:
+        raise SetupError(e)
+
+def _mk_cakedirs():
+    opath = os.path
+    pjoin = opath.join
+    cakehome = pjoin(os.environ['HOME'], '.cake')
+    _mk_onecakedir(cakehome)
+    _mk_onecakedir(pjoin(cakehome, 'prvkeys'))
+    _mk_onecakedir(pjoin(cakehome, 'pubkeys'))
+    _mk_onecakedir(pjoin(cakehome, 'asserts'))
+
+def addKey(key):
+    namek = nameKey(key)
+    fnamek = rfc3548.b2a_base32(namek)
+    opath = os.path
+    pjoin = os.path.join
+    if isinstance(key, _pubkey.PublicKey):
+        keyfile = pjoin(os.environ['HOME'], '.cake',
+                        'pubkeys', fnamek + '.pubkey')
+    elif isinstance(key, _pubkey.PrivateKey):
+        keyfile = pjoin(os.environ['HOME'], '.cake',
+                        'prvkeys', fnamek + '.prvkey')
+    else:
+        raise TypeError("Unknown key type: %r" % key)
+    _mk_cakedirs()
+    if opath.exists(keyfile):
+        infiledata = file(keyfile, 'rb').read()
+        filekey = deserializeKey(infiledata)
+        if nameKey(filekey) != namek:
+            os.unlink(keyfile)
+        elif infiledata != serializeKey(key):
+            raise AssertionError("The impossible has happened!  Two different"
+                                 " keys with the same name!")
+        else:
+            return
+    file(keyfile, 'wb').write(serializeKey(key))
