@@ -43,46 +43,59 @@ __verinfo__ = {
 from urlparse import urlparse as _urlparse
 import time as _time
 from cake.Parser import Parser as _Parser
+import cake.keystuff as _keystuff
 from cake.CAKENIPMessage import CAKENIPRequest as _CAKENIPRequest
 import cake.db as _cdb
 import itertools
 import sys
 
-def _fetchfile(fname):
-    return file(fname, 'rb').read()
+transport_factories = {}
 
-def _parsefile(fdata, p):
-    result = p(fdata)
-    return result
+def _mapfetch(fnamelst):
+    return itertools.imap(lambda x: file(x, 'rb').read(), fnamelst)
 
-def _timetest(msg, now):
-    return (now > msg.starttime) and (now <= msg.expiretime)
-
-def _timefilter(qryres, now):
+def _mapparse(fdatalst):
     parser = _Parser()
-    mapi = itertools.imap(lambda x,pf=_parsefile,p=parser.parseStr: pf(x,p),
-                          itertools.imap(_fetchfile, qryres))
-    return itertools.ifilter(lambda x,tt=_timetest,n=now: tt(x,now), mapi)
+    return itertools.imap(parser.parseStr, fdatalst)
 
-def transportsForDestination(addr, scheme=None, now=None, hints=None):
+def _timefilter(now, assertlst):
+    return itertools.ifilter(
+        lambda x: (now >= x.starttime) and (now < x.expiretime),
+        assertlst
+        )
+
+def _schemefilter(schemes, qryres):
+    urlparse = _urlparse
+    return itertools.ifilter(lambda x: urlparse(x.msg.url)[0] in schemes, qryres)
+
+def _chooseurl(a, b):
+    if a is None:
+        return b
+    if b is None:
+        return a
+    val = cmp(a.starttime, b.starttime) or cmp(a.expiretime, b.expiretime)
+    if val <= 0:
+        return a
+    else:
+        return b
+
+def bestDestinationURL(addr, schemes=None, now=None):
+    addr = _keystuff.asKeyName(addr)
     now = now or long(_time.time() * 1000L)
     prvkeynames = list(_cdb.fetchPrivateKeyNames())
-    qryres = _cdb.fetchAsserts(
-        _CAKENIPRequest(addr, False, asserttypes = (1,),
-                        relevantkeys = ([addr] + prvkeynames))
-        )
-    curloc = None
-    for am in _timefilter(qryres, now):
-        if scheme and (scheme != _urlparse(am.url)[0]):
-            continue
-        if curloc is None:
-            curloc = am
-        elif curloc.starttime < am.starttime:
-            curloc = am
-        elif (curloc.starttime == am.starttime) and \
-             (curloc.expiretime < am.expiretime):
-            curloc = am
-    return curloc
+    request = _CAKENIPRequest(addr, False, asserttypes = (1,),
+                              relevantkeys = ([addr] + prvkeynames))
+    assertfnames = _cdb.fetchAsserts(request)
+    asserts = _timefilter(now, _mapparse(_mapfetch(assertfnames)))
+    if schemes is not None:
+        asserts = _schemefilter(schemes, asserts)
+    return reduce(_chooseurl, asserts).msg.url
+
+def transportForDestination(addr, scheme=None, now=None, hints=None):
+    now = now or long(_time.time() * 1000L)
+    besturl = bestDestinationURL(addr, scheme, now)
+    urlparts = _urlparse(x.url)
+    return transport_factories[urlparts[0]].transportTo(besturl, urlparts)
 
 def _mod_init():
     import urlparse as mod_urlparse

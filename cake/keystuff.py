@@ -52,6 +52,7 @@ import rawcrypto.pubkey as _pubkey
 from longconvert import packcount as _packcount
 from longconvert import unpackcount as _unpackcount
 from rfc3548 import b2a_base32 as _b2a32
+from rfc3548 import a2b_base32 as _a2b32
 
 def serializeKey(key):
     """serializeKey(AsymmetricKey) -> a string containing a representation
@@ -75,6 +76,15 @@ def asKeyName(obj):
         return obj
     else:
         return KeyName(obj)
+
+def a2KeyName(s):
+    """a2KeyName(s) -> KeyName - Converts base32 string s into a KeyName."""
+    if len(s) != 52:
+        # 256 bits / 5 bits per base32 digit = 52 bytes
+        raise TypeError('A printable keyname be exactly 52 base32 characters '
+                        'long to be converted to a %s' % KeyName)
+    else:
+        return KeyName(_a2b32(s))
 
 class KeyName(object):
     """KeyName(str) -> a keyname, str must be a 32 byte string.

@@ -226,13 +226,12 @@ import re
 asrtfile_re = re.compile('^[a-zA-Z0-9]*\.asrt$')
 
 def fetchAsserts(cnr):
-    from rfc3548 import b2a_base32 as b2a_32
     from longconvert import packl
     import os
     import os.path
     isfile = os.path.isfile
     pjoin = os.path.join
-    asckeyname = b2a_32(cnr.keyname)
+    asckeyname = cnr.keyname.printableName()
     if cnr.bykey:
         loclist = (('signed', asckeyname),)
     else:
@@ -247,9 +246,9 @@ def fetchAsserts(cnr):
         except OSError, e:
             pass
     if cnr.bykey:
-        loclist = map(lambda x, c=b2a_32: ('about', c(x)), cnr.relevantkeys)
+        loclist = map(lambda x: ('about', x.printableName()), cnr.relevantkeys)
     else:
-        loclist = map(lambda x, c=b2a_32: ('signed', c(x)), cnr.relevantkeys)
+        loclist = map(lambda x: ('signed', x.printableName()), cnr.relevantkeys)
     filteredlist = ((len(loclist) <= 0) and asrtlist) or {}
     for loclist in config.combineAssertLocations(loclist):
         for path in loclist:
@@ -262,7 +261,7 @@ def fetchAsserts(cnr):
         if len(asrtlist) <= 0:
             break
     asrtlist = filteredlist
-    loclist = map(lambda x, p=packl, c=b2a_32: ('type', c(p(x, 5))),
+    loclist = map(lambda x, p=packl, c=rfc3548.b2a_base32: ('type', c(p(x, 5))),
                   cnr.asserttypes)
     filteredlist = ((len(loclist) <= 0) and asrtlist) or {}
     for loclist in config.combineAssertLocations(loclist):
