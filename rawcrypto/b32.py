@@ -1,5 +1,7 @@
-b32enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
-## reversetable = [
+_version = """$Id$
+$URL$"""
+
+## _reversetable = [
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
@@ -32,22 +34,23 @@ b32enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20']
-reversetable = """                                                \x0e\x08\x1a\x1b\x1c\x1d\x1e\x1f         \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19      \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19                                                                                                                                     """
+_reversetable = """                                                \x0e\x08\x1a\x1b\x1c\x1d\x1e\x1f         \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19      \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19                                                                                                                                     """
+_b32enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 
-def l2a_base32(n):
-    e = []
-    chk = n % 37
-    while n > 0:
-        e.append(b32enc[n & 0x1f])
-        n >>= 5
-    e.reverse()
-    e.append(((chk < 32) and b32enc[chk]) or '*#$=U'[chk - 32])
-    return ''.join(e)
+## def l2a_base32(n):
+##     e = []
+##     chk = n % 37
+##     while n > 0:
+##         e.append(b32enc[n & 0x1f])
+##         n >>= 5
+##     e.reverse()
+##     e.append(((chk < 32) and b32enc[chk]) or '*#$=U'[chk - 32])
+##     return ''.join(e)
 
 def b2a_base32(b):
     easylen = len(b) - (len(b) % 5)
     remainder = 5 - (len(b) % 5)
-    lb32enc = b32enc
+    lb32enc = _b32enc
     outstr = ''
     for i in xrange(0, len(b), 5):
         if i < easylen:
@@ -78,7 +81,7 @@ def b2a_base32(b):
     return outstr
 
 def a2b_base32(s):
-    table = reversetable
+    table = _reversetable
     s = s.translate(table, ' \t\r\n\f\v=')
     if len(filter(lambda x: ord(x) > 0x1f, s)) > 0:
         raise TypeError("Non-base32 digit found.")
