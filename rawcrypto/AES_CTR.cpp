@@ -12,7 +12,6 @@
 #include <stdexcept>
 #include <cstring>
 #include <cassert>
-// #include <iostream>
 
 namespace eh {
 namespace pract_crypto {
@@ -32,19 +31,9 @@ inline uint64_t fromBytes(const uint8_t bytes[8])
 
 inline void incrementCounters(uint8_t counter_data[16], uint64_t &upper, uint64_t &lower)
 {
-//    using ::std::cerr;
-//    cerr << "---> 1: upper == " << upper << " && lower == " << lower << "\n";
    if(  ++lower == 0  ){
       ++upper;
    }
-//    cerr << "---> 2: upper == " << upper << " && lower == " << lower << "\n";
-//    cerr << "---> 2: counter == ";
-//    for(  int o = 0; o < 16; ++o  ){
-//       const char hex[17] = "0123456789ABCDEF";
-//       cerr << hex[(counter_data[o] >> 4) & 0x0fU];
-//       cerr << hex[counter_data[o] & 0x0fU];
-//    }
-//    cerr << "\n";
    int i = 16;
    while(  i > 0  ){
       --i;
@@ -52,13 +41,6 @@ inline void incrementCounters(uint8_t counter_data[16], uint64_t &upper, uint64_
          break;
       }
    }
-//    cerr << "---> 3: counter == ";
-//    for(  int o = 0; o < 16; ++o  ){
-//       const char hex[17] = "0123456789ABCDEF";
-//       cerr << hex[(counter_data[o] >> 4) & 0x0fU];
-//       cerr << hex[counter_data[o] & 0x0fU];
-//    }
-//    cerr << "\n";
 }
 }
 
