@@ -22,7 +22,7 @@ class sha2_384:
         else:
             raise TypeError("Any argument to sha2_384() must be a string")
     def copy(self):
-        return sha2_384(self)
+        return self.__class__(self)
     def digest(self):
         return self.this.getDigest()
     def hexdigest(self):
