@@ -46,6 +46,7 @@ from Message import Message as _Message
 from KeyAssertion import KeyAssertion as _KeyAssertion
 from Assertion import Assertion as _Assertion
 from cakeutils import fullname as _fullname
+from EncryptionHeader import EncryptionHeader as _EncryptionHeader
 import longconvert as _longconvert
 import struct as _struct
 import cake.db as _db
@@ -265,3 +266,40 @@ class Generator(object):
                                           "yet." % \
                                           (_Message.classcode[msgclass],))
         return self.gen.next()
+
+def test():
+    from cake.UnicastMessage import UnicastMessage
+    import cake._testkeys as testkeys
+    from cake.Parser import Parser
+    from cake.errors import VerificatinError
+    from cake.errors import SignatureError
+    m = UnicastMessage(0, testkeys.privkeyname, testkeys.pubkeyname,
+                       '123456')
+    teststr = "This is just a short little ditty."
+    m.addMessage(teststr)
+    s = ''.join(Generator(m))
+    assert s.find(teststr) == -1
+    p = Parser()
+    m2 = p.parseStr(s)
+    assert m.msg_type == m2.msg_type
+    assert ''.join(m.getMessage()) == ''.join(m2.getMessage())
+    assert ''.join(m2.getMessage()) == teststr
+    assert m.msg_class == m2.msg_class
+    assert m.srcname == m2.srcname
+    assert m.destname == m2.destname
+    assert m.srccookie == m2.srccookie
+    assert m.destcookie == m2.destcookie
+    s2 = s[0:120] + '0' + s[121:]
+    try:
+        m2 = p.parseStr(s2)
+    except VerificatinError, e:
+        p = Parser()
+        pass
+    s2 = s[0:395] + '0' + s[396:]
+    try:
+        m2 = p.parseStr(s2)
+    except SignatureError, e:
+        p = Parser()
+
+if __name__ == "__main__":
+    raise SystemExit(test())
