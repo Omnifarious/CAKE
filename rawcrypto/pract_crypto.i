@@ -41,8 +41,6 @@ using ::eh::pract_crypto::SHA2_512;
 using ::eh::pract_crypto::PRNG;
 using ::eh::pract_crypto::AES_CTR;
 
-typedef const octet_string const_oct;
-typedef const_oct &const_oct_ref;
 %}
 
 #define VERSION "$Id$\n$URL$"
@@ -74,7 +72,7 @@ typedef const_oct &const_oct_ref;
 class RawRSAPrivate
 {
  public:
-   RawRSAPrivate(const_oct &p, const_oct &q);
+   RawRSAPrivate(const octet_string &p, const octet_string &q);
    virtual ~RawRSAPrivate();
 
    unsigned int keyBits() const {
@@ -86,8 +84,8 @@ class RawRSAPrivate
    const octet_string getSignD() const;
    const octet_string getDecryptD() const;
 
-   const octet_string createSignature(const_oct &signed_data) const;
-   const octet_string decryptData(const_oct &data) const;
+   const octet_string createSignature(const octet_string &signed_data) const;
+   const octet_string decryptData(const octet_string &data) const;
 
    //! Create the public key associated with this private key.
    RawRSAPublic *newPublic() const;
@@ -100,7 +98,7 @@ class RawRSAPublic
 {
  public:
    //! Construct one from a string of digits that's supposedly the product of two large primes.
-   explicit RawRSAPublic(const_oct &n);
+   explicit RawRSAPublic(const octet_string &n);
    //! virtual destructor just in case we're a base class.
    virtual ~RawRSAPublic();
 
@@ -115,8 +113,8 @@ class RawRSAPublic
       return 5U;
    }
 
-   const octet_string decryptSignature(const_oct &signature) const;
-   const octet_string encryptData(const_oct &data) const;
+   const octet_string decryptSignature(const octet_string &signature) const;
+   const octet_string encryptData(const octet_string &data) const;
 };
 
 class SHA2_256
@@ -169,10 +167,10 @@ class PRNG
    virtual ~PRNG() {}
 
    virtual ::std::size_t seedSize() const;// = 0;
-   virtual void seed(const_oct &theseed);// = 0;
+   virtual void seed(const octet_string &theseed);// = 0;
 
    virtual ::std::size_t completeSeedSize() const;
-   virtual void completeSeed(const_oct &theseed);
+   virtual void completeSeed(const octet_string &theseed);
 
    virtual octet_string getRandomOctets(::std::size_t num_octets);// = 0;
 };
@@ -182,9 +180,9 @@ class AES_CTR
  public:
    AES_CTR();
 
-   void setKey(const_oct &key);
+   void setKey(const octet_string &key);
 
-   void setCounterInitial(const_oct &ctr_start);
+   void setCounterInitial(const octet_string &ctr_start);
    void setCounterUpper(uint64_t upper_half);
    void setCounterLower(uint64_t lower_half);
    uint64_t getCounterUpper() const;
