@@ -36,8 +36,8 @@ class RawRSAPublic
       return 5U;
    }
 
-   const octet_string encryptData(const octet_string &data) const;
    const octet_string decryptSignature(const octet_string &signature) const;
+   const octet_string encryptData(const octet_string &data) const;
 
  private:
    class Impl;
