@@ -7,6 +7,8 @@ __version__ = {
     }
 
 from Message import Message as _Message
+from Assertion import Assertion as _Assertion
+from cakeutils import fullname
 import time as _time
 
 class AssertionMessage(_Message):
@@ -25,12 +27,17 @@ class AssertionMessage(_Message):
         "Set the message that the asserting is attesting to the truth of."
         if msg is None:
             self._msg = None
+        elif isinstance(msg, _Assertion):
+            self._msg = msg
+            if msg.getAssertionType() is not None:
+                self.msg_type = msg.getAssertionType()
         elif not isinstance(msg, str):
             try:
                 msg = ''.join(iter(msg))
             except:
-                raise TypeError("msg must be an iterable container of strings, "
-                                "or a string.")
+                raise TypeError("msg must be of one of these types: " + \
+                                fullname(_Assertion) + \
+                                " string, or an iterable container of strings.")
         self._msg = msg
     def getMessage(self):
         return self._msg
@@ -54,11 +61,14 @@ class AssertionMessage(_Message):
         self._expiretime = expiretime
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
-        return'<CAKE Assertion [ %s, %s -> %s, %s ]>' % \
+        return '<CAKE AssertionMessage [ %s, %s -> %s, %s ]>' % \
                      (msgrepr,
                       _time.ctime(self._starttime / 1000.0),
                       _time.ctime(self._expiretime / 1000.0),
-                      repr(self._msg and self._msg[0:300]))
+                      repr(self._msg and \
+                           ((isinstance(self._msg, str) and \
+                             self._msg[0:300]) or\
+                            self._msg)))
 
     msg_class = property(lambda x: _Message.CLS_ASSERT, None, None,
                          _Message.msg_class.__doc__)
