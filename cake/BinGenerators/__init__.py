@@ -50,6 +50,7 @@ import AssertionMessage
 import UnicastMessage
 import CAKENIPMessage
 import LocationAssertion
+import MailMessage
 
 def Generate(ob):
     return _adlib.getAdapter(BinGenerator.BinGenerator, ob)

@@ -53,6 +53,7 @@ from cake.Parser import Parser as _Parser
 from cake.Message import Message as _cMessage
 from cake.UnicastMessage import UnicastMessage as _UnicastMessage
 from cake.MailMessage import MailMessage as _cMailMessage
+from cake.Generator import Generator as _ckgen
 
 import urlparse as _urlparse
 if 'mailto' not in _urlparse.uses_query:
@@ -118,11 +119,11 @@ def pureCAKEMessage(msglist, smtp_from, smtp_to = None):
             mailmsg = _cMailMessage(mailmsg.msg).mailmsg
         date = mailmsg.get('Date')
     date = date or _eUtils.formatdate(localtime = True)
-    smtp_to = smtp_to or best822Address(tolist)
+    smtp_to = smtp_to or _urlparse.urlparse(best822Address(tolist))[2]
     cakemessages = _eMMessage()
     for msg in msglist:
-        xcakemsg = _MIMEBase('application', 'x-cake')
-        xcakemsg.set_payload(''.join(_ckgen(message)))
+        xcakemsg = _eMBase('application', 'x-cake')
+        xcakemsg.set_payload(''.join(_ckgen(msg)))
         _eEncoders.encode_base64(xcakemsg)
         cakemessages.attach(xcakemsg)
     blurb = _eMText("This is a CAKE message.  You need CAKE to read it.\n"
@@ -132,11 +133,11 @@ def pureCAKEMessage(msglist, smtp_from, smtp_to = None):
     containingmessage = _eMMessage()
     containingmessage.attach(blurb)
     containingmessage.attach(cakemessages)
-    containingmessage['From'] = _mutils.formataddr(('', smtp_from))
-    containingmessage['To'] = _mutils.formataddr(('', smtp_to))
+    containingmessage['From'] = _eUtils.formataddr(('', smtp_from))
+    containingmessage['To'] = _eUtils.formataddr(('', smtp_to))
     containingmessage['Date'] = date
     containingmessage['Subject'] = "It's a CAKE message, the subject is inside."
-    containingmessage['Message-ID'] = _mutils.make_msgid()
+    containingmessage['Message-ID'] = _eUtils.make_msgid()
     return containingmessage
 
 def partialCAKEMessage(msglist, smtp_from, smtp_to, mailmsg = None):
@@ -160,12 +161,12 @@ def partialCAKEMessage(msglist, smtp_from, smtp_to, mailmsg = None):
     if isinstance(mailmsg, _cMailMessage):
         mailmsg = mailmsg.mailmsg
     containingmessge = _eMMessage()
-    containingmessge['From'] = _mutils.formataddr(('', smtp_from))
-    containingmessge['To'] = _mutils.formataddr(('', smtp_to))
+    containingmessge['From'] = _eUtils.formataddr(('', smtp_from))
+    containingmessge['To'] = _eUtils.formataddr(('', smtp_to))
     containingmessge['Date'] = mailmsg.get('Date',
                                            _eUtils.formatdate(localtime = True))
     containingmessge['Message-ID'] = mailmsg.get('Message-ID',
-                                                 _mutils.make_msgid())
+                                                 _eUtils.make_msgid())
     containingmessge['Subject'] = mailmsg.get('Subject',
                                               'A clear CAKE message.')
     containingmessge.attach(_eMText(
