@@ -1,6 +1,6 @@
 #ifndef _EHCRYPTO_PRNG_H_  // -*-c++-*-
 
-/* CAKE - Key Adressed Crypto Encapsulation reference protocol implementation
+/* CAKE - Key Addressed Crypto Encapsulation reference protocol implementation
  * Copyright (C) 2003 Eric M. Hopper <hopper@omnifarious.org>
  *
  *   This program is free software; you can redistribute it and/or modify it

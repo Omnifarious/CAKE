@@ -1,4 +1,4 @@
-# CAKE - Key Adressed Crypto Encapsulation reference protocol implementation
+# CAKE - Key Addressed Crypto Encapsulation reference protocol implementation
 # Copyright (C) 2004  Eric M. Hopper  <hopper@omnifarious.org>
 #
 # This program is free software; you can redistribute it and/or modify it under
@@ -16,7 +16,7 @@
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
 __copyright__ = intern(
-    """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
+    """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
 Copyright (C) 2004  Eric M. Hopper  <hopper@omnifarious.org>
 
 This program is free software; you can redistribute it and/or modify it under
