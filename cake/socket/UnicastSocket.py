@@ -56,11 +56,9 @@ class UnicastSocket(object):
         self._encrypted = (encrypted and True) or False
         self._hints = (transport_type and {'transport_type': transport_type}) \
                       or None
-    def setOptions(self, encrypted = True, transport_type = None, **kargs):
+    def setOptions(self, encrypted = True, **kargs):
         self._encrypted = (encrypted and True) or False
-        if transport_type is not None:
-            kargs['transport_type'] = transport_type
-        self._hints = kargs
+        self._hints = ((len(kargs) > 0) and kargs) or None
     def getOptions(self):
         opts = (self._hints and self._hints.copy()) or {}
         opts['encrypted'] = encrypted
