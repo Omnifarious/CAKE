@@ -59,5 +59,108 @@ includes a 'drop dead' time after which the key should be considered
 comprimised. The expiration time is considered to be the time at which the
 key is no longer valid for new signatures.</p>
 </div>
+
+<h3>The <a href="message.html#msgtypefield">message type</a> field</h3>
+
+<div class="section">
+<p>The message number part of an assertion messages refers to the exact
+format of the assertion being made. This also usually restricts the assertion
+to some very specific class. In the future, there be an assertion type in
+which the assertion is made in a well-defined formal language that allows a
+wide variety of different assertions to be clearly expressed. But, that
+doesn't exist yet.</p>
+</div>
+
+<h3>The format of an assertion message</h3>
+
+<div class="section">
+<p>This will be a simple list of fields in the message. There are no
+repeating sections in assertion messages. All fields (except the signature
+itself of course) are signed in the form they appear in the message.</p>
+
+<table class="meslayout" border="1">
+  <caption>Message layout for encrypted messages</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td>Basic field type</td>
+    </tr>
+  </thead>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Parts common to all CAKE messages</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="3">See <a href="message.html">The CAKE Message
+      Layout</a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message family 000 header</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Asserter key name</td>
+      <td>assertername</td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
+    </tr>
+    <tr>
+      <td>Start time</td>
+      <td>starttime</td>
+      <td><a href="../basictypes.html#time"><em>time</em></a></td>
+    </tr>
+    <tr>
+      <td>Expire time</td>
+      <td>expiretime</td>
+      <td><a href="../basictypes.html#time"><em>time</em></a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Assertion
+
+        <div class="note">
+        <p>The message data section in an assertion message occurs only once,
+        unlike the message data section in a <a
+        href="message_000.html">Unicast Message</a>. This is because the
+        message data represents an assertion that should be small, and easy
+        to hold in memory. An implementation is free to limit the size of an
+        assertion it will accept to something like 128kb or so.</p>
+
+        <p>If some large piece of data, like a detailed picture, movie, or
+        long sound clip needs to be used in an assertion, it should be
+        referred to rather than included.</p>
+        </div>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Assertion message data</td>
+      <td>msg</td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Signature</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signature data</td>
+      <td>signature</td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+  </tbody>
+</table>
+</div>
 </body>
 </html>
