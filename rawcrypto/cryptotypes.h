@@ -39,12 +39,10 @@ namespace pract_crypto {
 */
 typedef ::std::string octet_string;
 
-class RSAPublicKey;
-class PRNG;
-class EntropyDistiller;
-class EntropyFunnel;
+class RawRSAPublic;
+class RawRSAPrivate;
 
-} // namespace crypto
+} // namespace pract_crypto
 } // namespace eh
 
 #endif
