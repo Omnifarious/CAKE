@@ -1,0 +1,73 @@
+# CAKE - Key Adressed Crypto Encapsulation reference protocol implementation
+# Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+#
+# This program is free software; you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+# Place, Suite 330, Boston, MA 02111-1307 USA
+
+__copyright__ = intern(
+    """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
+Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+Place, Suite 330, Boston, MA 02111-1307 USA""")
+
+__version__ = '$Rev$'
+__date__ = '$Date$'
+__author__ = '$Author$'
+__verinfo__ = {
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
+
+from BinGenerator import BinGenerator
+from cake.Message import Message as _MessageType
+import cake.AdapterLib as _adlib
+from struct import pack as _spack
+from longconvert import packcount as _packc
+
+class Message(BinGenerator):
+    __slots__ = ('_msg')
+    def __init__(self, msg):
+        if not isinstance(msg, _MessageType):
+            raise TypeError("I can only generate binary representations for objects of type %s", repr(_MessageType))
+        super(Message, self).__init__(msg)
+        self._msg = msg
+        if self.__class__ is Message:
+            raise NotImplementedError('Need implementation specific for type %s' % repr(_MessageType))
+    def makeMessageHeader(self):
+        msg = self._msg
+        data = [None] * 3
+        data[0] = _packc(msg.protocol)
+        flags = (msg.msg_class << 1) | ((msg.encrypted and 1) or 0)
+        data[1] = _spack('>H', flags)
+        data[2] = _packc(msg.msg_type)
+        return ''.join(data)
+    def makeSignature(self, msghash, signername):
+        from cake.Graphologist import Graphologist
+        g = Graphologist(signername)
+        sig = g.sign(msghash)
+        siglen = _packc(len(sig))
+        return ''.join((siglen, sig))
+
+_adlib.addAdapter(BinGenerator, _MessageType, Message)

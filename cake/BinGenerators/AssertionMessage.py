@@ -43,13 +43,12 @@ __verinfo__ = {
     }
 
 from BinGenerator import BinGenerator
+from Message import Message
 from cake.AssertionMessage import AssertionMessage as _AssertionMessageType
 import cake.AdapterLib as _adlib
 import struct as _struct
-import cake.db as _db
-import longconvert as _longconvert
 
-class AssertionMessage(BinGenerator):
+class AssertionMessage(Message):
     __slots__ = ('_msg', '_gen')
     def __init__(self, assertmsg):
         if not isinstance(assertmsg, _AssertionMessageType):
@@ -57,26 +56,11 @@ class AssertionMessage(BinGenerator):
         super(AssertionMessage, self).__init__(assertmsg)
         self._msg = assertmsg
         self._gen = None
-    def makeMessageHeader(self):
-        packc = _longconvert.packcount
-        msg = self._msg
-        data = [None] * 3
-        data[0] = packc(msg.protocol)
-        flags = (msg.msg_class << 1) | ((msg.encrypted and 1) or 0)
-        data[1] = _struct.pack('>H', flags)
-        data[2] = packc(msg.msg_type)
-        return ''.join(data)
     def makeAssertionHeader(self):
         return ''.join((self._msg.assertername,
                         _struct.pack('>QQ',
                                      self._msg.starttime,
                                      self._msg.expiretime)))
-    def makeSignature(self, msghash, signername):
-        from cake.Graphologist import Graphologist
-        g = Graphologist(signername)
-        sig = g.sign(msghash)
-        siglen = _longconvert.packcount(len(sig))
-        return ''.join((siglen, sig))
     def makeGenerator(self):
         msg = self._msg
         from rawcrypto import shad_256
@@ -84,10 +68,7 @@ class AssertionMessage(BinGenerator):
         d = self.makeMessageHeader()
         hasher.update(d)
         yield d
-        d = ''.join((msg.assertername,
-                     _struct.pack('>QQ',
-                                  msg.starttime,
-                                  msg.expiretime)))
+        d = self.makeAssertionHeader()
         hasher.update(d)
         yield d
         if msg.msg is None:
