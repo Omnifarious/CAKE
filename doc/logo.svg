@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.0//EN"
+"http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd">
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.0"
+   x="0.0000000"
+   y="0.0000000"
+   width="93.750000"
+   height="77.500000"
+   id="svg1">
+  <defs
+     id="defs3" />
+  <g
+     transform="translate(-15.02647,-800.9461)"
+     id="g850">
+    <path
+       d="M 105.67421,785.98918 C 105.67421,803.70572 106.29921,812.26771 106.29921,822.04724 C 106.29921,831.82677 86.456693,839.76378 62.007874,839.76378 C 37.559054,839.76378 17.716534,831.82677 17.716534,822.04724 C 17.716534,812.26771 17.091533,811.18160 17.091533,785.98918"
+       transform="translate(0.625002,36.05804)"
+       style="fill:#fd50bc;fill-rule:evenodd;stroke-width:1.0000000pt;"
+       id="path845" />
+    <path
+       d="M 106.29921 822.04724 A 44.291340 17.716536 0 1 0 17.716534,822.04724 A 44.291340 17.716536 0 1 0 106.29921 822.04724 z"
+       style="fill:#fd50bc;fill-rule:evenodd;stroke:#ffffff;stroke-width:1.0000000pt;"
+       id="path843" />
+    <text
+       x="61.518032"
+       y="1650.8975"
+       transform="scale(1.000000,0.500000)"
+       style="font-size:24.000000;fill:#0300c5;stroke-width:1.0000000pt;font-family:Times;text-anchor:middle;"
+       id="text847"
+       xml:space="preserve"><tspan
+         id="tspan848">CAKE</tspan></text>
+  </g>
+</svg>
