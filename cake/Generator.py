@@ -88,12 +88,15 @@ class Generator(object):
         parmlist[2] = None
         assert outlen == len(outdata)
         outlenstr = _longconvert.packcount(outlen)
-        hmaccer.update(outlenstr)
-        hmaccer.update(outdata)
-        outhmac = self.encryptor.encryptBytes(hmaccer.digest())
-        outdata = ''.join((outlenstr, outdata, outhmac))
+        if hmaccer:
+            hmaccer.update(outlenstr)
+            hmaccer.update(outdata)
+            outhmac = self.encryptor.encryptBytes(hmaccer.digest())
+            outdata = ''.join((outlenstr, outdata, outhmac))
+        else:
+            outdata = outlenstr + outdata
         return outdata
-    def generateData(self):
+    def generateEncryptedData(self):
         from cStringIO import StringIO
         from rawcrypto import hmac
         from rawcrypto import shad_256
@@ -120,6 +123,24 @@ class Generator(object):
         outlen = 0
         hmaccer = None
         yield self._wrapBlock(parmlist)
+    def generateData(self):
+        from cStringIO import StringIO
+        outstr = StringIO()
+        outlen = 0
+        for m in self._msg.getMessage():
+            outlen += len(m)
+            outstr.write(m)
+            if outlen >= 1000:
+                parmlist = [outstr.getvalue(), outlen, None]
+                outstr = StringIO()
+                outlen = 0
+                yield self._wrapBlock(parmlist)
+                parmlist = None
+        assert outlen < 1000
+        parmlist = [outstr.getvalue(), outlen, None]
+        outstr = None
+        outlen = 0
+        yield self._wrapBlock(parmlist)
     def generateSignature(self, msghash):
         from rawcrypto.Fortuna import Fortuna
         sourcekey = _db.privateKey(self._msg.srcname)
@@ -139,12 +160,17 @@ class Generator(object):
         d = self.generateUnicastHeader()
         hasher.update(d)
         yield d
-        d = self.generateEncryptionHeader()
-        hasher.update(d)
-        yield d
-        for d in self.generateData():
+        if self._msg.encrypted:
+            d = self.generateEncryptionHeader()
             hasher.update(d)
             yield d
+            for d in self.generateEncryptedData():
+                hasher.update(d)
+                yield d
+        else:
+            for d in self.generateData():
+                hasher.update(d)
+                yield d
         d = None
         yield self.generateSignature(hasher.digest())
     def next(self):
