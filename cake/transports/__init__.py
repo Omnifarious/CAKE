@@ -39,3 +39,39 @@ __verinfo__ = {
     'URL': '$URL$',
     'Id': '$Id$'
     }
+
+from urlparse import urlparse as _urlparse
+import time as _time
+from cake.Parser import Parser as _Parser
+from cake.CAKENIPMessage import CAKENIPRequest as _CAKENIPRequest
+
+def transportsForDestinations(destknames, scheme=None, now=None, hints=None):
+    now = now or long(_time.time() * 1000L)
+    addrmap = dict()
+    prvkeynames = list(_cdb.fetchPrivateKeyNames())
+    for addr in destknames:
+        qryres = _cdb.fetchAsserts(
+            _CAKENIPRequest(addr, False, asserttypes = (1,),
+                            relevantkeys = ([addr] + prvkeynames))
+            )
+        for fname in qryres:
+            am = _Parser().parseStr(file(fname, 'rb').read())
+            (start, expire, url) = (am.starttime, am.expiretime, am.msg.url)
+            if (now >= expire):
+                continue
+            if (now < start):
+                continue
+            if scheme and (scheme != _urlparse(url)[0]):
+                continue
+            if not addrmap.has_key(url):
+                addrmap[url] = [(addr, start, expire)]
+            else:
+                addrmap[url].append((addr, start, expire))
+
+def _mod_init():
+    import urlparse as mod_urlparse
+    if 'mailto' not in mod_urlparse.uses_query:
+        mod_urlparse.uses_query.append('mailto')
+        mod_urlparse.clear_cache()
+
+_mod_init()
