@@ -88,3 +88,22 @@ def packRSAPublicKey(key):
 def nameRSAKey(key):
     packed = packRSAPublicKey(key)
     return shad_256(packed).digest()
+
+def createFullMessage(source, dest, message, prng):
+# length
+#   sign( protocol, msgtype, source, dest, lenmsg, msg ), lensig, signature
+    if isinstance(dest, RawRSAPrivate):
+        dest = dest.newPublic()
+    protocol = longconvert.packcount(0)
+    msgtype = longconvert.packcount(0)
+    namesource = nameRSAKey(source)
+    assert len(namesource) == 32
+    namedest = nameRSAKey(dest)
+    assert len(namedest) == 32
+    msg = newMessage(dest, message, prng)
+    lenmsg = longconvert.packcount(len(msg))
+    signedpart = ''.join((protocol, msgtype, namesource, namedest, lenmsg, msg))
+    signature = createSignature(source, signedpart)
+    lensig = longconvert.packcount(len(signature))
+    length = longconvert.packcount(len(signedpart) + len(lensig) + len(signature))
+    return ''.join((length, signedpart, lensig, signature))
