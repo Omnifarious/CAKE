@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>The 000 CAKE Message Type</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
+  <style type="text/css">
+div.title { text-align: center; }
+div.section { margin-left: 14pt; }
+  </style>
+</head>
+
+<body>
+
+<div class="title">
+<h1>Single destination, non-session messages</h1>
+
+<h2>The 000 message family</h2>
+</div>
+
+<h3>Overview</h3>
+
+<div class="section">
+<p>These messages are for things that a key is stating about the world that
+are 'public' information. Examples of such messages include:</p>
+<ul>
+  <li>Assertions that the key exists.</li>
+  <li>Assertions that the key may be found at a particular address in a
+    different protocol.</li>
+  <li>Assertions that a new key is replacing the current key.</li>
+  <li>Assertions that another key is authorized to handle messages for the
+    key.</li>
+  <li>Assertions that a key is willing to handle messages for another
+  key.</li>
+</ul>
+
+<p>There may be many other kinds of assertions message. The above messages
+are just given as examples of what kinds of things an assertion message is
+for.</p>
+
+<p>As an assertion represents a 'public' statement, assertion messages are
+never encrypted. If you want to privately communicate a set of assertions to
+another party, you should encapsulate them in an encrypted session, or in a
+<a href="message_000.html">UnicastMessage</a> for the purpose.</p>
+
+<p>All assertions messages have a 'start' time and an 'expiration' time.
+These define an assertion message's lifetime. An assertion message is not
+valid, and should not be propogated before the 'start' time is reached. After
+the 'expiration' time has been reached, the assertion should no longer be
+considered valued or useful, and should be tossed out of caches, and not
+propogated.</p>
+
+<p>While those rules apply to all assertion messages, some assertion messages
+have additional rules that apply. For example, the key existence assertion
+includes a 'drop dead' time after which the key should be considered
+comprimised. The expiration time is considered to be the time at which the
+key is no longer valid for new signatures.</p>
+</div>
+</body>
+</html>
