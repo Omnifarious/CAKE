@@ -44,31 +44,45 @@ from urlparse import urlparse as _urlparse
 import time as _time
 from cake.Parser import Parser as _Parser
 from cake.CAKENIPMessage import CAKENIPRequest as _CAKENIPRequest
+import cake.db as _cdb
 import itertools
+import sys
+
+def _fetchfile(fname):
+    return file(fname, 'rb').read()
+
+def _parsefile(fdata, p):
+    result = p(fdata)
+    return result
+
+def _timetest(msg, now):
+    return (now > msg.starttime) and (now <= msg.expiretime)
 
 def _timefilter(qryres, now):
     parser = _Parser()
-    mapi = itertools.imap(lambda x, p = parser.parseStr: (x,p(x)), qryres)
-    timefilter = lambda x,n=now:
-        (now < x[1].starttime) and (now >= x[1].expire)
-    return itertools.ifilter(timefilter, mapi)
+    mapi = itertools.imap(lambda x,pf=_parsefile,p=parser.parseStr: pf(x,p),
+                          itertools.imap(_fetchfile, qryres))
+    return itertools.ifilter(lambda x,tt=_timetest,n=now: tt(x,now), mapi)
 
-def transportsForDestinations(destknames, scheme=None, now=None, hints=None):
+def transportsForDestination(addr, scheme=None, now=None, hints=None):
     now = now or long(_time.time() * 1000L)
-    addrmap = dict()
     prvkeynames = list(_cdb.fetchPrivateKeyNames())
-    for addr in destknames:
-        qryres = _cdb.fetchAsserts(
-            _CAKENIPRequest(addr, False, asserttypes = (1,),
-                            relevantkeys = ([addr] + prvkeynames))
-            )
-        for am in _timefilter(qryres, now):
-            if scheme and (scheme != _urlparse(url)[0]):
-                continue
-            if not addrmap.has_key(url):
-                addrmap[url] = [(addr, start, expire)]
-            else:
-                addrmap[url].append((addr, start, expire))
+    qryres = _cdb.fetchAsserts(
+        _CAKENIPRequest(addr, False, asserttypes = (1,),
+                        relevantkeys = ([addr] + prvkeynames))
+        )
+    curloc = None
+    for am in _timefilter(qryres, now):
+        if scheme and (scheme != _urlparse(am.url)[0]):
+            continue
+        if curloc is None:
+            curloc = am
+        elif curloc.starttime < am.starttime:
+            curloc = am
+        elif (curloc.starttime == am.starttime) and \
+             (curloc.expiretime < am.expiretime):
+            curloc = am
+    return curloc
 
 def _mod_init():
     import urlparse as mod_urlparse
