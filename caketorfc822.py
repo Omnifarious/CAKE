@@ -1,14 +1,36 @@
-# Copyright 2003 Eric M. Hopper <hopper@omnifarious.org> - All rights reserved
+# CAKE - Key Adressed Crypto Encapsulation reference protocol implementation
+# Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+#
+# This program is free software; you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+# Place, Suite 330, Boston, MA 02111-1307 USA
 
-__copyright__ =
-"""Copyright 2003 Eric M. Hopper <hopper@omnifarious.org> - All rights reserved
+__copyright__ = intern(
+    """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
+Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
 
-This program may be re-distributed under the terms of the GNU Public License
-(the GPL) version 2 or later.  You should've recieved a copy of this license
-with this program in the file COPYING.
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS",
-again, see the file COPYING that should've come with this program."""
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+Place, Suite 330, Boston, MA 02111-1307 USA""")
 
 __version__ = {
     'Rev': '$Rev$',
