@@ -99,6 +99,8 @@ class Parser(object):
             restof_s = self._parseEncryptedMessages(restof_s)
         else:
             restof_s = self._parseMessages(restof_s)
+        if self.msg.msg_type == 0:
+            self.msg.msg = self._parseCAKENIPMessage(self.msg.msg)
         msghash = shad_256(s[0:-len(restof_s)]).digest()
 #        return str(restof_s)
         self._parseSignature(msghash, restof_s, self.msg.srcname)
@@ -138,6 +140,92 @@ class Parser(object):
         s = buffer(s, 8)
         key = _db.deserializeKey(str(s))
         return KeyAssertion(dropdead, key)
+    def _parseCAKENIPMessage(self, s):
+        from cake.CAKENIPMessage import CAKENIPMessage
+        if len(s) < 3:
+            raise LengthError(len(s), 3)
+        numitems, newoff = _unpackcount_off(s)
+        s = buffer(s, newoff)
+        print numitems
+        itemlist = [None] * numitems
+        for i in xrange(0, numitems):
+            item, s = self._parseCAKENIPRequest(s)
+            itemlist[i] = item
+        questions = tuple(itemlist)
+        itemlist = None
+
+        if len(s) < 2:
+            raise LengthError(len(s), 2)
+        numitems, newoff = _unpackcount_off(s)
+        s = buffer(s, newoff)
+        itemlist = [None] * numitems
+        for i in xrange(0, numitems):
+            if len(s) < 2:
+                raise LengthError(len(s), 2)
+            lenassert, newoff = _unpackcount_off(s)
+            s = buffer(s, newoff)
+            if len(s) < lenassert:
+                raise LengthError(len(s), lenassert)
+            itemlist[i] = Parser().parseStr(buffer(s, 0, lenassert))
+            s = buffer(s, lenassert)
+        pubanswers = tuple(itemlist)
+        itemlist = None
+
+        if len(s) < 1:
+            raise LengthError(len(s), 1)
+        numitems, newoff = _unpackcount_off(s)
+        s = buffer(s, newoff)
+        itemlist = [None] * numitems
+        for i in xrange(0, numitems):
+            if len(s) < 1:
+                raise LengthError(len(s), 1)
+            lenassert, newoff = _unpackcount_off(s)
+            s = buffer(s, newoff)
+            if len(s) < lenassert:
+                raise LengthError(len(s), lenassert)
+            itemlist[i] = Parser().parseStr(buffer(s, 0, lenassert))
+            s = buffer(s, lenassert)
+        prvanswers = tuple(itemlist)
+        itemlist = None
+        return CAKENIPMessage(questions, pubanswers, prvanswers)
+
+    def _parseCAKENIPRequest(self, s):
+        from cake.CAKENIPMessage import CAKENIPRequest
+        if len(s) < 36:
+            raise LengthError(len(s), 36)
+        keyname = s[0:32]
+        bykeyflag = (s[32] != chr(0))
+        s = buffer(s, 33)
+        maxrespsize, newoff = _unpackcount_off(s)
+        s = buffer(s, newoff)
+        numitems, newoff = _unpackcount_off(s)
+        s = buffer(s, newoff)
+        if len(s) < (numitems + 1):
+            raise LengthError(len(s), numitems + 1)
+        itemlist = [None] * numitems
+        for i in xrange(0, numitems):
+            itemlist[i], newoff = _unpackcount_off(s)
+            s = buffer(s, newoff)
+            if len(s) < (numitems - i):
+                raise LengthError(len(s), numitems - i)
+        asserttypes = tuple(itemlist)
+        itemlist = None
+
+        if len(s) < 1:
+            raise LengthError(len(s), 1)
+        numitems, newoff = _unpackcount_off(s)
+        s = buffer(s, newoff)
+        if len(s) < (32L * numitems):
+            raise LengthError(len(s), 32L * numitems)
+        itemlist = [None] * numitems
+        for i in xrange(0, numitems):
+            itemlist[i] = s[0:32]
+            s = buffer(s, 32)
+        relevantkeys = tuple(itemlist)
+        itemlist = None
+        return (CAKENIPRequest(keyname, bykeyflag, asserttypes, relevantkeys,
+                               maxrespsize),
+                s)
     def _parseHeader(self, s):
         if len(s) < 4:
             raise LengthError(len(s), 4)

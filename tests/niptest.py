@@ -48,6 +48,7 @@ import cake.AssertionMessage
 import cake.CAKENIPMessage
 import cake.UnicastMessage
 from cake.Generator import Generator as gen
+from cake.Parser import Parser as parser
 
 k1n = rfc3548.a2b_base32('2BS2C2HOG62754DFYSMTNMNVFCZA7YQXRPRXNIOF67LNBZNZAK3A')
 k2n = rfc3548.a2b_base32('F7MPV4BC3PIDN2IW3DKEDY5VYRCFY4ELDJIX5EF2IBRCYECU2JVQ')
@@ -75,7 +76,11 @@ kam22.msg = ka2
 kam21 = cake.AssertionMessage.AssertionMessage(0, k1n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
 kam21.msg = ka2
 
+q1 = cake.CAKENIPMessage.CAKENIPRequest(k1n, True, (), ())
+q2 = cake.CAKENIPMessage.CAKENIPRequest(k1n, False, (0L, 1L), (k2n,))
+
 cnpmb = cake.CAKENIPMessage.CAKENIPMessage()
+cnpmb.questions = (q1, q2)
 cnpmb.publicanswers = (kam11, kam22)
 cnpmb.privateanswers = (kam12, kam21)
 cnpm = cake.UnicastMessage.UnicastMessage(0, k1n, k2n, '\0'*6)
@@ -86,3 +91,4 @@ testm.msg = 'This is just a test message.'
 
 s = ''.join(gen(cnpm))
 s2 = ''.join(gen(testm))
+m = parser().parseStr(s)
