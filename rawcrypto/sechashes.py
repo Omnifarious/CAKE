@@ -99,20 +99,20 @@ Less susceptible to various attacks that SHA2_512 alone."""
     def hexdigest(self):
         return sha2_512(sha2_512.digest(self)).hexdigest()
 
-class md5:
+class md5(object):
     """The venerable and vulnerable MD5 algorithm.
 A wrapper around Python's built-in md5 module."""
     import md5 as _md5
-    __slots__ = ('md5')
+    __slots__ = ('md5', '__weakref__')
     blocksize = 1
     digestsize = _md5.digest_size
     digest_size = _md5.digest_size
     internal_blocksize = 64
     def __init__(self, s = None):
         if s:
-            self.md5 = _md5.new(s)
+            self.md5 = md5._md5.new(s)
         else:
-            self.md5 = _md5.new()
+            self.md5 = md5._md5.new()
     def copy(self):
         n = self.__class__()
         n.md5 = self.md5.copy()
@@ -124,20 +124,20 @@ A wrapper around Python's built-in md5 module."""
     def update(self, s):
         return self.md5.update(s)
 
-class sha1:
+class sha1(object):
     """The SHA1 algorithm.
 A wrapper around Python's built-in sha module."""
     import sha as _sha1
-    __slots__ = ('sha1')
+    __slots__ = ('sha1', '__weakref__')
     blocksize = _sha1.blocksize
     digestsize = _sha1.digestsize
     digest_size = _sha1.digest_size
     internal_blocksize = 64
     def __init__(self, s = None):
         if s:
-            self.sha1 = _sha1.new(s)
+            self.sha1 = sha1._sha1.new(s)
         else:
-            self.sha1 = _sha1.new()
+            self.sha1 = sha1._sha1.new()
     def copy(self):
         n = self.__class__()
         n.sha1 = self.sha1.copy()
