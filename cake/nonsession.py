@@ -35,7 +35,7 @@ in the constructor.
              well as an AES256 key.
    hmackey = If usehmac, then this member contains the HMAC key."""
 
-    __slots__ = ('headerdata', 'encryptor', 'usehmac', 'hmackey')
+    __slots__ = ('headerdata', 'key', 'encryptor', 'usehmac', 'hmackey')
 
     def __init__(self, destkey, headerdata = None, usehmac = 0):
         if headerdata and (not isinstance(destkey, PrivateKey)):
