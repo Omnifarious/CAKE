@@ -57,7 +57,7 @@ This connection will be used by the routines:
         addrinf = filter(lambda x: (x[0] in (10, 2)) and (x[1] == 1), addrinf)
         addrinf.sort(lambda a,b: a[1] - a[0])
         addrinf = addrinf[0]
-        sock = socket.socket(addrinf[0], addrinf[1], addrinf[2])
+        sock = _socket.socket(addrinf[0], addrinf[1], addrinf[2])
         self.sock = _SSL.Connection(self.sslcontext, sock)
         addr = addrinf[4][0]
         port = ((port is None) and addrinf[4][1]) or port
