@@ -125,21 +125,34 @@ explanation.  A ValueError exception will be thrown for strings that
 don't start with a valid count value."""
     fc = ord(s[off])
     if fc < 223:
+        # One byte count
         return (fc, off + 1)
     elif fc < (223 + 32):
-        upper = fc - 223
-        lower = ord(s[off + 1])
-        count = ((upper << 8) | lower) + 223
+        # Two byte count
+        if 2 > (len(s) - off):
+            raise ValueError("The passed in string is too short, and isn't "
+                             "a valid count.")
+        upper_5bits = fc - 223
+        lower_8bits = ord(s[off + 1])
+        count = ((upper_5bits << 8) | lower_8bits) + 223
         return (count, off + 2)
     else:
+        # Variable length count, length in second octet
+        if 2 > (len(s) - off):
+            raise ValueError("The passed in string is too short, and isn't "
+                             "a valid count.")
         length = ord(s[off + 1]) * 2
         if length <= 0:
             raise ValueError("The passed in string isn't a valid count!")
-        length += 2
+        # Skip past length of count itself
+        off += 2
+        # Enough octets for rest of count?
         if length > (len(s) - off):
             raise ValueError("The passed in string is too short, and isn't "
                              "a valid count.")
-        count = unpackl(s[(off + 2):(off + length)])
+        # Use the handy unpackl function to turn the octet string into a number
+        count = unpackl(s[off:(off + length)])
+        # If count fits into an int, turn it into an int
         if count < 2**31:
             count = int(count)
         return (count, off + length)
