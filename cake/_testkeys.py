@@ -15,6 +15,23 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
+"""This module creates a very small (the smallest one that will work) RSA test
+key for use in various unit tests.  This key may also be used to encrypt
+messages to people who have a known topological address (see
+http://www.cakem.net/mywiki/TopologicalAddress) but no known CAKE address.
+
+Importing this module will have the result of inserting the key into
+the cake.db cache so that functions relying on looking a key up in
+cake.db will work.
+
+Here are the names exported by this module:
+
+privkeyname - A standard 32 byte key name.
+privkey     - The actual RSA private key.
+pubkeyname  - A standard 32 byte jey name, equal to privkeyname.
+pubkey      - The actual RSA public key.
+"""
+
 __copyright__ = intern(
     """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
 Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
@@ -52,3 +69,5 @@ privkeyname = cake.db.nameKey(privkey)
 privkey = cake.db.privateKey(privkeyname)
 pubkey = cake.db.publicKey(privkeyname)
 pubkeyname = cake.db.nameKey(pubkey)
+
+assert privkeyname == pubkeyname
