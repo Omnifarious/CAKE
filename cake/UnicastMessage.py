@@ -17,8 +17,7 @@ class UnicastMessage(_Message):
     def __init__(self, msg_type,
                  srcname, destname,
                  srccookie, destcookie='\0'*6, encrypted=True):
-        _Message.__init__(self, _Message.CLS_UNICAST, msg_type,
-                          encrypted=encrypted)
+        _Message.__init__(self, msg_type, encrypted=encrypted)
         self.srcname = srcname
         self.destname = destname
         self.srccookie = srccookie
@@ -26,6 +25,9 @@ class UnicastMessage(_Message):
         self._msglist = []
         self._neednew = False
         self._hasgen = False
+
+    msg_class = property(lambda x: _Message.CLS_UNICAST, None, None,
+                         _Message.msg_class.__doc__)
 
     def addMessage(self, msg):
         if not ((msg.__class__ is _types.GeneratorType) or \
@@ -38,7 +40,6 @@ class UnicastMessage(_Message):
             if msg.__class__ is _types.GeneratorType:
                 self._hasgen = True
             self._msglist.append(msg)
-
     def getMessage(self):
         msglist = self._msglist
         if self._hasgen:
@@ -55,3 +56,16 @@ class UnicastMessage(_Message):
                     yield s
             else:
                 yield m
+    def __repr__(self):
+        msgrepr = _Message.__repr__(self)
+        myrepr = '<CAKE UnicastMessage [ %s, %s ]>'
+        if self._hasgen:
+            return myrepr % (msgrepr, '<message data>')
+        else:
+            msgdata = ''.join(self.getMessage())
+            if len(msgdata) > 300:
+                msgdata = "msg = [%s ...]" % repr(msgdata[0:300])
+            else:
+                msgdata = "msg = [%s]" % repr(msgdata)
+            return myrepr % (msgrepr, msgdata)
+        assert 0
