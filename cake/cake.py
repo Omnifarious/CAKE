@@ -2,22 +2,10 @@ _version = """$Id$
 $URL$"""
 
 import longconvert
-import sha2_256
-import sha2_384
-from pract_crypto import RawRSAPrivate
-from pract_crypto import RawRSAPublic
-
-class shad_256(sha2_256.sha2_256):
-    def digest(self):
-        return sha2_256.sha2_256(sha2_256.sha2_256.digest(self)).digest()
-    def hexdigest(self):
-        return sha2_256.sha2_256(sha2_256.sha2_256.digest(self)).hexdigest()
-
-class shad_384(sha2_384.sha2_384):
-    def digest(self):
-        return sha2_384.sha2_384(sha2_384.sha2_384.digest(self)).digest()
-    def hexdigest(self):
-        return sha2_384.sha2_384(sha2_384.sha2_384.digest(self)).hexdigest()
+from rawcrypto import RawRSAPrivate
+from rawcrypto import RawRSAPublic
+from rawcrypto import shad_256
+from rawcrypto import shad_384
 
 def AESKeyFromHash(data):
     h = shad_384(data)
@@ -26,7 +14,7 @@ def AESKeyFromHash(data):
 
 def newMessage(key, message, prng):
     from longconvert import packcount
-    from CTRMode import CTRModeAES
+    from rawcrypto import CTRModeAES
     keybits = key.keyBits() - 1
     if (keybits % 8) != 0:
         randbytes = prng.getRandomOctets(keybits // 8 + 1)
@@ -43,7 +31,7 @@ def newMessage(key, message, prng):
 
 def decryptMessage(key, message):
     from longconvert import unpackcount
-    from CTRMode import CTRModeAES
+    from rawcrypto import CTRModeAES
     (lenkeydata, message) = unpackcount(message)
     assert lenkeydata < len(message)
     keydata = message[0:lenkeydata]
@@ -54,7 +42,7 @@ def decryptMessage(key, message):
     return symciph.decryptBytes(message)
 
 def createSignatureData(key, message):
-    from Fortuna import Fortuna
+    from rawcrypto.Fortuna import Fortuna
     prng = Fortuna()
     prng.seed(shad_256(message).digest())
     keybits = key.keyBits() - 1
@@ -80,8 +68,7 @@ def nameRSAKey(key):
     return shad_256(packed).digest()
 
 def createFullMessage(source, dest, message, prng):
-"""
-createFullMessage(source <private key>, dest <public key>,
+    """createFullMessage(source <private key>, dest <public key>,
                   message, prng <random number generator>)
    -> message
 
@@ -93,8 +80,7 @@ The created message looks like this:
                  lenmsg <count>,
                  msg <count bytes of message data as created by newMessage> ],
   lensig <count>,
-  signature <lensig bytes of signature data signing signedpart>
-"""
+  signature <lensig bytes of signature data signing signedpart>"""
     if isinstance(dest, RawRSAPrivate):
         dest = dest.newPublic()
     protocol = longconvert.packcount(0)
