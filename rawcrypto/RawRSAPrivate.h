@@ -17,6 +17,8 @@
 namespace eh {
 namespace pract_crypto {
 
+class PRNG;
+
 class RawRSAPrivate
 {
  public:
@@ -41,7 +43,7 @@ class RawRSAPrivate
    RawRSAPublic *newPublic() const;
 
    //! Create a new private key from a source of random numbers.
-   static RawRSAPrivate *newRandomKey();
+   static RawRSAPrivate *newRandomKey(PRNG &prng);
 
  private:
    class Impl;

@@ -11,6 +11,7 @@
 #include "RawRSAPrivate.h"
 #include "RawRSAPublic.h"
 #include "GMPInteger.h"
+#include "PRNG.h"
 #include <stdexcept>
 #include <iostream>
 #include <cmath>
@@ -199,35 +200,25 @@ inline unsigned char firstByteMask(unsigned int readbits)
    return os << buf;
 }
 
-void generateRSAPrime(Integer &prime, unsigned int primebits)
+void generateRSAPrime(Integer &prime, unsigned int primebits, PRNG &prng)
 {
    using ::std::runtime_error;
    if(  primebits < 1024  ){
       throw runtime_error("Two few bits in the prime.");
    }
-   static const unsigned int maxbytes = 65536 / 8;
    Integer floor;
    mpz_ui_pow_ui(floor.n(), 2U, primebits - 1);
    mpz_realloc2(prime.n(), primebits);
    const unsigned int readbits = primebits - 2;
    const int bytesperprime = (readbits / 8) + ((readbits % 8) ? 1 : 0);
    const unsigned char mask = firstByteMask(readbits);
-   int fd = open("/dev/urandom", O_RDONLY);
-   if(  fd < 0  ){
-      throw runtime_error("open of /dev/urandom failed");
-   }
    for(  unsigned int loopcount = 100 * primebits * 2;
          loopcount > 0; --loopcount
    ){
-      unsigned char randbytes[maxbytes];
-      int rdbytes = read(fd, randbytes, bytesperprime);
-      if(  rdbytes < 0  || rdbytes != bytesperprime  ){
-         throw runtime_error("read of bytes from /dev/urandom returned "
-                             "unexpected results.");
-      }
+      octet_string randbytes = prng.getRandomOctets(bytesperprime);
       randbytes[0] &= mask;
-      mpz_import(prime.n(), bytesperprime, 1, sizeof(randbytes[0]),
-                 0, 0, randbytes);
+      mpz_import(prime.n(), randbytes.size(), 1, sizeof(unsigned char),
+                 0, 0, randbytes.data());
       mpz_mul_ui(prime.n(), prime.n(), 2U);
       assert(mpz_cmp(floor.n(), prime.n()) > 0);
       mpz_add(prime.n(), prime.n(), floor.n());
@@ -237,23 +228,21 @@ void generateRSAPrime(Integer &prime, unsigned int primebits)
          mpz_add_ui(prime.n(), prime.n(), 1U);
 //         ::std::cerr << "testing: " << prime << "\n";
          if(  mpz_probab_prime_p(prime.n(), 70) != 0  ){
-            close(fd);
             return;
          }
       }
    }
-   close(fd);
    throw runtime_error("A miracle occured, we ran out of tries.");
 }
-}
+} // anonymous namespace
 
-RawRSAPrivate *RawRSAPrivate::newRandomKey()
+RawRSAPrivate *RawRSAPrivate::newRandomKey(PRNG &prng)
 {
    unsigned int primebits = computePrimeBits();
    Integer p;
-   generateRSAPrime(p, primebits);
+   generateRSAPrime(p, primebits, prng);
    Integer q;
-   generateRSAPrime(q, primebits);
+   generateRSAPrime(q, primebits, prng);
    return new RawRSAPrivate(to_octet_string(p), to_octet_string(q));
 }
 

@@ -3,13 +3,14 @@
 
 // The scripting language interface spec file for the ::eh::pract_crypto
 // namespace.
-%module pract_crypto
+%module(directors="1") pract_crypto
 %{
 #include "RawRSAPublic.h"
 #include "RawRSAPrivate.h"
 #include "SHA2_256.h"
 #include "SHA2_384.h"
 #include "SHA2_512.h"
+#include "PRNG.h"
 
 // Import all of the types used in the interface into the global namespace of
 // this translation unit.
@@ -19,6 +20,10 @@ using ::eh::pract_crypto::octet_string;
 using ::eh::pract_crypto::SHA2_256;
 using ::eh::pract_crypto::SHA2_384;
 using ::eh::pract_crypto::SHA2_512;
+using ::eh::pract_crypto::PRNG;
+
+typedef const octet_string const_oct;
+typedef const_oct &const_oct_ref;
 %}
 
 #define VERSION "$Id$\n$URL$"
@@ -42,7 +47,7 @@ using ::eh::pract_crypto::SHA2_512;
 class RawRSAPrivate
 {
  public:
-   RawRSAPrivate(const_oct_ref p, const_oct_ref q);
+   RawRSAPrivate(const_oct &p, const_oct &q);
    virtual ~RawRSAPrivate();
 
    unsigned int keyBits() const {
@@ -54,21 +59,21 @@ class RawRSAPrivate
    const octet_string getSignD() const;
    const octet_string getDecryptD() const;
 
-   const octet_string createSignature(const_oct_ref signed_data) const;
-   const octet_string decryptData(const_oct_ref data) const;
+   const octet_string createSignature(const_oct &signed_data) const;
+   const octet_string decryptData(const_oct &data) const;
 
    //! Create the public key associated with this private key.
    RawRSAPublic *newPublic() const;
 
    //! Create a new private key from a source of random numbers.
-   static RawRSAPrivate *newRandomKey();
+   static RawRSAPrivate *newRandomKey(PRNG &prng);
 };
 
 class RawRSAPublic
 {
  public:
    //! Construct one from a string of digits that's supposedly the product of two large primes.
-   explicit RawRSAPublic(const_oct_ref n);
+   explicit RawRSAPublic(const_oct &n);
    //! virtual destructor just in case we're a base class.
    virtual ~RawRSAPublic();
 
@@ -83,8 +88,8 @@ class RawRSAPublic
       return 5U;
    }
 
-   const octet_string decryptSignature(const_oct_ref signature) const;
-   const octet_string encryptData(const_oct_ref data) const;
+   const octet_string decryptSignature(const_oct &signature) const;
+   const octet_string encryptData(const_oct &data) const;
 };
 
 class SHA2_256
@@ -127,4 +132,20 @@ class SHA2_512
    const octet_string getHexDigest() const;
 
    size_t digestSize() const { return 32; }
+};
+
+%feature("director") PRNG;
+%ignore PRNG::PRNG;
+class PRNG
+{
+ public:
+   virtual ~PRNG() {}
+
+   virtual ::std::size_t seedSize() const;// = 0;
+   virtual void seed(const_oct &theseed);// = 0;
+
+   virtual ::std::size_t completeSeedSize() const;
+   virtual void completeSeed(const_oct &theseed);
+
+   virtual octet_string getRandomOctets(::std::size_t num_octets);// = 0;
 };
