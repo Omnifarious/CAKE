@@ -24,7 +24,7 @@ def parseList(boxlist):
 
 def createCakeBox(imap):
     boxdict = dict()
-    for i in parseList(im.list()[1]):
+    for i in parseList(imap.list()[1]):
         boxdict[i[2]] = (i[1], i[0])
     inbox = boxdict['INBOX']
     cakeboxname = 'INBOX' + inbox[0] + 'cake'
@@ -44,14 +44,15 @@ def createCakeBox(imap):
     imap.subscribe(outcakeboxname)
     return (cakeboxname, incakeboxname, outcakeboxname)
 
-_findcake = _re.compile('^\s*(\S+)\s+.*\\(\s*BODYSTRUCTURE\s.*\\(\s*"message"\s+"x-cake"\s')
+_findcake = _re.compile('^\s*(\S+)\s+.*\\(\s*BODYSTRUCTURE\s.*\\(\s*"(?:message|application)"\s+"x-cake"\s')
 
 def lookForCake(imap):
     imap.select('INBOX')
-    searchresult = imap.search(None, 'OR',
+    searchresult = imap.search(None, 'OR', 'OR',
                                'OR', 'SUBJECT', '"cake"',
                                'HEADER', '"Content-Type"', '"multipart"',
-                               'HEADER', '"Content-Type"', '"message/x-cake"')
+                               'HEADER', '"Content-Type"', '"message/x-cake"',
+                               'HEADER', '"Content-Type"', '"application/x-cake"')
     searchresult = searchresult[1][0].split()
     if len(searchresult) <= 0:
         return searchresult
@@ -63,11 +64,40 @@ def lookForCake(imap):
             searchresult.append(match.group(1))
     return searchresult
 
-def moveCake(imap):
+def extractCake(msgstr):
+    import email.Parser
+    import rfc3548
+    import cake.nonsession
+    decrypt = cake.nonsession.deconstructFullMessage
+    parser = email.Parser.Parser()
+    msg = parser.parsestr(msgstr)
+    cakemsg = []
+    cakeappl = []
+    for part in msg.walk():
+        ct = part.get_content_type()
+        if (ct == "message/x-cake") or (ct == "message/cake"):
+            cakemsg.append(part)
+        elif (ct == "application/x-cake") or (ct == "application/cake"):
+            cakeappl.append(part)
+    for i in xrange(0, len(cakemsg)):
+        msg = cakemsg[i].get_payload()[0]
+        assert msg.get_content_type() == "text/plain"
+        cakemsg[i] = rfc3548.a2b_base64(msg.get_payload())
+    cakeappl = map(lambda x: x.get_payload(decode=True), cakeappl)
+    cakemsg.extend(cakeappl)
+    cakeappl = None
+##    print cakemsg
+    cakemsg = map(lambda x: decrypt(x), cakemsg)
+    return cakemsg
+
+def moveCake(imap, delete=0):
     parent, inbox, outbox = createCakeBox(imap)
     msgset = lookForCake(imap)
-    if len(msgset) > 0:
-        msgset = ','.join(msgset)
-        res = imap.copy(msgset, parent)
-        if res[0] == 'OK':
-            return imap.store(msgset, '+FLAGS', '(\\Deleted)')
+    for msgid in msgset:
+        msgget = imap.fetch(msgid, "(BODY[])")
+        for cmsg in extractCake(msgget[1][0][1]):
+            imap.append(inbox, None, None, cmsg[2])
+    if delete and (len(msgset) > 0):
+        imap.store(','.join(msgset), '+FLAGS.SILENT', '(\\Deleted)')
+        return msgset
+
