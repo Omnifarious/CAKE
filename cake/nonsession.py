@@ -14,7 +14,7 @@ from errors import SignatureError
 from errors import VerificatinError
 import db
 
-class EncryptionHeader:
+class EncryptionHeader(object):
     """This class mainly exists for the pieces of data it holds that are set
 in the constructor.
 
