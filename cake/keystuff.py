@@ -113,5 +113,5 @@ KeyName(AsymmetricKey) -> The name of the AsymmetricKey passed in."""
         """The raw 32 byte string containing a key's name."""
         return self._name
     def printableName(self):
-        """The cooked, base32 representation of a key's name."""
+        """The human readable, base32 representation of a key's name."""
         return _b2a32(self._name)
