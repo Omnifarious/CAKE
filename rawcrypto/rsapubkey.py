@@ -43,6 +43,7 @@ __verinfo__ = {
 import pubkey
 from pract_crypto import RawRSAPrivate as _RawRSAPrivate
 from pract_crypto import RawRSAPublic as _RawRSAPublic
+from pract_crypto import PRNG as _PRNG
 from longconvert import packcount as _packcount
 from longconvert import unpackcount as _unpackcount
 
@@ -87,6 +88,7 @@ class PrivateKey(pubkey.PrivateKey):
         return self._rsa.createSignature(msgdata)
     def _decryptData(self, data):
         return self._rsa.decryptData(data)
+
     def deserialize(keydat):
         (lenp, keydat) = _unpackcount(keydat)
         if lenp >= len(keydat):
@@ -97,3 +99,13 @@ class PrivateKey(pubkey.PrivateKey):
             raise TypeError("Bad length string given for deserialization")
         return PrivateKey(p, keydat[0:lenq])
     deserialize = staticmethod(deserialize)
+
+    def newRandomKey(prng):
+        """newRandomKey(rawcrypto.pract_crypto.PRNG) -> rawcrypto.rsapubkey.PrivateKey
+
+Produce a new random private key."""
+        if not isinstance(prng, _PRNG):
+            raise TypeError("prng must be of type %r" % _PRNG)
+        newkey = _RawRSAPrivate.newRandomKey(prng)
+        return PrivateKey(newkey.getP(), newkey.getQ())
+    newRandomKey = staticmethod(newRandomKey)
