@@ -76,11 +76,9 @@ class Graphologer(object):
 def test():
     from rawcrypto.sechashes import shad_256
     import cake._testkeys as testkeys
-    import rfc3548
     msghash = shad_256("Fred Flintstone").digest()
     graphologer = Graphologer(testkeys.pubkeyname)
     sig = graphologer.sign(msghash)
-    print rfc3548.b2a_base64(sig)
     assert graphologer.verifySignature(msghash, sig)
 
 if __name__ == '__main__':
