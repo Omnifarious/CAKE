@@ -64,6 +64,12 @@ def nameKey(key):
     _pubkeycache[name] = key
     return name
 
+def checkName(key):
+    if isinstance(key, str) and (len(key) == 32):
+        return key
+    else:
+        raise TypeError("Type must be a keyname, a 32 character string.")
+
 def serializeKey(key):
     return longconvert.packcount(key.keytype) + key.serialize()
 
