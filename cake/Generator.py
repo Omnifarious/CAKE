@@ -97,30 +97,13 @@ class Generator(object):
         assert len(s) == (32 + 32 + 6 + 6)
         return s
     def generateEncryptionHeader(self):
-        from rawcrypto import prng
-        from rawcrypto import CTRModeAES
-        from rawcrypto import shad_256
-        from rawcrypto import shad_384
-        packl = _longconvert.packl
-        destkey = _db.publicKey(self._msg.destname)
-        keybits = destkey.maxencryptbits
-        if (keybits % 8) != 0:
-            randbytes = prng.getRandomOctets(keybits // 8 + 1)
-            firstc = chr(ord(randbytes[0]) & (0xff >> (8 - keybits % 8)))
-            if firstc != randbytes[0]:
-                randbytes = firstc + randbytes[1:]
-        else:
-            randbytes = prng.getRandomOctets(keybits // 8)
-        randbytes = randbytes.lstrip('\0')  # Strip leading 0s.
-        hmacbytes = prng.getRandomOctets(64)
-        keypieces = shad_384(randbytes).digest()
-        self.hmackey = shad_256(hmacbytes).digest()
-        self.encryptor = CTRModeAES(keypieces[0:32], keypieces[32:])
-        randbytes = destkey.encryptData(randbytes)
-        hmacbytes = self.encryptor.encryptBytes(hmacbytes)
-        assert len(hmacbytes) == 64
-        countdata = _longconvert.packcount(len(randbytes) + len(hmacbytes))
-        headerdata = ''.join((countdata, randbytes, hmacbytes))
+        from EncryptionHeader import EncryptionHeader
+        ehdr = EncryptionHeader(self._msg.destname)
+        self.hmackey = ehdr.decrypted_hmackey
+        self.encryptor = ehdr.encryptor
+        countdata = _longconvert.packcount(len(ehdr.enckey) + \
+                                           len(ehdr.encrypted_hmackey))
+        headerdata = ''.join((countdata, ehdr.enckey, ehdr.encrypted_hmackey))
         self.fields.append(('enchdr', headerdata))
         return headerdata
     def _wrapBlock(self, parmlist):
@@ -209,15 +192,11 @@ class Generator(object):
         return ''.join((_longconvert.packcount(len(dropdeadstr) + len(serkey)),
                         dropdeadstr, serkey))
     def generateSignature(self, msghash, signername):
-        from rawcrypto.Fortuna import Fortuna
-        sourcekey = _db.privateKey(signername)
-        prng = Fortuna()
-        prng.seed(msghash)
-        sigrnd = prng.getRandomOctets(sourcekey.maxmsgdatabits // 8)
-        sig = sourcekey.createSignature(sigrnd)
-        sigtype = _longconvert.packcount(0)
-        siglen = _longconvert.packcount(len(sigtype) + len(sig))
-        return ''.join((siglen, sigtype, sig))
+        from cake.Graphologist import Graphologist
+        g = Graphologist(signername)
+        sig = g.sign(msghash)
+        siglen = _longconvert.packcount(len(sig))
+        return ''.join((siglen, sig))
     def _next_unicast(self):
         from rawcrypto import shad_256
         hasher = shad_256()
@@ -300,6 +279,7 @@ def test():
         m2 = p.parseStr(s2)
     except SignatureError, e:
         p = Parser()
+    return 0
 
 if __name__ == "__main__":
     raise SystemExit(test())
