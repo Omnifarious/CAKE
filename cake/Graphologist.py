@@ -80,6 +80,7 @@ def test():
     graphologist = Graphologist(testkeys.pubkeyname)
     sig = graphologist.sign(msghash)
     assert graphologist.verifySignature(msghash, sig)
+    return 0
 
 if __name__ == '__main__':
-    test()
+    raise SystemExit(test())

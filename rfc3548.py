@@ -177,6 +177,5 @@ def test():
     _test_string('\xff\xff\xff\xff\xff\xf8', '777777777A')
     return 0
 
-import sys
 if __name__ == "__main__":
-    test()
+    raise SystemExit(test())

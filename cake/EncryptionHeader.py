@@ -119,6 +119,7 @@ def test():
     enchdr2 = EncryptionHeader(testkeys.privkeyname, enckey, enchmackey)
     assert enchdr2.decryptor.decryptBytes(fred) == 'Fred Flintstone'
     assert enchdr2.decrypted_hmackey == hmackey
+    return 0
 
 if __name__ == "__main__":
-    test()
+    raise SystemExit(test())
