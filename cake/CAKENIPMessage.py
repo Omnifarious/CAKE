@@ -42,6 +42,7 @@ __verinfo__ = {
 
 from cake.AssertionMessage import AssertionMessage as _AssertionMessage
 from cake.UnicastBody import UnicastBody as _UnicastBody
+import cake.db as _db
 
 # The key  (key)
 # The key's location  (key)
@@ -63,9 +64,7 @@ class CAKENIPRequest(object):
         self.relevantkeys = relevantkeys
 
     def setKeyname(self, keyname):
-        if (not isinstance(keyname, str)) or (len(keyname) != 32):
-            raise TypeError('keyname must be a 32 character string')
-        self._keyname = keyname
+        self._keyname = _db.checkName(keyname, "keyname")
     def setByKey(self, bykey):
         self._reqtype = (bykey and True) or False
     def setMaxResponseSize(self, maxresponsesize):
@@ -86,15 +85,13 @@ class CAKENIPRequest(object):
                 raise theerror
         self._asserttypes = asserttypes
     def setRelevantKeys(self, relevantkeys):
-        theerror = TypeError('relevantkeys must be a sequence of 32 byte strings.')
         try:
             iter(relevantkeys)
         except TypeError, e:
-            raise theerror
+            raise TypeError('relevantkeys must be an iterable sequence of keynames.')
         relevantkeys = tuple(relevantkeys)
         for r in relevantkeys:
-            if (not isinstance(r, str)) or (len(r) != 32):
-                raise theerror
+            _db.checkName(r, "Each element of relevantkeys")
         self._relevantkeys = relevantkeys
     maxresponsesize = property(lambda x: x._maxresponsesize, setMaxResponseSize,
                                None,
@@ -126,7 +123,7 @@ class CAKENIPMessage(_UnicastBody):
         self.publicanswers = publicanswers
         self.privateanswers = privateanswers
     def getUnicastType(self):
-        return 0L
+        return 53L
     def setQuestions(self, questions):
         try:
             questions = tuple(questions)
