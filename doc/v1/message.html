@@ -56,5 +56,172 @@ you're interested in.</p>
     </tr>
   </tbody>
 </table>
+
+<h3>The 'flags' field</h3>
+
+<p>The flags field actually is a combined field containing several pieces of
+information encoded into various bits of the field. The name isn't completely
+accurate, as not all of the values are simple yes/no flags. There is a group
+of 3 bits that combine to form a small number.</p>
+
+<p>The field is two octets long, and is stored MSB first. Bit 15 is the most
+significant bit of the first octet, and bit 0 is the least significant bit of
+the second octet.</p>
+
+<table border="1">
+  <caption>Bits in the flags field.</caption>
+  <tbody>
+    <tr>
+      <td>Bits 15-5</td>
+      <td>Bit 4</td>
+      <td>Bits 3-1</td>
+      <td>Bit 0</td>
+    </tr>
+    <tr>
+      <td>Reserved, must be '0'.</td>
+      <td>Application specific flag</td>
+      <td>Message class</td>
+      <td>Encryption flag (0 means encrypted)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The application specific flag modifies the meaning of the 'msgtype' field.
+If this flag is 0, the msgtype field must contain a number for some
+officially sanctioned and registered message type. If it is 1, then the
+msgtype field doesn't have any official meaning as far as the protocol
+description as a whole is concerned. This is sort of like the 'X-' prefix for
+a field name in the header of an 'RFC822' message.</p>
+
+<h3>The 'Message class part of the flags field</h3>
+
+<table border="1">
+  <caption>Message class bits (bits 3-1 of the message number)</caption>
+  <thead align="center">
+    <tr>
+      <td colspan="3">Message Class bit #</td>
+      <td rowspan="2">Class name and description</td>
+    </tr>
+    <tr style="font-weight: bold">
+      <td>3</td>
+      <td>2</td>
+      <td>1</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td rowspan="2" class="desc"><span>Single destination,
+        nonsession</span>
+
+        <p>These messages are like advanced UDP packets. They don't require
+        any data to have previously been exchanged with the recipient and
+        they're complete unto themselves.</p>
+
+        <p>Examples of these kinds of requests from other protocols are:</p>
+        <ul>
+          <li>DNS requests</li>
+          <li>mail messages (SMTP)</li>
+          <li>newsgroup messages (NNTP)</li>
+          <li>HTTP/1.0 requests (HTTP/1.1 requests can be pipelined and have
+            multiple requests serviced per session.)</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+      <td rowspan="2" class="desc"><span>Assertion</span>
+
+        <p>All of these messages will be unencrypted and will have an
+        encryption flag of 0. Assertions are intended as messages that make
+        some kind of signed, global statement to be read by anybody who cares
+        to.</p>
+
+        <p>If you want to privately send someone an assertion, there will be
+        a message in class 0,0,0 that allows you to enclose an assertion
+        inside an encrypted message to someone.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+      <td rowspan="2" class="desc"><span>Session establishment and
+        continuation</span>
+
+        <p>These messages are for establishing continuing sessions that have
+        various properties. Sessions require more state to be shared between
+        participants, but are often more efficient, more reliable, more
+        secure, or some combination thereof.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td rowspan="2" class="desc"><span>Multiple destination,
+        nonsession</span>
+
+        <p>These messages are for multicast messages not associated with a
+        pre-established session. Multicast messages have multiple recipients,
+        but only one source. The message types here are intended to mirror
+        the message types available in class 0,0,0. For the recipient,
+        receiving a multicast message should be much like receiving an
+        ordinary unicast message.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+      <td class="bit">0</td>
+      <td rowspan="3" class="reserved">Reserved</td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+      <td class="bit">1</td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td class="bit">0</td>
+    </tr>
+    <tr align="center">
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td class="bit">1</td>
+      <td rowspan="2" class="desc"><span>Experimental application
+        specific</span>
+
+        <p>These are for experimental message classes. I don't anticipate
+        these ever being used for anything actually. I hope the already
+        defined classes are sufficient.</p>
+
+        <p>If this proves to be needed, it will only be used temporarily,
+        until the exact nature of the new class is nailed down. Then it will
+        be added to the main protocol under an official class.</p>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="3"></td>
+    </tr>
+  </tbody>
+</table>
 </body>
 </html>
