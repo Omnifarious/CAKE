@@ -65,19 +65,23 @@ k2 = cake.db.privateKey(k2n)
 # year = milliseconds in a year
 year = 3652425L * 6L * 24L * 60L
 
-ka1 = cake.KeyAssertion.KeyAssertion((time.time() * 1000L) + 30 * year, k1)
-kam11 = cake.AssertionMessage.AssertionMessage(0, k1n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
+now = 1076226252378L  # Approximately Sat Feb  7 23:44:12.378 2004 UTC -0800
+ka1 = cake.KeyAssertion.KeyAssertion(now + 30 * year, k1)
+now += 2
+kam11 = cake.AssertionMessage.AssertionMessage(0, k1n, now - year // 6, now + 2 * year)
 kam11.msg = ka1
-kam12 = cake.AssertionMessage.AssertionMessage(0, k2n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
+kam12 = cake.AssertionMessage.AssertionMessage(0, k2n, now - year // 6, now + 2 * year)
 kam12.msg = ka1
 
 kaml = cake.AssertionMessage.AssertionMessage(0, k1n, long(time.time() * 1000L) - 1000L * 10L * 60L, long(time.time() * 1000L) + year // 6)
 kaml.msg = cake.LocationAssertion.LocationAssertion('mailto:hopper@omnifarious.org')
 
-ka2 = cake.KeyAssertion.KeyAssertion((time.time() * 1000L) + 30 * year, k2)
-kam22 = cake.AssertionMessage.AssertionMessage(0, k2n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
+now += 1
+ka2 = cake.KeyAssertion.KeyAssertion(now + 30 * year, k2)
+now += 1
+kam22 = cake.AssertionMessage.AssertionMessage(0, k2n, now - year // 6, now + 2 * year)
 kam22.msg = ka2
-kam21 = cake.AssertionMessage.AssertionMessage(0, k1n, long(time.time() * 1000L) - year // 6, long(time.time() * 1000L) + 2 * year)
+kam21 = cake.AssertionMessage.AssertionMessage(0, k1n, now - year // 6, now + 2 * year)
 kam21.msg = ka2
 
 q1 = cake.CAKENIPMessage.CAKENIPRequest(k1n, True, (), ())
