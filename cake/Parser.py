@@ -120,13 +120,24 @@ class Parser(object):
         restof_s = buffer(restof_s, newoff)
         if len(s) < msglen:
             raise LengthError(len(restof_s), msglen)
-        self.msg.setMessage(restof_s[0:msglen])
+        if self.msg.msg_type == 0:
+            self.msg.msg = self._parseKeyAssertion(restof_s, msglen)
+        else:
+            self.msg.msg = str(restof_s[0:msglen])
         restof_s = buffer(restof_s, msglen)
         msghash = shad_256(s[0:-len(restof_s)]).digest()
         self._parseSignature(msghash, restof_s, self.msg.assertername)
         msg = self.msg
         self.__init__()
         return msg
+    def _parseKeyAssertion(self, s, msglen):
+        from cake.KeyAssertion import KeyAssertion
+        if msglen < 9:
+            raise LengthError(msglen, 9)
+        dropdead = _unpack(">Q", buffer(s, 0, 8))[0]
+        s = buffer(s, 8)
+        key = _db.deserializeKey(str(s))
+        return KeyAssertion(dropdead, key)
     def _parseHeader(self, s):
         if len(s) < 4:
             raise LengthError(len(s), 4)
