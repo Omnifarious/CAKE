@@ -111,12 +111,14 @@ const octet_string AES_CTR::getBlocks(::std::size_t n)
          assert(0 && "Impossible case!");
       }
    }
+#ifndef NDEBUG
    {
       uint8_t check[16];
       ::std::memcpy(check, counter_data_, 16);
       counterToData();
       assert(::std::memcmp(check, counter_data_, 16) == 0);
    }
+#endif
    assert(lower_ == (old_lower + orig_n));
    return retval;
 }
