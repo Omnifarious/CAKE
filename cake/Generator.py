@@ -187,7 +187,7 @@ class Generator(object):
         sigtype = _longconvert.packcount(0)
         siglen = _longconvert.packcount(len(sigtype) + len(sig))
         return ''.join((siglen, sigtype, sig))
-    def _next(self):
+    def _next_unicast(self):
         from rawcrypto import shad_256
         hasher = shad_256()
         d = self.generateMessage()
@@ -209,7 +209,18 @@ class Generator(object):
                 yield d
         d = None
         yield self.generateSignature(hasher.digest())
+    def _next_assert(self):
+        d = self.generateMessage()
+        yield d
     def next(self):
         if self.gen is None:
-            self.gen = self._next()
+            msgclass = self._msg.msg_class
+            if msgclass == _Message.CLS_UNICAST:
+                self.gen = self._next_unicast()
+#            elif msgclass == _Message.CLS_ASSERT:
+#                self.gen = self._next_assert()
+            else:
+                raise NotImplementedError("Not sure how to handle %s messages "\
+                                          "yet." % \
+                                          (_Message.classcode[msgclass],))
         return self.gen.next()

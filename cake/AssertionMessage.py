@@ -7,12 +7,13 @@ __version__ = {
     }
 
 from Message import Message as _Message
+import time as _time
 
 class AssertionMessage(_Message):
     "A message that's for anybody who gets it.  The message represents an\n"
     "assertion signed by one or more keys."
-    __slots__ = ('assertername', 'createtime', 'expiretime', 'msg',
-                 '_assertername', '_createtime', '_expiretime', '_msg')
+    __slots__ = ('assertername', 'starttime', 'expiretime', 'msg',
+                 '_assertername', '_starttime', '_expiretime', '_msg')
     def __init__(self, msg_type, assertername, starttime, expiretime):
         _Message.__init__(self, msg_type, encrypted = False)
         self.assertername = assertername
@@ -24,7 +25,7 @@ class AssertionMessage(_Message):
         "Set the message that the asserting is attesting to the truth of."
         if msg is None:
             self._msg = None
-        elif not isinstance(msg, _types.StringType):
+        elif not isinstance(msg, str):
             try:
                 msg = ''.join(iter(msg))
             except:
@@ -53,8 +54,11 @@ class AssertionMessage(_Message):
         self._expiretime = expiretime
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
-        return'<CAKE Assertion [ %s, %s ]>' % \
-                     (msgrepr, repr(self._msg and self._msg[0:300]))
+        return'<CAKE Assertion [ %s, %s -> %s, %s ]>' % \
+                     (msgrepr,
+                      _time.ctime(self._starttime / 1000.0),
+                      _time.ctime(self._expiretime / 1000.0),
+                      repr(self._msg and self._msg[0:300]))
 
     msg_class = property(lambda x: _Message.CLS_ASSERT, None, None,
                          _Message.msg_class.__doc__)
