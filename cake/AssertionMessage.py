@@ -53,9 +53,9 @@ class AssertionMessage(_Message):
         self._starttime = starttime
     def setExpireTime(self, expiretime):
         if (not (isinstance(expiretime, int) or isinstance(expiretime, long))) \
-           or (expiretime < 0) or (expiretime >= 2**64):
-            raise TypeError("expiretime must be a positive integer number of "\
-                            "milliseconds since January 1, 1970 00:00 UTC "\
+               or (expiretime < 0) or (expiretime >= 2**64):
+            raise TypeError("expiretime must be a positive integer number of "
+                            "milliseconds since January 1, 1970 00:00 UTC "
                             "less than 18446744073709551616 (2**64)")
         self._expiretime = expiretime
     def getKeyNamesAbout(self):
