@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>CAKE Basic Types</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <style type="text/css">
+table {
+   border-collapse: collapse;
+}
+td {
+   padding: 0.2em 0.3em 0.2em 0.3em;
+}
+td.value {
+   text-align: right;
+   white-space: nowrap;
+}
+td.range {
+   text-align: center;
+}
+td p {
+   margin-top: 0;
+}
+thead {
+   border-style: solid;
+   border-width: 3px;
+   border-left-width: thin;
+   border-right-width: thin;
+   font-weight: bold;
+}
+dl.typelist dt {
+   font-style: italic;
+   font-size: 1.1em;
+}
+dl.typelist p {
+   margin-top: 0;
+}
+  </style>
+</head>
+
+<body>
+<p>Cake has a number of basic types that repeatedly show up in its messages.
+Here is some detail on what those types look like and what they're for. The
+number of types is kept purposely small to simplify software designed to
+encode and decode cake messages.</p>
+
+<p>These types have a canonical binary representation, but this does not
+preclude their representation in other formats, though the exact details of
+such representations are not described in this document. All implementations
+<strong>must</strong> understand the binary representation.</p>
+
+<p>The reason a binary representation was chosen as canonical is that
+cryptography requires that messages in transit retain their precise forms.
+Changes in whitespacing or character encoding defeat digital signature and
+message authentication algorithms designed to encure message integrity.</p>
+
+<h2>Brief, explanatory descriptions</h2>
+<dl class="typelist">
+  <dt><a id="count">count</a></dt>
+    <dd><p>A <em>count</em> is a positive integer of limited size. The limit
+      on the size of a <em>count</em> is quite large, and should be large
+      enough that you could concievably use it to count all of the subatomic
+      particles in the visible universe. The limited size was considered
+      acceptable as a <em>count</em> is supposed to be a count of something
+      that exists. It is not meant to represent any arbitrary number.</p>
+      <a href="#count_detail">Link to octet-by-octet description</a></dd>
+  <dt><a id="key_name">key name</a></dt>
+    <dd><p>A key name is a fixed length string of octets holding the unique
+      identifier for a public key. It is the secure hash of a serialized
+      representation of the key that includes the type (RSA, ECRSA,
+      etc&hellip;) of the key.</p>
+    </dd>
+  <dt><a id="vls">variable length string</a></dt>
+    <dd><p>This is actually a compound type. Since it's very common, it's
+      listed here. It consists of a <em>count</em> followed by that many
+      bytes of data. This structure is used for almost every variable length
+      data component in cake.</p>
+    </dd>
+</dl>
+
+<h2>Detailed descriptions</h2>
+
+<h3><a id="count_detail">count</a></h3>
+
+<p>A <em>count</em> is a positive integer of limited size. The limit on the
+size of a <em>count</em> is quite large, and should be large enough that you
+could concievably use it to count all of the subatomic particles in the
+visible universe. The limited size was considered acceptable as a
+<em>count</em> is supposed to be a count of something that exists. It is not
+meant to represent any arbitrary number.</p>
+
+<p><em>count</em>s are encoded rather strangely to minimize their length.
+There are three main ways of encoding a <em>count</em>, and they are each
+good for a particular range of <em>count</em> values.</p>
+
+<table border="1">
+  <thead>
+    <tr>
+      <td>Octet values</td>
+      <td>Value range</td>
+      <td>Explanation</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="value"><code>0&nbsp;-&gt;&nbsp;222</code></td>
+      <td class="range"><code>0&nbsp;-&gt;&nbsp;222</code></td>
+      <td><p>A single octet <em>count</em> for very small values. The value
+        of the octet is the same as the value of the <em>count</em>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td class="value"><code>223&nbsp;-&gt;&nbsp;254</code></td>
+      <td class="range"><code>223&nbsp;-&gt;&nbsp;8414</code></td>
+      <td><p>A double octet <em>count</em> for medium sized values. This is
+        the most complex encoding. Here is some psuedocode showing how the
+        octets (in <code>count_octets</code> produce the <em>count</em> value
+        (in <code>count_value</code>):</p>
+        <pre>upper_5bits %lt;- count_octets[0] - 223
+lower_8bits &lt;- count_octets[1]
+count_value = (upper_5bits * 256) + lower_8bits + 223</pre>
+        <br />
+
+
+        <p>From 223 to 254, there are 32 values, which is holding 5 bits of
+        information. The second octet may have any value, which is 8 bits of
+        information. 223 is added because if the <em>count</em>'s value was
+        less than 223, you could've encoded it using a single octet
+        <em>count</em>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td class="value"><code>255</code></td>
+      <td class="range"><code>0&nbsp;-&gt;&nbsp;2<sup>4080</sup>&nbsp;-&nbsp;1</code></td>
+      <td><p>This <em>count</em> consists of a variable number of octets. The
+        first octet is the marker value, 255. The second is the half the
+        number of octets to follow. A value of 0 for the second octet is not
+        allowed, though it may be used in some special cases where a
+        <em>count</em> also needs to hold some non-<em>count</em> flag value.
+        Such uses should be minimal, and will be flagged prominently in
+        documentation when they occur.</p>
+
+        <p>The string of octets that follows may have leading 0s. The octets
+        are interpreted in big-endian order.</p>
+
+        <p>This representation is rather simple. If you want to write as
+        simple an implementation as you can, you can simply encode all values
+        this way, even though you will often be wasting a lot of space. Your
+        implementation <strong>must</strong>, of course, be able to read all
+        the representations.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>
