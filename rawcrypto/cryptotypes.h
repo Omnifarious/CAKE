@@ -15,7 +15,7 @@
 #include <string>
 
 namespace eh {
-namespace crypto {
+namespace pract_crypto {
 
 /** A list of 8 bit values, generally a typedef for the STL string type.
  *
@@ -39,10 +39,10 @@ namespace crypto {
 */
 typedef ::std::string octet_string;
 
-class PublicEncryptKey;
-class PublicSignKey;
-class PrivateDecryptKey;
-class PrivateSignKey;
+class RSAPublicKey;
+class PRNG;
+class EntropyDistiller;
+class EntropyFunnel;
 
 } // namespace crypto
 } // namespace eh

@@ -17,7 +17,6 @@
 #include <stdexcept>
 
 namespace eh {
-namespace crypto {
 namespace gmp {
 
 /** \brief An exception class for GMP library errors.
@@ -83,7 +82,6 @@ class Integer
 };
 
 } // namespace gmp
-} // namespace crypto
 } // namespace eh
 
 #endif

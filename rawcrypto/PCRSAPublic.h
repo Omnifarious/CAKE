@@ -12,58 +12,30 @@
 
 // For a log, see svn-ChangeLog.txt
 
-#include "RSAPublicKey.h"
+#include "cryptotypes.h"
 
 namespace eh {
-namespace crypto {
 namespace pract_crypto {
-namespace priv_ {
-
-/** \brief Thunk class to seperate out the RSA signing exponent from the
- * encryption exponent in the derived class.
- */
-class SignKeyThunk : public crypto::rsa::PublicSignKey {
- public:
-   //! Return the RSA signing exponent
-   unsigned int getSignE() const     { return 3; }
-
- private:
-   virtual unsigned int getE() const { return getSignE(); }
-};
-
-/** \brief Thunk class to seperate out the RSA signing exponent from the
- * encryption exponent in the derived class.
- */
-class EncryptKeyThunk : public crypto::rsa::PublicEncryptKey {
- public:
-   //! Return the RSA encryption exponent
-   unsigned int getEncryptE() const     { return 5; }
-
- private:
-   virtual unsigned int getE() const { return getEncryptE(); }
-};
-
-} // namespace priv_
 
 /** \brief An RSA public key for signing and encryption using implementation ideas suggested in Practical Cryptography.
 */
-class PublicKey : public priv_::SignKeyThunk, public priv_::EncryptKeyThunk
+class RSAPublicKey
 {
  public:
    //! Create a key from it's public modulo value.
-   PublicKey(const octet_string &n);
+   RSAPublicKey(const octet_string &n);
    //! It destroys it, what more can you say?
-   virtual ~PublicKey();
+   virtual ~RSAPublicKey();
 
-   virtual unsigned int keyBits () const {
+   unsigned int keyBits () const {
       return keybits_;
    }
-   virtual const octet_string getN() const;
+   const octet_string getN() const;
    unsigned int getSignE() const {
-      return priv_::SignKeyThunk::getSignE();
+      return 3U;
    }
    unsigned int getEncryptE() const {
-      return priv_::EncryptKeyThunk::getEncryptE();
+      return 5U;
    }
 
    /** \brief Create a symmetric key and encrypt it using this public key.
@@ -100,24 +72,9 @@ class PublicKey : public priv_::SignKeyThunk, public priv_::EncryptKeyThunk
    class Impl;
    unsigned int keybits_;
    Impl * const pimpl_;
-
-   virtual unsigned int maxSignatureBits() const {
-      return keybits_ - 1;
-   }
-   virtual bool verifySignature(const octet_string &expected,
-                                const octet_string &signature) const;
-   virtual unsigned int maxEncryptBits() const {
-      return keybits_ - 1;
-   }
-   virtual const octet_string encryptBits(const octet_string &bits) const;
-
-   // Make these private like most classes with virtual functions should.
-   PublicKey(const PublicKey &);
-   const PublicKey &operator =(const PublicKey &);
 };
 
 } // namespace pract_crypto
-} // namespace crypto
 } // namespace eh
 
 #endif

@@ -12,13 +12,12 @@
 #include "GMPInteger.h"
 
 namespace eh {
-namespace crypto {
 namespace pract_crypto {
 
 using gmp::Integer;
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
-class PublicKey::Impl
+class RSAPublicKey::Impl
 {
  public:
    Integer n_;
@@ -59,19 +58,18 @@ const octet_string to_octet_string(Integer &n)
 }
 }  // anonymous namespace
 
-PublicKey::PublicKey(const octet_string &n)
+RSAPublicKey::RSAPublicKey(const octet_string &n)
      : keybits_(0), pimpl_(new Impl)
 {
    toInteger(pimpl_->n_, n);
    keybits_ = mpz_sizeinbase(pimpl_->n_.n(), 2);
 }
 
-PublicKey::~PublicKey()
+RSAPublicKey::~RSAPublicKey()
 {
    delete pimpl_;
    const_cast<Impl *&>(pimpl_) = 0;
 }
 
 } // namespace pract_crypto
-} // namespace crypto
 } // namespace eh
