@@ -1,0 +1,13 @@
+div.title {
+   text-align: center;
+}
+div.title span.meek {
+   font-size: 0.8em;
+}
+dl.doc dt {
+   margin-left: 0.5em;
+   font-weight: bold;
+}
+dl.doc dd ul {
+   margin-left: -2em;
+}

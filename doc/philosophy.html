@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>CAKE Philosophy and Goals</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="mainpage.css" type="text/css" />
+</head>
+
+<body>
+
+<div class="title">
+<h1>CAKE Philosophy and Goals</h1>
+</div>
+
+<p>Here are the main goals of the CAKE protocol:</p>
+
+<h3>CAKE provides identity protection.</h3>
+
+<p>The most important goal of CAKE is ensuring that it's always possible to
+know that the entitiy who's communicating with you today is the same entity
+you communicated with yesterday.</p>
+
+<p>This is distinctly different from the PKI philosophy if trying to tell you
+that someone (or something) you're communicating with has a particular
+publicly recognized identity by the standards of some certificate authority
+or other traditional public authority.</p>
+
+<p>It achieves this by using public keys as the source or destination
+addresses of messages. It also uses digital signatures for integrity
+protection, so you can also be sure the a message came from the stated source
+address.</p>
+
+<p>I've chosen to do it this way because public keys are natural identifiers
+for things you hold conversations with. Because things you hold conversations
+with have internal state that's hidden from you, you can use a public key to
+verify that they know the associated private key (an internal state that's
+hiddent from you), without finding out what that private key is.</p>
+
+<p>I wrote a paper awhile ago that inspired me to do this. It's a more
+detailed, long-winded and less refined paper on why I think public keys are
+the rght kinds of names:<br />
+<a href="http://www.omnifarious.org/~hopper/technical/naming.html">Naming and
+the Internet</a></p>
+
+<h3>CAKE is encrypted and integrity protected.</h3>
+
+<p>These are the goals that are hoped to be achieved by this:</p>
+<ul>
+  <li>The main body of most messages are not readable by any but the
+    message's recipient.</li>
+  <li>The message you recieve is exactly the message that was sent.</li>
+  <li>Only the sender indicated in the message actually sent the message.</li>
+</ul>
+
+<p>The last goal is difficult to achieve for single-shot unicast messages as
+such messages are vulnerable to replay attacks. If you have a protocol that
+involves the exchange of several such messages, CAKE provides some protection
+in the form of 'cookies' in the message. These cookies are publicly readable
+nonces. A reply that happens within a certain timeframe is expected to
+include the senders cookie.</p>
+
+<p>I'm still thinking through cookies, so I'm not sure if the CAKE layer will
+reject messages that do not include a cookie that was recently sent to the
+message sender by the message recipient. I may decide that this should be
+left to the higher layer protocols.</p>
+
+<h3>CAKE is filterable.</h3>
+
+<p>CAKE is also designed to be filterable by firewalls on a per-protocol
+basis.</p>
+
+<p>CAKE achieves this by leaving the source, destination, protocol, and
+cookies of a message unencrypted. These fields are integrity protected, so
+they cannot be altered. But, since they are readable by entities other than
+the recipient, they can be filtered on.</p>
+
+<p>In reality, of course, once you've let any kind of communication with the
+outside world, there is no feasible way of preventing any information
+whatsoever from being communicated. Though you can make communicating some
+things and communicating in some ways more difficult than others.</p>
+</body>
+</html>
