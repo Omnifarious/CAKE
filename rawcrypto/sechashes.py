@@ -10,7 +10,6 @@ Class constants:
                are a multiple of this size.
    digestsize - The number of bytes in the hash function result.
    digest_size - Another name for digestsize
-
    internal_blocksize - Most hash functions are iterative.  They
                         internally collect a block of information and
                         run it, and the result from the last round
