@@ -34,12 +34,12 @@ class SHA2_384
 
  private:
    // Yes, this is ugly.
-   union {
+   union storage_t {
       uint64_t align;
       uint8_t data[sizeof(uint64_t) * 8 +
                    sizeof(uint64_t) * 2 +
                    sizeof(uint8_t) * 128 +
-                   16];
+                   8];
    } storage;
 };
 

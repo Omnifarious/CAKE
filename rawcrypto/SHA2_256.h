@@ -1,69 +1,49 @@
+#ifndef _EHCRYPT_SHA2_256_H_  // -*-c++-*-
+
+#define _EHCRYPT_SHA2_256_H_
+
+#ifdef __GNUG__
+#  pragma interface
+#endif
+
 /* $Id$
  * $URL$
  */
 
 // For a log, see svn-ChangeLog.txt
 
-#ifdef __GNUG__
-#  pragma implementation "SHA2_256.h"
-#endif
-
-#include "SHA2_256.h"
-#include "CompileTimeAssert.h"
-#include "sha2.h"
+#include "cryptotypes.h"
+#include <stdint.h>
 #include <cstddef>
 
 namespace eh {
 namespace pract_crypto {
 
-namespace {
-inline ::SHA256_CTX *as_CTX(uint8_t *data)
+class SHA2_256
 {
-   return reinterpret_cast< ::SHA256_CTX *>(data);
-}
-}
+ public:
+   SHA2_256();
+   SHA2_256(const uint8_t *data, ::std::size_t len);
+   ~SHA2_256() {  }
 
-using ::std::size_t;
+   void update(const uint8_t *data, ::std::size_t len);
+   const octet_string getDigest() const;
+   const octet_string getHexDigest() const;
 
-SHA2_256::SHA2_256()
-{
-   STATIC_CHECK(sizeof(::SHA256_CTX) <= sizeof(storage.data),
-                storage_union_is_too_small);
-   STATIC_CHECK(offsetof(storage_t, align) == offsetof(storage_t, data[0]),
-                alignment_must_be_the_same);
-   ::SHA256_Init(as_CTX(storage.data));
-}
+   ::std::size_t digestSize() const { return 32; }
 
-SHA2_256::SHA2_256(const uint8_t *data, size_t len)
-{
-   STATIC_CHECK(sizeof(::SHA256_CTX) <= sizeof(storage.data),
-                storage_union_is_too_small);
-   STATIC_CHECK(offsetof(storage_t, align) == offsetof(storage_t, data[0]),
-                alignment_must_be_the_same);
-   ::SHA256_Init(as_CTX(storage.data));
-   SHA256_Update(as_CTX(storage.data), data, len);
-}
-
-void SHA2_256::update(const uint8_t *data, size_t len)
-{
-   SHA256_Update(as_CTX(storage.data), data, len);
-}
-
-const octet_string SHA2_256::getDigest() const
-{
-   uint8_t result[SHA256_DIGEST_LENGTH];
-   ::SHA256_CTX context(*(reinterpret_cast<const ::SHA256_CTX *>(storage.data)));
-   SHA256_Final(result, &context);
-   return octet_string(result, result + SHA256_DIGEST_LENGTH);
-}
-
-const octet_string SHA2_256::getHexDigest() const
-{
-   char result[SHA256_DIGEST_STRING_LENGTH];
-   ::SHA256_CTX context(*(reinterpret_cast<const ::SHA256_CTX *>(storage.data)));
-   SHA256_End(&context, result);
-   return octet_string(result, result + SHA256_DIGEST_STRING_LENGTH - 1);
-}
+ private:
+   // Yes, this is ugly.
+   union storage_t {
+      uint64_t align;
+      uint8_t data[sizeof(uint32_t) * 8 +
+                   sizeof(uint64_t) +
+                   sizeof(uint8_t) * 64 +
+                   8];
+   } storage;
+};
 
 } // namespace pract_crypto
 } // namespace eh
+
+#endif

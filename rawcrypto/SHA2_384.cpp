@@ -4,10 +4,14 @@
 
 // For a log, see svn-ChangeLog.txt
 
+#ifdef __GNUG__
+#  pragma implementation "SHA2_384.h"
+#endif
+
 #include "SHA2_384.h"
+#include "CompileTimeAssert.h"
 #include "sha2.h"
-#include <cassert>
-#include <string.h>
+#include <cstddef>
 
 namespace eh {
 namespace pract_crypto {
@@ -23,13 +27,19 @@ using ::std::size_t;
 
 SHA2_384::SHA2_384()
 {
-   assert(sizeof(::SHA384_CTX) <= sizeof(storage.data));
+   STATIC_CHECK(sizeof(::SHA384_CTX) <= sizeof(storage.data),
+                storage_union_is_too_small);
+   STATIC_CHECK(offsetof(storage_t, align) == offsetof(storage_t, data[0]),
+                alignment_must_be_the_same);
    ::SHA384_Init(as_CTX(storage.data));
 }
 
 SHA2_384::SHA2_384(const uint8_t *data, size_t len)
 {
-   assert(sizeof(::SHA384_CTX) <= sizeof(storage.data));
+   STATIC_CHECK(sizeof(::SHA384_CTX) <= sizeof(storage.data),
+                storage_union_is_too_small);
+   STATIC_CHECK(offsetof(storage_t, align) == offsetof(storage_t, data[0]),
+                alignment_must_be_the_same);
    ::SHA384_Init(as_CTX(storage.data));
    SHA384_Update(as_CTX(storage.data), data, len);
 }
@@ -42,8 +52,7 @@ void SHA2_384::update(const uint8_t *data, size_t len)
 const octet_string SHA2_384::getDigest() const
 {
    uint8_t result[SHA384_DIGEST_LENGTH];
-   ::SHA384_CTX context;
-   ::std::memcpy(&context, storage.data, sizeof(::SHA384_CTX));
+   ::SHA384_CTX context(*(reinterpret_cast<const ::SHA384_CTX *>(storage.data)));
    SHA384_Final(result, &context);
    return octet_string(result, result + SHA384_DIGEST_LENGTH);
 }
@@ -51,8 +60,7 @@ const octet_string SHA2_384::getDigest() const
 const octet_string SHA2_384::getHexDigest() const
 {
    char result[SHA384_DIGEST_STRING_LENGTH];
-   ::SHA384_CTX context;
-   ::std::memcpy(&context, storage.data, sizeof(::SHA384_CTX));
+   ::SHA384_CTX context(*(reinterpret_cast<const ::SHA384_CTX *>(storage.data)));
    SHA384_End(&context, result);
    return octet_string(result, result + SHA384_DIGEST_STRING_LENGTH - 1);
 }
