@@ -2,8 +2,7 @@ _version = """$Id$
 $URL$"""
 
 import longconvert
-from rawcrypto import RawRSAPrivate
-from rawcrypto import RawRSAPublic
+import rawcrypto.pubkey as _pubkey
 from rawcrypto import shad_256
 import os
 import os.path
@@ -15,46 +14,21 @@ if os.environ.get('HOME'):
     path.append(os.path.join(os.environ['HOME'], '.cake'))
 
 def nameKey(key):
-    if isinstance(key, RawRSAPrivate):
-        key = key.newPublic()
-        key.thisown = 1
+    if isinstance(key, _pubkey.PrivateKey):
+        key = key.publicKey()
     packed = serializeKey(key)
     return shad_256(packed).digest()
 
 def serializeKey(key):
-    if isinstance(key, RawRSAPublic):
-        n = key.getN()
-        keydat = ''.join((longconvert.packcount(0),
-                          longconvert.packcount(len(n)), n))
-        return keydat
-    elif isinstance(key, RawRSAPrivate):
-        p = key.getP()
-        q = key.getQ()
-        keydat = ''.join((longconvert.packcount(2),
-                          longconvert.packcount(len(p)), p,
-                          longconvert.packcount(len(q)), q))
-        return keydat
-    else:
-        raise TypeError("I don't know how to serialize %s as a key." % type(key))
+    return longconvert.packcount(key.keytype) + key.serialize()
 
 def deserializeKey(keydat):
+    import rawcrypto.rsapubkey as _rsapubkey
     (keytype, keydat) = longconvert.unpackcount(keydat)
     if keytype == 0:
-        (lenn, keydat) = longconvert.unpackcount(keydat)
-        if lenn > len(keydat):
-            raise TypeError("Bad length string given for deserializeKey")
-        return RawRSAPublic(keydat[0:lenn])
+        return _rsapubkey.PublicKey.deserialize(keydat)
     elif keytype == 2:
-        (lenp, keydat) = longconvert.unpackcount(keydat)
-        if lenp >= len(keydat):
-            raise TypeError("Bad length string given for deserializeKey")
-        p = keydat[0:lenp]
-        keydat = keydat[lenp:]
-        (lenq, keydat) = longconvert.unpackcount(keydat)
-        if lenq > len(keydat):
-            raise TypeError("Bad length string given for deserializeKey")
-        q = keydat[0:lenq]
-        return RawRSAPrivate(p, q)
+        return _rsapubkey.PrivateKey.deserialize(keydat)
     else:
         raise TypeError("Unknown key type 0x%x" % keytype)
 
