@@ -161,18 +161,6 @@ class Generator(object):
         outstr = None
         outlen = 0
         yield self._wrapBlock(parmlist)
-    def generateAssertionHeader(self):
-        return ''.join((self._msg.assertername,
-                        _struct.pack('>QQ',
-                                     self._msg.starttime,
-                                     self._msg.expiretime)))
-    def generateAssertionData(self):
-        msg = self._msg.msg
-        if msg is None:
-            raise ValueError("Can't output an assertion message with no "
-                             "body.")
-        import cake.BinGenerators as bg
-        return ''.join(bg.Generate(msg))
     def generateSignature(self, msghash, signername):
         from cake.Graphologist import Graphologist
         g = Graphologist(signername)
@@ -202,19 +190,9 @@ class Generator(object):
         d = None
         yield self.generateSignature(hasher.digest(), self._msg.srcname)
     def _next_assert(self):
-        from rawcrypto import shad_256
-        hasher = shad_256()
-        d = self.generateMessage()
-        hasher.update(d)
-        yield d
-        d = self.generateAssertionHeader()
-        hasher.update(d)
-        yield d
-        d = self.generateAssertionData()
-        hasher.update(d)
-        yield d
-        d = None
-        yield self.generateSignature(hasher.digest(), self._msg.assertername)
+        from cake.BinGenerators import Generate as _generate
+        for d in _generate(self._msg):
+            yield d
     def next(self):
         if self.gen is None:
             msgclass = self._msg.msg_class
@@ -271,7 +249,7 @@ def test():
     m = AssertionMessage(ka.getAssertionType(), testkeys.privkeyname,
                          now, now + (366L * 24 * 60 * 60 * 1000))
     m.msg = ka
-    s = ''.join(Generator(m))
+    s = ''.join(list(Generator(m)))
     p = Parser()
     m2 = p.parseStr(s)
     assert m.msg_type == m2.msg_type

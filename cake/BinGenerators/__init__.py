@@ -45,6 +45,7 @@ import cake.AdapterLib as _adlib
 import BinGenerator
 import Assertion
 import KeyAssertion
+import AssertionMessage
 
 def Generate(ob):
     return _adlib.getAdapter(BinGenerator.BinGenerator, ob)
