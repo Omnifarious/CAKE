@@ -160,7 +160,6 @@ class Parser(object):
             raise LengthError(len(s), 3)
         numitems, newoff = _unpackcount_off(s)
         s = buffer(s, newoff)
-        print numitems
         itemlist = [None] * numitems
         for i in xrange(0, numitems):
             item, s = self._parseCAKENIPRequest(s)
