@@ -13,6 +13,7 @@ import os
 import os.path
 import errors
 import rfc3548
+from weakref import WeakValueDictionary
 
 path = [ os.path.abspath('.') ]
 if os.environ.get('HOME'):
@@ -37,33 +38,67 @@ def deserializeKey(keydat):
     else:
         raise TypeError("Unknown key type 0x%x" % keytype)
 
+_pubkeycache = WeakValueDictionary()
+
 def publicKey(keyid):
+    pubkey = _pubkeycache.get(keyid)
+    if pubkey:
+        assert nameKey(pubkey) == keyid
+        return pubkey
     asckeyid = rfc3548.b2a_base32(keyid)
     isfile = os.path.isfile
     pjoin = os.path.join
     for dir in path:
         testname = pjoin(dir, 'pubkeys', asckeyid)
         if isfile(testname):
-            return deserializeKey(file(testname, 'r').read())
+            pubkey = deserializeKey(file(testname, 'r').read())
         elif isfile(testname + '.pubkey'):
-            return deserializeKey(file(testname + '.pubkey', 'r').read())
-    try:
-        prvkey = privateKey(keyid)
-        pubkey = prvkey.getPublic()
-        pubkey.thisown = 1
+            pubkey = deserializeKey(file(testname + '.pubkey', 'r').read())
+        if pubkey:
+            if nameKey(pubkey) != keyid:
+                raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
+                                  "the ID doesn't match the file name." % \
+                                  (rfc3548.b2a_base32(nameKey(pubkey)),
+                                   testname))
+            break
+    if not pubkey:
+        try:
+            prvkey = privateKey(keyid)
+            pubkey = prvkey.getPublic()
+            pubkey.thisown = 1
+        except errors.BadPrivateKeyError:
+            pass
+    if pubkey:
+        assert nameKey(pubkey) == keyid
+        _pubkeycache[keyid] = pubkey
         return pubkey
-    except errors.BadPrivateKeyError:
-        pass
     raise errors.BadPublicKeyError(keyid)
 
+_privkeycache = WeakValueDictionary()
+
 def privateKey(keyid):
-    keyid = rfc3548.b2a_base32(keyid)
+    privkey = _privkeycache.get(keyid)
+    if privkey:
+        assert nameKey(privkey) == keyid
+        return privkey
+    asckeyid = rfc3548.b2a_base32(keyid)
     isfile = os.path.isfile
     pjoin = os.path.join
     for dir in path:
-        testname = pjoin(dir, 'prvkeys', keyid)
+        testname = pjoin(dir, 'prvkeys', asckeyid)
         if isfile(testname):
-            return deserializeKey(file(testname, 'r').read())
+            privkey = deserializeKey(file(testname, 'r').read())
         elif isfile(testname + '.prvkey'):
-            return deserializeKey(file(testname + '.prvkey', 'r').read())
+            privkey = deserializeKey(file(testname + '.prvkey', 'r').read())
+        if privkey:
+            if nameKey(privkey) != keyid:
+                raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
+                                  "the ID doesn't match the file name." % \
+                                  (rfc3548.b2a_base32(nameKey(privkey)),
+                                   testname))
+            break
+    if privkey:
+        assert nameKey(privkey) == keyid
+        _privkeycache[keyid] = privkey
+        return privkey
     raise errors.BadPrivateKeyError(keyid)
