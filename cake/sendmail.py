@@ -155,13 +155,14 @@ def sendCAKE(opts, sendmail, argv):
     tosendmail.close()
     sys.exit(0)
 
-setup_cakedb_path()
-print >>sys.stderr, "sys.argv == %s" % str(sys.argv)
-opts = parseSendmailArgs(sys.argv[1:])
-try:
-    sendCAKE(opts, "/etc/alternatives/mta", sys.argv)
-except SystemExit, e:
-    raise e
-except:
-    traceback.print_exc(6)
-    sys.exit(2)
+if __name__ == "__main__":
+    setup_cakedb_path()
+    print >>sys.stderr, "sys.argv == %s" % str(sys.argv)
+    opts = parseSendmailArgs(sys.argv[1:])
+    try:
+        sendCAKE(opts, "/etc/alternatives/mta", sys.argv)
+    except SystemExit, e:
+        raise e
+    except:
+        traceback.print_exc(6)
+        sys.exit(2)
