@@ -56,7 +56,7 @@ class LengthError(TypeError):
         self.needed = needed
 
 class Parser(object):
-    __slots__ = ('fields', 'msg', 'decryptor', 'hmackey')
+    __slots__ = ('fields', 'msg', 'decryptor', 'hmackey', 'encrypted')
     def __init__(self):
         self.fields = []
         self.msg = None
@@ -64,18 +64,28 @@ class Parser(object):
         self.hmackey = None
     def parseStr(self, s):
         from Message import Message
-        from UnicastMessage import UnicastMessage
-        from rawcrypto import shad_256
         restof_s = self._parseHeader(s)
         assert self.fields[1][0] == 'msg_flags'
         flags = self.fields[1][1]
         msg_class = (flags >> 1) & 0x07
-        encrypted = (flags & 0x01 and True) or False
-        if msg_class != Message.CLS_UNICAST:
+        self.encrypted = (flags & 0x01 and True) or False
+        if msg_class == Message.CLS_UNICAST:
+            return self._parseUnicast(s, restof_s)
+        elif msg_class == Message.CLS_ASSERT:
+            if self.encrypted:
+                clsname = Message.classcode.get(msg_class, "Unknown class")
+                raise CryptographyError("I can't handle encrypted version of "\
+                                        "message class %d (%s) yet." % \
+                                        (msg_class, clsname))
+            return self._parseAssertion(s, restof_s)
+        else:
             clsname = Message.classcode.get(msg_class, "Unknown class")
-            raise CryptographyError("I can't handled message class %d (%s) "\
+            raise CryptographyError("I can't handle message class %d (%s) "\
                                     "yet." % (msg_class, clsname))
-        restof_s = self._parseUnicast(restof_s)
+    def _parseUnicast(self, s, restof_s):
+        from UnicastMessage import UnicastMessage
+        from rawcrypto import shad_256
+        restof_s = self._parseUnicastHeader(restof_s)
         assert map(lambda x: x[0], self.fields) == ['protocol', 'msg_flags',
                                                    'msg_type', 'srcname',
                                                    'destname', 'srccookie',
@@ -83,15 +93,37 @@ class Parser(object):
         self.msg = UnicastMessage(self.fields[2][1],
                                   self.fields[3][1], self.fields[4][1],
                                   self.fields[5][1], self.fields[6][1],
-                                  encrypted)
-        if encrypted:
+                                  self.encrypted)
+        if self.encrypted:
             restof_s = self._parseEncHeader(restof_s)
             restof_s = self._parseEncryptedMessages(restof_s)
         else:
             restof_s = self._parseMessages(restof_s)
         msghash = shad_256(s[0:-len(restof_s)]).digest()
 #        return str(restof_s)
-        self._parseSignature(msghash, restof_s)
+        self._parseSignature(msghash, restof_s, self.msg.srcname)
+        msg = self.msg
+        self.__init__()
+        return msg
+    def _parseAssertion(self, s, restof_s):
+        from AssertionMessage import AssertionMessage
+        from rawcrypto import shad_256
+        restof_s = self._parseAssertionHeader(restof_s)
+        assert map(lambda x: x[0], self.fields) == ['protocol', 'msg_flags',
+                                                    'msg_type', 'assertername',
+                                                    'starttime', 'expiretime']
+        self.msg = AssertionMessage(self.fields[2][1], self.fields[3][1],
+                                    self.fields[4][1], self.fields[5][1])
+        if len(restof_s) < 1:
+            raise LengthError(len(restof_s), 1)
+        msglen, newoff = _unpackcount_off(restof_s)
+        restof_s = buffer(restof_s, newoff)
+        if len(s) < msglen:
+            raise LengthError(len(restof_s), msglen)
+        self.msg.setMessage(restof_s[0:msglen])
+        restof_s = buffer(restof_s, msglen)
+        msghash = shad_256(s[0:-len(restof_s)]).digest()
+        self._parseSignature(msghash, restof_s, self.msg.assertername)
         msg = self.msg
         self.__init__()
         return msg
@@ -114,7 +146,7 @@ class Parser(object):
         self.fields.append(('msg_type', msg_type, s[0:newoff]))
         s = buffer(s, newoff)
         return s
-    def _parseUnicast(self, s):
+    def _parseUnicastHeader(self, s):
         if len(s) < 76:  # 32 + 32 + 6 + 6
             raise LengthError(len(s), 76)
         srcname = s[0:32]  # 32
@@ -126,6 +158,15 @@ class Parser(object):
         self.fields.append(('srccookie', srccookie, srccookie))
         self.fields.append(('destcookie', destcookie, destcookie))
         return buffer(s, 76)
+    def _parseAssertionHeader(self, s):
+        if len(s) < 48:  # 32 + 8 + 8
+            raise LengthError(len(s), 48)
+        assertername = s[0:32]
+        starttime, expiretime = _unpack('>QQ', s[32:48])
+        self.fields.append(('assertername', assertername, assertername))
+        self.fields.append(('starttime', starttime, s[32:40]))
+        self.fields.append(('expiretime', expiretime, s[40:48]))
+        return buffer(s, 48)
     def _parseEncHeader(self, s):
         from rawcrypto import CTRModeAES
         from rawcrypto import shad_256
@@ -193,7 +234,7 @@ class Parser(object):
                 raise _errors.VerificatinError()
             hmaccer = hmac(shad_256, self.hmackey)
         return s
-    def _parseSignature(self, msghash, s):
+    def _parseSignature(self, msghash, s, srcname):
         from rawcrypto.Fortuna import Fortuna
         if len(s) < 3:
             raise LengthError(len(s), 3)
@@ -208,7 +249,7 @@ class Parser(object):
                                             sigtype)
         sigdata = s[newoff:siglen]
         s = buffer(s, siglen)
-        sourcekey = _db.publicKey(self.msg.srcname)
+        sourcekey = _db.publicKey(srcname)
         prng = Fortuna()
         prng.seed(msghash)
         msgsigrnd = prng.getRandomOctets(sourcekey.maxmsgdatabits // 8)
