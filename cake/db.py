@@ -292,7 +292,4 @@ def fetchAsserts(cnr):
     asrtlist = map(lambda x, p=pjoin, f=filteredlist: p(f[x], x),
                    filteredlist.iterkeys())
     filteredlist = None
-    from Parser import Parser
-    asrtlist = map(lambda x, p=Parser: Parser().parseStr(file(x).read()),
-                   asrtlist)
     return asrtlist
