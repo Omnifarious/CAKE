@@ -1,3 +1,14 @@
+# Copyright 2003 Eric M. Hopper <hopper@omnifarious.org> - All rights reserved
+
+__copyright__ =
+"""Copyright 2003 Eric M. Hopper <hopper@omnifarious.org> - All rights reserved
+
+This program may be re-distributed under the terms of the GNU Public License
+(the GPL) version 2 or later.  You should've recieved a copy of this license
+with this program in the file COPYING.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS",
+again, see the file COPYING that should've come with this program."""
 
 __version__ = {
     'Rev': '$Rev$',
