@@ -1,5 +1,10 @@
-# $Id$
-# $URL$
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
 
 from pract_crypto import SHA2_384 as _SHA2_384
 

@@ -1,5 +1,10 @@
-_version = """$Id$
-$URL$"""
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
 
 def _xorchars(a, b):
     return chr(ord(a) ^ ord(b))

@@ -1,5 +1,10 @@
-_version = """$Id$
-$URL$"""
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
 
 import pubkey
 from pract_crypto import RawRSAPrivate as _RawRSAPrivate

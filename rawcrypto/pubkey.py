@@ -1,5 +1,10 @@
-_version = """$Id$
-$URL$"""
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
 
 def checkMaxBits(bits, strval):
     bytes = bits // 8 + 1

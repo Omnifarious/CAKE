@@ -24,8 +24,13 @@ bytes in an integer before the integer itself.  It's encouraged for a
 count that counts the size of another part of the message to always
 count octets, not bits or some other value."""
 
-_version = """$Id$
-$URL$"""
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
 
 from struct import pack as _pack
 from struct import unpack as _unpack

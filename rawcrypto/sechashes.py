@@ -29,8 +29,13 @@ Class member functions:
 You can look in 'hashdict' in this module for a dictionary of hash
 function names and the corresponding classes."""
 
-_version = """$Id$
-$URL$"""
+__version__ = {
+    'Rev': '$Rev$',
+    'Date': '$Date$',
+    'Author': '$Author$',
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
 
 from sha2_256 import sha2_256
 from sha2_384 import sha2_384
