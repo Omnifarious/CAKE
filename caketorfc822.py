@@ -60,15 +60,24 @@ def cake_to_rfc822(smtp_from, smtp_to, msglist, date):
     os.write('\n')
     return os.getvalue()
 
+def redo_addr(msg, name, cakeaddr):
+    msgaddr = msg.get(name, None)
+    if msgaddr is None:
+        msg[name] = _mutils.formataddr(('', cakeaddr))
+    else:
+        del msg[name]
+        msg[name] = _mutils.formataddr((_mutils.parseaddr(msgaddr)[0],
+                                        cakeaddr))
+
 def sendablemessage(smtp_from, fromk, smtp_to, tok, msg):
-    del msg['To']
-    del msg['From']
-    del msg['Date']
-    del msg['Message-Id']
-    msg['To'] = _mutils.formataddr(('', _rfc3548.b2a_base32(_cdb.nameKey(tok)).lower() + '@cakem.net'))
-    msg['From'] = _mutils.formataddr(('', _rfc3548.b2a_base32(_cdb.nameKey(fromk)).lower() + '@cakem.net'))
-    date = _mutils.formatdate(localtime=True)
-    msg['Date'] = date
-    msg['Message-Id'] = _mutils.make_msgid('CAKE')
+    redo_addr(msg, 'To',
+              (_rfc3548.b2a_base32(_cdb.nameKey(tok)) + '@cakem.net').lower())
+    redo_addr(msg, 'From',
+              (_rfc3548.b2a_base32(_cdb.nameKey(fromk)) + '@cakem.net').lower())
+    date = msg.get('Date', None)
+    if date is None:
+        msg['Date'] = date = _mutils.formatdate(localtime=True)
+    if msg.get('Message-Id', None) is None:
+        msg['Message-Id'] = _mutils.make_msgid('CAKE')
     msg = _encrypt(fromk, tok, msg.as_string())
     return cake_to_rfc822(smtp_from, smtp_to, [msg], date)
