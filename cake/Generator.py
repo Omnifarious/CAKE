@@ -43,13 +43,9 @@ __verinfo__ = {
     }
 
 from Message import Message as _Message
-from KeyAssertion import KeyAssertion as _KeyAssertion
 from Assertion import Assertion as _Assertion
-from cakeutils import fullname as _fullname
-from EncryptionHeader import EncryptionHeader as _EncryptionHeader
 import longconvert as _longconvert
 import struct as _struct
-import cake.db as _db
 
 class Generator(object):
     __copyright__ = __copyright__
@@ -175,22 +171,8 @@ class Generator(object):
         if msg is None:
             raise ValueError("Can't output an assertion message with no "
                              "body.")
-        if isinstance(msg, _Assertion):
-            return self.generateAssertionDataFromAssertion(msg)
-        else:
-            from cStringIO import StringIO
-            outstr = StringIO()
-            outstr.write(_longconvert.packcount(len(msg)))
-            outstr.write(msg)
-            return outstr.getvalue()
-    def generateAssertionDataFromAssertion(self, assertion):
-        if not isinstance(assertion, _KeyAssertion):
-            raise TypeError("I don't know how to handle Assertion messages "\
-                            "of type %s" % _fullname(assertion))
-        dropdeadstr = _struct.pack('>Q', assertion.dropdead)
-        serkey = _db.serializeKey(assertion.key)
-        return ''.join((_longconvert.packcount(len(dropdeadstr) + len(serkey)),
-                        dropdeadstr, serkey))
+        import cake.BinGenerators as bg
+        return ''.join(bg.Generate(msg))
     def generateSignature(self, msghash, signername):
         from cake.Graphologist import Graphologist
         g = Graphologist(signername)
