@@ -1,6 +1,6 @@
-#ifndef _EHCRYPTO_types_H_  // -*-c++-*-
+#ifndef _EHCRYPTO_cryptotypes_H_  // -*-c++-*-
 
-#define _EHCRYPTO_types_H_
+#define _EHCRYPTO_cryptotypes_H_
 
 #ifdef __GNUG__
 #  pragma interface
@@ -24,13 +24,13 @@ namespace crypto {
  * always most-significant-bit first.  The last bit of the string always
  * contains the least significant bit of the whole string.
  *
- * The first byte of the string should never be <code>'\0'</code>.
+ * The first byte of the string should never be <code>'\\0'</code>.
  *
  * For example, here are a few example numbers, their bit strings and the
  * characters used to hold them.
  * - <code>value: 0 bits: 0 string: ""</code>
  * - <code>value: 1 bits: 1 string: "\x01"</code>
- * - <code value: 255 bits:1111 11118 string: "\xff"</code>
+ * - <code>value: 255 bits:1111 11118 string: "\xff"</code>
  * - <code>value: 257: bits: 1 0000 0001  string: "\x01\x01"</code>
  * - <code>value: 32767 bits: 111 1111 1111 1111  string: "\x7f\xff"</code>
  *

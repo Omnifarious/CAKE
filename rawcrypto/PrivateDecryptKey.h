@@ -1,6 +1,6 @@
-#ifndef _EHCRYPT_PrivateKey_H_  // -*-c++-*-
+#ifndef _EHCRYPT_PrivateDecryptKey_H_  // -*-c++-*-
 
-#define _EHCRYPT_PrivateKey_H_
+#define _EHCRYPT_PrivateDecryptKey_H_
 
 #ifdef __GNUG__
 #  pragma interface
@@ -29,10 +29,10 @@ class PrivateDecryptKey
    virtual ~PrivateDecryptKey() {}
 
    //! How many bits does the key have?
-   virtual unsigned int keyBits() = 0;
+   virtual unsigned int keyBits() const = 0;
 
    //! How many bits can this key decrypt?
-   virtual unsigned int maxDecryptBits() = 0;
+   virtual unsigned int maxDecryptBits() const = 0;
 
    /** \brief Decrypt the string of raw octets.
     * @param bits The bits to decrypt.
@@ -43,7 +43,7 @@ class PrivateDecryptKey
     * Also note that this does no verification whatsoever.  If someone flips a
     * bit of your encrypted data, this function won't detect it.
     */
-   virtual const octet_string decryptBits(const octet_string &bits) = 0;
+   virtual const octet_string decryptBits(const octet_string &bits) const = 0;
 
  private:
    // Make these private like a good abstract base class should.

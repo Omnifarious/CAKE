@@ -1,0 +1,89 @@
+#ifndef _EHCRYPT_GMPInteger_H_  // -*-c++-*-
+
+#define _EHCRYPT_GMPInteger_H_
+
+#ifdef __GNUG__
+#  pragma interface
+#endif
+
+/* $Id$
+ * $URL$
+ */
+
+// For a log, see svn-ChangeLog.txt
+
+#include <gmp.h>
+#include <string>
+#include <stdexcept>
+
+namespace eh {
+namespace crypto {
+namespace gmp {
+
+/** \brief An exception class for GMP library errors.
+*/
+class liberror : public ::std::runtime_error
+{
+ public:
+   /** \brief Construct a liberror from a reason and a function
+    * @param arg Descruption of the error, passed up to runtime_error
+    * @param function Which gmp function did the error occur in?
+    */
+   liberror(const ::std::string &arg, const ::std::string &function)
+        : runtime_error(arg), func_(function)
+   {
+   }
+   virtual ~liberror() throw () {
+   }
+
+ private:
+   const ::std::string func_;
+};
+
+/** \brief This class wraps the creation and destruction of GMP integers to make their lifetimes easier to handle in C++.
+ *
+ * <a
+ * href="http://swox.com/gmp/manual/Integer-Functions.html#Integer%20Functions">The
+ * section of the GMP manual describing GMP integers</a>.
+ */
+class Integer
+{
+ public:
+   //! Construct an Integer initialized to 0.
+   Integer() {
+      mpz_init(num_);
+   }
+   //! Construct an Integer initialized to num.
+   explicit Integer(unsigned long int num) {
+      mpz_init_set_ui(num_, num);
+   }
+   //! Construct an Integer initialized to num.
+   explicit Integer(signed long int num) {
+      mpz_init_set_si(num_, num);
+   }
+   //! Construct an Integer initialized to the integer portion of num.
+   explicit Integer(double num) {
+      mpz_init_set_d(num_, num);
+   }
+   //! Free the storage occupied by the mpz_t inside.
+   ~Integer() {
+      mpz_clear(num_);
+   }
+
+   //! Fetch a reference to the internal GMP mpz_t type.
+   mpz_t &n() {
+      return num_;
+   }
+
+ private:
+   mpz_t num_;
+
+   const Integer &operator =(const Integer &rhs);
+   Integer(const Integer &rhs);
+};
+
+} // namespace gmp
+} // namespace crypto
+} // namespace eh
+
+#endif
