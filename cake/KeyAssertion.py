@@ -49,7 +49,7 @@ from cakeutils import fullname
 import time as _time
 
 class KeyAssertion(_Assertion):
-    __slots__ = ('dropdead', 'key', '_dropdead', '_key')
+    __slots__ = ('_dropdead', '_key')
 
     def __init__(self, dropdead, key):
         self.dropdead = dropdead
