@@ -5,3 +5,6 @@ __version__ = {
     'URL': '$URL$',
     'Id': '$Id$'
     }
+
+from nonsession import createFullMessage
+from nonsession import deconstructFullMessage
