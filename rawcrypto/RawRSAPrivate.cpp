@@ -12,6 +12,7 @@
 #include "RawRSAPublic.h"
 #include "GMPInteger.h"
 #include <stdexcept>
+#include <iostream>
 #include <cmath>
 #include <cassert>
 #include <sys/time.h>
@@ -136,6 +137,27 @@ const octet_string RawRSAPrivate::getDecryptD() const
    return to_octet_string(pimpl_->dec_d_);
 }
 
+const octet_string
+RawRSAPrivate::createSignature(const octet_string &data) const
+{
+   Impl &impl_ = *pimpl_;
+   Integer signature;
+   Integer sigdat;
+   toInteger(sigdat, data);
+   mpz_powm(signature.n(), sigdat.n(), impl_.sig_d_.n(), impl_.n_.n());
+   return to_octet_string(signature);
+}
+
+const octet_string RawRSAPrivate::decryptData(const octet_string &data) const
+{
+   Impl &impl_ = *pimpl_;
+   Integer dec;
+   Integer enc;
+   toInteger(enc, data);
+   mpz_powm(dec.n(), enc.n(), impl_.dec_d_.n(), impl_.n_.n());
+   return to_octet_string(dec);
+}
+
 RawRSAPublic *RawRSAPrivate::newPublic() const
 {
    return new RawRSAPublic(to_octet_string(pimpl_->n_));
@@ -166,6 +188,15 @@ inline unsigned char firstByteMask(unsigned int readbits)
    } else {
       return 0xffU >> (8 - (readbits % 8));
    }
+}
+
+::std::ostream &operator <<(::std::ostream &os, Integer &val)
+{
+   char buf[65536 * 2];
+   mpz_get_str(buf, 10, val.n());
+   os << buf << ' ';
+   mpz_get_str(buf, 2, val.n());
+   return os << buf;
 }
 
 void generateRSAPrime(Integer &prime, unsigned int primebits)
@@ -199,16 +230,19 @@ void generateRSAPrime(Integer &prime, unsigned int primebits)
                  0, 0, randbytes);
       mpz_mul_ui(prime.n(), prime.n(), 2U);
       assert(mpz_cmp(floor.n(), prime.n()) > 0);
+      mpz_add(prime.n(), prime.n(), floor.n());
       if(  !(mpz_divisible_ui_p(prime.n(), 3U) ||
              mpz_divisible_ui_p(prime.n(), 5U))
       ){
          mpz_add_ui(prime.n(), prime.n(), 1U);
-         mpz_add(prime.n(), prime.n(), floor.n());
+//         ::std::cerr << "testing: " << prime << "\n";
          if(  mpz_probab_prime_p(prime.n(), 70) != 0  ){
+            close(fd);
             return;
          }
       }
    }
+   close(fd);
    throw runtime_error("A miracle occured, we ran out of tries.");
 }
 }
