@@ -49,12 +49,11 @@ import cake.AdapterLib as _adlib
 import struct as _struct
 
 class AssertionMessage(Message):
-    __slots__ = ('_msg', '_gen')
+    __slots__ = ('_gen')
     def __init__(self, assertmsg):
         if not isinstance(assertmsg, _AssertionMessageType):
             raise TypeError("I can only generate binary representations for objects of type %s", repr(_AssertionMessageType))
         super(AssertionMessage, self).__init__(assertmsg)
-        self._msg = assertmsg
         self._gen = None
     def makeAssertionHeader(self):
         return ''.join((self._msg.assertername,
