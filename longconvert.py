@@ -5,7 +5,8 @@ The module divides large numbers into two categories.  The first is of
 arbitrary size, the second is intended to count something that
 actually exists.
 
-When you just want to take some random integer and encode it, use the functions for dealing with the first sort, which are:
+When you just want to take some random integer and encode it, use the
+functions for dealing with the first sort, which are:
 
 packl
 unpackl
@@ -46,11 +47,11 @@ def packl(lnum, pad = 1):
         pad = ((lens != 0) and (pad - lens)) or 0
         l.append('>' + 'x' * pad + 'Q' * count)
         l.reverse()
-        return apply(_pack, l)
+        return _pack(*l)
     else:
         l.append('>' + 'Q' * count)
         l.reverse()
-        s = apply(_pack, l).lstrip('\0')
+        s = _pack(*l).lstrip('\0')
         lens = len(s)
         if (lens % pad) != 0:
             return '\0' * (pad - lens % pad) + s
