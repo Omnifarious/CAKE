@@ -13,6 +13,10 @@ div.title {
 table {
    border-collapse: collapse;
 }
+table.meslayout {
+   width: 90%;
+   margin-left: 3%;
+}
 td {
    padding: 0.2em 0.3em 0.2em 0.3em;
 }
@@ -96,18 +100,18 @@ bit.</p>
 specifier with no globally specified meaning. Application writers are
 encouraged do some work to ensure that their numbers don't overlap with
 others, but it's not a disaster if they do.</p>
+
+<p>There are two main subtypes of message inherited from the global message
+subtypes, encrypted and unencrypted. Unencrypted messages are still signed
+and are still addressed to a public key.</p>
 </div>
 
-<h3>The format of a message</h3>
+<h3>The format of an encrypted message</h3>
 
 <div class="section">
 <p>This will get rather complicated as parts of the message are covered by
 the signature, parts are covered by the MAC, parts are MACed in the form they
 appear in in the message, and parts are MACed in their unencrypted form.</p>
-
-<p>There are two main subtypes of message, encrypted and unencrypted.
-Unencrypted messages are still signed and are still address to a public
-key.</p>
 
 <p>In the interests of clarity, I've layed out the fields of a message in the
 following table. There is a column flagging parts that are signed with a 'M',
@@ -115,7 +119,7 @@ or a 'D' meaning that the form that appears in the message is signed, or the
 unencrypted form is signed. There is a column flagging parts that are MACed
 in a similar way.</p>
 
-<table border="1">
+<table class="meslayout" border="1">
   <caption>Message layout for encrypted messages</caption>
   <thead>
     <tr>
@@ -189,8 +193,8 @@ in a similar way.</p>
   <tbody>
     <tr>
       <td>Encrypted message data<br />
-        <span class="note">The length is unencrypted, but the message data
-        is.</span></td>
+        <span class="note">The length is unencrypted, but the message data is
+        encrypted.</span></td>
       <td><a href="basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td>M</td>
@@ -215,6 +219,115 @@ in a similar way.</p>
       <td><a href="basictypes.html#vls"><em>variable length
       string</em></a></td>
       <td></td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>If you notice, all signed data is as it appears in the message. This is so
+that someone other than the final recipient can verify the signature. Again,
+this is so firewalls can be built that do something useful with encrypted
+traffic.</p>
+
+<p><a id="MAC_problem">The MAC is there to prevent someone from slicing apart
+the encrypted message and putting it back together again with their own key
+as the sender and signing it. This would be accepted as a valid message. This
+is possible because the signature signs the data as it appears in the
+message, so the fact the message is encrypted doesn't prevent a third party
+from creating a valid signature.</a></p>
+
+<p>This seemed an undesireable property. If Alice sends Bob an encrypted
+message, Walter shouldn't be able to send Bob the exact same encrypted
+message, even if Walter can't read it. So, an internal, encrypted MAC was
+added that included the header fields of the message so the message could be
+separately verified after decryption in a way not susceptible to this kind of
+tampering.</p>
+</div>
+
+<h3>The format of an unencrypted message</h3>
+
+<div class="section">
+<p>This is pretty simple, and simply drops a few fields from the encrypted
+variant that are used for encryption. It also drops the MAC.</p>
+
+<p>The MAC is dropped because <a href="#MAC_problem">the problem</a> the MAC
+is meant to prevent is pointless if the message is unencrypted. Walter could
+easily read the message Alice is sending Bob and send it himself.</p>
+
+<p>In the interests of clarity, I've layed out the fields of a message in the
+following table. There is a column flagging parts that are signed.</p>
+
+<table class="meslayout" border="1">
+  <caption>Message layout for unencrypted messages</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Basic field type</td>
+      <td>Signed?</td>
+    </tr>
+    <tr class="sectionhead">
+      <td colspan="3">Parts common to all CAKE messages</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CAKE protocol version<br />
+        <span class="note">Always 0</span></td>
+      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td>M</td>
+    </tr>
+    <tr>
+      <td>Message number</td>
+      <td><a href="basictypes.html#count"><em>count</em></a></td>
+      <td>M</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message family 000 header</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source key</td>
+      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td>M</td>
+    </tr>
+    <tr>
+      <td>Destination key</td>
+      <td><a href="basictypes.html#key_name"><em>key name</em></a></td>
+      <td>M</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message data chunk (repeated)
+
+        <div class="note">
+        <p>Message data appears in chunks. Only the last chunk may be less
+        than 1000 octets long.</p>
+        </div>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Message data</td>
+      <td><a href="basictypes.html#vls"><em>variable length
+      string</em></a></td>
+      <td>M</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Signature</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signature data</td>
+      <td><a href="basictypes.html#vls"><em>variable length
+      string</em></a></td>
       <td></td>
     </tr>
   </tbody>
