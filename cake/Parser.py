@@ -201,6 +201,8 @@ class Parser(object):
                             fullenchdr))  # Save that data for HMAC
         return s
     def _parseMessages(self, s):
+        from cStringIO import StringIO
+        out = StringIO()
         msglen = 1000
         while msglen >= 1000:
             if len(s) < 1:
@@ -209,12 +211,15 @@ class Parser(object):
             s = buffer(s, newoff)
             if len(s) < msglen:
                 raise LengthError(len(s), msglen)
-            self.msg.addMessage(s[0:msglen])
+            out.write(s[0:msglen])
             s = buffer(s, msglen)
+        self.msg.msg = out.getvalue()
         return s
     def _parseEncryptedMessages(self, s):
+        from cStringIO import StringIO
         from rawcrypto import hmac
         from rawcrypto import shad_256
+        out = StringIO()
         hmaccer = hmac(shad_256, self.hmackey)
         for field in self.fields:
             hmaccer.update(field[2])
@@ -230,7 +235,7 @@ class Parser(object):
             msgstr = self.decryptor.decryptBytes(s[0:msglen])
             s = buffer(s, msglen)
             hmaccer.update(msgstr)
-            self.msg.addMessage(msgstr)
+            out.write(msgstr)
             if len(s) < 32:
                 raise LengthError(len(s), 32)
             msghmac = self.decryptor.decryptBytes(s[0:32])
@@ -238,6 +243,7 @@ class Parser(object):
             if msghmac != hmaccer.digest():
                 raise _errors.VerificationError()
             hmaccer = hmac(shad_256, self.hmackey)
+        self.msg.msg = out.getvalue()
         return s
     def _parseSignature(self, msghash, s, srcname):
         from cake.Graphologist import Graphologist

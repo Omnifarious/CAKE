@@ -41,6 +41,8 @@ __verinfo__ = {
     }
 
 from cake.AssertionMessage import AssertionMessage as _AssertionMessage
+from cake.UnicastBody import UnicastBody as _UnicastBody
+
 # The key  (key)
 # The key's location  (key)
 # Trust information about a key  (key, any | <list of possible signing keys>)
@@ -50,7 +52,7 @@ from cake.AssertionMessage import AssertionMessage as _AssertionMessage
 
 class CAKENIPRequest(object):
     __slots__ = ('_keyname', '_reqtype', '_asserttypes',
-                 '_relevantkeys', '_maxresponsesize')
+                 '_relevantkeys', '_maxresponsesize', '__weakref__')
 
     def __init__(self, keyname, bykey, asserttypes = (), relevantkeys = (),
                  maxresponsesize = 1024L * 1024L):
@@ -117,12 +119,14 @@ else
    This is which keys are acceptable signing keys for information about
    keyname.  If empty, this means any key at all.""")
 
-class CAKENIPMessage(object):
+class CAKENIPMessage(_UnicastBody):
     __slots__ = ( '_questions', '_publicanswers', '_privateanswers' )
-    def __init__(self, questions = (), answers = ()):
+    def __init__(self, questions = (), publicanswers = (), privateanswers = ()):
         self.questions = questions
-        self.answers = answers
-
+        self.publicanswers = publicanswers
+        self.privateanswers = privateanswers
+    def getUnicastType(self):
+        return 0L
     def setQuestions(self, questions):
         try:
             questions = tuple(questions)
@@ -134,9 +138,9 @@ class CAKENIPMessage(object):
                             'objects')
         self._questions = questions
     def setPublicAnswers(self, answers):
-        self._publicanswers = self._checkAnswers(self, answers)
+        self._publicanswers = self._checkAnswers(answers)
     def setPrivateAnswers(self, answers):
-        self._privateanswers = self._checkAnswers(self, answers)
+        self._privateanswers = self._checkAnswers(answers)
     def _checkAnswers(self, answers):
         try:
             answers = tuple(answers)

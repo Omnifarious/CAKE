@@ -78,14 +78,6 @@ class UnicastMessage(Message):
             outdata = ''.join((outlen, outdata))
         hasher.update(outdata)
         return outdata
-    def _gen_msg_strings(self):
-        for m in self._msg.getMessage():
-            if isinstance(m, str):
-                yield m
-            else:
-                for s in _adlib.getAdapter(BinGenerator, m):
-                    assert isinstance(s, str)
-                    yield s
     def _gen_next_enc(self):
         from cake.EncryptionHeader import EncryptionHeader
         from rawcrypto import hmac
@@ -110,7 +102,8 @@ class UnicastMessage(Message):
         yield d
         outstr = StringIO()
         outlen = 0
-        for s in self._gen_msg_strings():
+        for s in _adlib.getAdapter(BinGenerator, self._msg.msg):
+            assert isinstance(s, str)
             outlen += len(s)
             outstr.write(s)
             if outlen >= 65536:  #Mostly arbitrary, must be >= 1000
@@ -147,7 +140,8 @@ class UnicastMessage(Message):
         yield d
         outstr = StringIO()
         outlen = 0
-        for s in self._gen_msg_strings():
+        for s in _adlib.getAdapter(BinGenerator, self._msg.msg):
+            assert isinstance(s, str)
             outlen += len(s)
             outstr.write(s)
             if outlen >= 65536:  #Mostly arbitrary, must be >= 1000

@@ -43,5 +43,12 @@ __verinfo__ = {
 class Assertion(object):
     __slots__ = ();
 
+    def __init__(self):
+        if self.__class__ is Assertion:
+            raise NotImplementedError("%s is abstract, and cannot be "\
+                                      "instantiated directly." % \
+                                      repr(Assertion))
+        super(Assertion, self).__init__()
     def getAssertionType(self):
-        return None
+        raise NotImplementedError("%s is abstract, and has no type." % \
+                                  repr(Assertion))

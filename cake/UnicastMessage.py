@@ -15,8 +15,6 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
-
 __copyright__ = intern(
     """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
 Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
@@ -43,6 +41,7 @@ __verinfo__ = {
     }
 
 from Message import Message as _Message
+from UnicastBody import UnicastBody as _Body
 import types as _types
 from struct import pack as _pack
 
@@ -52,7 +51,7 @@ shared state between the source and destination aside from knowledge
 of the other's public key."""
     __slots__ = ('srcname', 'destname', 'srccookie', 'destcookie',
                  '_srcname', '_destname', '_srccookie', '_destcookie',
-                 '_msglist', '_hasgen')
+                 '_msg')
     def __init__(self, msg_type,
                  srcname, destname,
                  srccookie, destcookie='\0'*6, encrypted=True):
@@ -61,48 +60,17 @@ of the other's public key."""
         self.destname = destname
         self.srccookie = srccookie
         self.destcookie = destcookie
-        self._msglist = []
-        self._hasgen = False
+        self.msg = ""
 
-    def addMessage(self, msg):
-        "Append a string, or all the strings produced by an iterator of\n"\
-        "strings to the end of your message.  String boundaries are not\n"\
-        "preserved when doing a subsequent getMessage."
-        if not isinstance(msg, _types.StringType):
-            try:
-                msg = iter(msg)
-            except:
-                raise TypeError("msg must be an iterator over strings, or a "\
-                                "string.")
-            self._hasgen = True
-        self._msglist.append(msg)
-    def getMessage(self):
-        "Return a generator that will produce all a list strings that\n"\
-        "form the message body.  If there are any generators in the message\n"\
-        "body, this function is destructive."
-        if self._hasgen:
-            msglist = self._msglist
-            self._msglist = []
-            self._hasgen = False
-        else:
-            msglist = self._msglist[:]
-        msglist.reverse()
-        while len(msglist) > 0:
-            # Use 'pop' to remove references to things as they're no longer
-            # needed.  Try to be space efficient.
-            m = msglist.pop()
-            assert (isinstance(m, _types.StringType) or callable(m.next))
-            if isinstance(m, _types.StringType):
-                yield m
-            else:
-                # Assume that m is an iterator.
-                for s in m:
-                    if not isinstance(s, _types.StringType):
-                        raise TypeError("Someone put in an iterator that "\
-                                        "doesn't iterate over strings.\nThe "\
-                                        "iterator returned an object of type "\
-                                        "%s" % type(s), m)
-                    yield s
+    def setMessage(self, msg):
+        """Set the message to a string, or a %r.
+If set to a %r, the msg_type is also set from its getUnicastType
+method.\n""" % (_Body, _Body)
+        if isinstance(msg, _Body):
+            self.msg_type = msg.getUnicastType()
+        elif not isinstance(msg, str):
+            raise TypeError("msg must be of type str, or %s." % repr(_Body))
+        self._msg = msg
     def setSource(self, srcname):
         if (not isinstance(srcname, str)) or (len(srcname) != 32):
             raise TypeError("srcname must be a 32 character string.")
@@ -127,20 +95,24 @@ of the other's public key."""
         self._destcookie = self._checkCookie(destcookie, "srccookie")
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
-        myrepr = '<CAKE UnicastMessage [ %s, %s ]>'
-        if self._hasgen:
-            return myrepr % (msgrepr, '<message data>')
-        else:
-            msgdata = ''.join(self.getMessage())
-            if len(msgdata) > 300:
-                msgdata = "msg = [%s ...]" % repr(msgdata[0:300])
+        myrepr = '<CAKE UnicastMessage [ %s, msg = [%s] ]>'
+        msg = self._msg
+        if isinstance(msg, _Body):
+            msg = repr(msg)
+        elif isinstance(msg, str):
+            if len(msg) > 300:
+                msg = "%s ..." % repr(msg[0:300])
             else:
-                msgdata = "msg = [%s]" % repr(msgdata)
-            return myrepr % (msgrepr, msgdata)
-        assert 0
+                msg = repr(msg)
+        else:
+            assert 0
+        return myrepr % (msgrepr, msg)
 
     msg_class = property(lambda x: _Message.CLS_UNICAST, None, None,
                          _Message.msg_class.__doc__)
+    msg = property(lambda x: x._msg, setMessage, None,
+                   "The actual body of the messag.  May be a str or a %s" %\
+                   repr(_Body))
     srcname = property(lambda x: x._srcname, setSource, None,
                        "The source key id of this message.")
     destname = property(lambda x: x._destname, setDest, None,

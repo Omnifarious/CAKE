@@ -1,0 +1,109 @@
+# CAKE - Key Adressed Crypto Encapsulation reference protocol implementation
+# Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+#
+# This program is free software; you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+# Place, Suite 330, Boston, MA 02111-1307 USA
+
+from __future__ import generators
+
+__copyright__ = intern(
+    """CAKE - Key Adressed Crypto Encapsulation sample protocol implementation
+Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+Place, Suite 330, Boston, MA 02111-1307 USA""")
+
+__version__ = '$Rev$'
+__date__ = '$Date$'
+__author__ = '$Author$'
+__verinfo__ = {
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
+
+import cake.CAKENIPMessage as _cnp
+from BinGenerator import BinGenerator
+import cake.AdapterLib as _adlib
+import longconvert as _lc
+
+class CAKENIPRequest(BinGenerator):
+    __slots__ = ('request', '__weakref__')
+    def __init__(self, request):
+        if not isinstance(request, _cnp.CAKENIPRequest):
+            raise TypeError("I can only generate binary representations for objects of type %s", repr(_cnp.CAKENIPRequest))
+        self.request = request
+        super(CAKENIPRequest, self).__init__(request)
+    def next(self):
+        if self.request:
+            req = self.request
+            from cStringIO import StringIO
+            out = StringIO()
+            out.write(req.keyname)
+            out.write((req.bykey and chr(1)) or chr(0))
+            out.write(_lc.packcount(req.maxresponsesize))
+            out.write(_lc.packcount(len(req.asserttypes)))
+            for asrt in req.asserttypes:
+                out.write(_lc.packcount(asrt))
+            out.write(_lc.packcount(len(req.relevantkeys)))
+            for key in req.relevantkeys:
+                out.write(key)
+            self.request = None
+            return out.getvalue()
+        else:
+            raise StopIteration()
+
+class CAKENIPMessage(BinGenerator):
+    __slots__ = ('cnpmsg', '_gen', '__weakref__')
+    def __init__(self, cnpmsg):
+        if not isinstance(cnpmsg, _cnp.CAKENIPMessage):
+            raise TypeError("I can only generate binary representations for objects of type %s", repr(_cnp.CAKENIPMessage))
+        self.cnpmsg = cnpmsg
+        self._gen = None
+        super(CAKENIPMessage, self).__init__(cnpmsg)
+    def _gen_next(self):
+        cnpmsg = self.cnpmsg
+        yield _lc.packcount(len(cnpmsg.questions))
+        for question in cnpmsg.questions:
+            yield ''.join(_adlib.getAdapter(BinGenerator, question))
+        yield _lc.packcount(len(cnpmsg.publicanswers))
+        for answer in cnpmsg.publicanswers:
+            answer = ''.join(_adlib.getAdapter(BinGenerator, answer))
+            yield _lc.packcount(len(answer))
+            yield answer
+        yield _lc.packcount(len(cnpmsg.privateanswers))
+        for answer in cnpmsg.privateanswers:
+            answer = ''.join(_adlib.getAdapter(BinGenerator, answer))
+            yield _lc.packcount(len(answer))
+            yield answer
+        self.cnpmsg = None
+    def next(self):
+        if (not self._gen) and self.cnpmsg:
+            self._gen = self._gen_next()
+        if not self._gen:
+            raise StopIteration()
+        else:
+            return self._gen.next()
+
+_adlib.addAdapter(BinGenerator, _cnp.CAKENIPRequest, CAKENIPRequest)
+_adlib.addAdapter(BinGenerator, _cnp.CAKENIPMessage, CAKENIPMessage)
