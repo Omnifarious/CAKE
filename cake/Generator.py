@@ -239,9 +239,6 @@ class Generator(object):
         yield d
         d = None
         yield self.generateSignature(hasher.digest(), self._msg.assertername)
-    def _next_assert(self):
-        d = self.generateMessage()
-        yield d
     def next(self):
         if self.gen is None:
             msgclass = self._msg.msg_class
