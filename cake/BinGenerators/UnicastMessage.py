@@ -58,7 +58,8 @@ class UnicastMessage(Message):
         self._gen = None
     def makeUnicastHeader(self):
         msg = self._msg
-        s = ''.join((msg.srcname, msg.destname, msg.srccookie, msg.destcookie))
+        s = ''.join((msg.srcname.rawName(), msg.destname.rawName(),
+                     msg.srccookie, msg.destcookie))
         assert len(s) == (32 + 32 + 6 + 6)
         return s
     def _wrapBlock(self, parms):

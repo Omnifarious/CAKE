@@ -45,7 +45,7 @@ from BinGenerator import BinGenerator
 from Assertion import Assertion
 import cake.AdapterLib as _adlib
 import struct as _struct
-import cake.db as _db
+from cake.keystuff import serializeKey as _serializeKey
 import longconvert as _longconvert
 
 class KeyAssertion(Assertion):
@@ -60,7 +60,7 @@ class KeyAssertion(Assertion):
         if not assertion:
             raise StopIteration()
         dropdeadstr = _struct.pack('>Q', assertion.dropdead)
-        serkey = _db.serializeKey(assertion.key)
+        serkey = _serializeKey(assertion.key)
         return ''.join((_longconvert.packcount(len(dropdeadstr) + len(serkey)),
                         dropdeadstr, serkey))
 

@@ -41,8 +41,8 @@ __verinfo__ = {
     }
 
 import longconvert
+import cake.keystuff as keystuff
 import rawcrypto.pubkey as _pubkey
-from rawcrypto import shad_256
 import os
 import os.path
 import errors
@@ -52,63 +52,33 @@ import rfc3548
 import re
 from weakref import WeakValueDictionary
 
-def nameKey(key):
-    privkey = None
-    if isinstance(key, _pubkey.PrivateKey):
-        privkey = key
-        key = key.publicKey()
-    packed = serializeKey(key)
-    name = shad_256(packed).digest()
-    if privkey:
-        _privkeycache[name] = privkey
-    _pubkeycache[name] = key
-    return name
-
-def checkName(key, msg="Type"):
-    if isinstance(key, str) and (len(key) == 32):
-        return key
-    else:
-        raise TypeError("%s must be a keyname, a 32 character string." % msg)
-
-def serializeKey(key):
-    return longconvert.packcount(key.keytype) + key.serialize()
-
-def deserializeKey(keydat):
-    import rawcrypto.rsapubkey as _rsapubkey
-    (keytype, keydat) = longconvert.unpackcount(keydat)
-    if keytype == 0:
-        return _rsapubkey.PublicKey.deserialize(keydat)
-    elif keytype == 2:
-        return _rsapubkey.PrivateKey.deserialize(keydat)
-    else:
-        raise TypeError("Unknown key type 0x%x" % keytype)
-
 _pubkeycache = WeakValueDictionary()
 
 def publicKey(keyid):
-    pubkey = _pubkeycache.get(keyid)
+    keyid = keystuff.asKeyName(keyid)
+    pubkey = _pubkeycache.get(keyid.rawName())
     # If it's in the cache, I'm done!
     if pubkey:
         # Make sure the impossible hasn't happened.
-        assert nameKey(pubkey) == keyid
+        assert keystuff.KeyName(pubkey).rawName() == keyid
         # Houston, we have a key!
         return pubkey
-    asckeyid = rfc3548.b2a_base32(keyid)
+    asckeyid = keyid.printableName()
     BadKeyError = errors.BadKeyError
     # Try to load the key from all the places it could be in.
     for fname in config.pubKeyLocations(asckeyid):
         try:
-            pubkey = deserializeKey(file(fname, 'rb').read())
+            pubkey = keystuff.deserializeKey(file(fname, 'rb').read())
         except:
             # Assume an error in loading just means I can't get it from there,
             # and move on to the next one.
             pass
         else:
             # If loaded key's name doesn't match filename, complain.
-            if nameKey(pubkey) != keyid:
+            if keystuff.KeyName(pubkey) != keyid:
                 raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
                                   "the ID doesn't match the file name." % \
-                                  (rfc3548.b2a_base32(nameKey(pubkey)),
+                                  (keystuff.KeyName(pubkey).printableName(),
                                    fname))
             # I've found a key, stop looking.
             break
@@ -128,37 +98,38 @@ def publicKey(keyid):
         raise errors.BadPublicKeyError(keyid)
     # Make sure there haven't been any horrible errors in which I have a key
     # who's name doesn't match the one I'm looking for.  Should be impossible.
-    assert nameKey(pubkey) == keyid
-    _pubkeycache[keyid] = pubkey
+    assert keystuff.KeyName(pubkey) == keyid
+    _pubkeycache[keyid.rawName()] = pubkey
     return pubkey
 
 _privkeycache = WeakValueDictionary()
 
 def privateKey(keyid):
-    privkey = _privkeycache.get(keyid)
+    keyid = keystuff.asKeyName(keyid)
+    privkey = _privkeycache.get(keyid.rawName())
     # If it's in the cache, I'm done!
     if privkey:
         # Assert that the impossible hasn't happened.
-        assert nameKey(privkey) == keyid
+        assert keystuff.KeyName(privkey) == keyid
         # Houston, we have a key!
         return privkey
-    asckeyid = rfc3548.b2a_base32(keyid)
+    asckeyid = keyid.printableName()
     BadKeyError = errors.BadKeyError
     # Try to load the key from all the places it could be in.
     for fname in config.privKeyLocations(asckeyid):
         try:
-            privkey = deserializeKey(file(fname, 'rb').read())
+            privkey = keystuff.deserializeKey(file(fname, 'rb').read())
         except:
             # Assume an error in loading just means I can't get it from there,
             # and move on to the next one.
             pass
         else:
             # If loaded key's name doesn't match filename, complain.
-            if nameKey(privkey) != keyid:
+            if keystuff.KeyName(privkey) != keyid:
                 raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
                                   "the ID doesn't match the file name." % \
-                                  (rfc3548.b2a_base32(nameKey(privkey)),
-                                   testname))
+                                  (keystuff.KeyName(privkey).printableName(),
+                                   fname))
             # I've found a key, stop looking.
             break
     # If I didn't find a private key, complain.
@@ -166,34 +137,43 @@ def privateKey(keyid):
         raise errors.BadPrivateKeyError(keyid)
     # Make sure there haven't been any horrible errors in which I have a key
     # who's name doesn't match the one I'm looking for.  Should be impossible.
-    assert nameKey(privkey) == keyid
-    _privkeycache[keyid] = privkey
+    assert keystuff.KeyName(privkey) == keyid
+    _privkeycache[keyid.rawName()] = privkey
     return privkey
 
+def addKeyOnlyToCache(key):
+    namek = keystuff.KeyName(key)
+    if isinstance(key, _pubkey.Publickey):
+        _pubkeycache[namek.rawName()] = key
+    elif isinstance(key, _pubkey.PrivateKey):
+        _privkeycache[namek.rawName()] = key
+    else:
+        raise TypeError("Unknown key type: %r" % key.__class__)
+
 def addKey(key):
-    namek = nameKey(key)
-    asckeyname = rfc3548.b2a_base32(namek)
+    namek = keystuff.KeyName(key)
+    asckeyname = namek.printableName()
     if isinstance(key, _pubkey.PublicKey):
         keyfile = config.newPubKeyLocation(asckeyname)
     elif isinstance(key, _pubkey.PrivateKey):
         keyfile = config.newPrivKeyLocation(asckeyname)
     else:
-        raise TypeError("Unknown key type: %r" % key)
+        raise TypeError("Unknown key type: %r" % key.__class__)
     try:
         infiledata = file(keyfile, 'rb').read()
     except:
         pass
     else:
-        filekey = deserializeKey(infiledata)
-        if nameKey(filekey) != namek:
+        filekey = keystuff.deserializeKey(infiledata)
+        if keystuf.KeyName(filekey) != namek:
             os.unlink(keyfile)
-        elif infiledata != serializeKey(key):
-            raise AssertionError("The impossible has happened!  Two different"
-                                 " keys with the same name!")
+        elif infiledata != keystuff.serializeKey(key):
+            raise AssertionError("The impossibly improbable has happened!  Two "
+                                 "different keys with the same name!")
         else:
             # No need to write the file if it already has what it's supposed to.
             return
-    file(keyfile, 'wb').write(serializeKey(key))
+    file(keyfile, 'wb').write(keystuff.serializeKey(key))
 
 def addAssert(asrt, asrtmsg = None):
     from AssertionMessage import AssertionMessage as asrt_t

@@ -56,7 +56,7 @@ _Generator = _email.Generator.Generator
 _Encoders = _email.Encoders
 _mutils = _email.Utils
 
-import db as _cdb
+from keystuff import KeyName as _KeyName
 from Generator import Generator as _ckgen
 
 import rfc3548 as _rfc3548
@@ -100,9 +100,9 @@ def redo_addr(msg, name, cakeaddr):
 
 def sendablemessage(smtp_from, fromk, smtp_to, tok, msg):
     redo_addr(msg, 'To',
-              (_rfc3548.b2a_base32(_cdb.nameKey(tok)) + '@cakem.net').lower())
+              (KeyName(tok).printableName() + '@cakem.net').lower())
     redo_addr(msg, 'From',
-              (_rfc3548.b2a_base32(_cdb.nameKey(fromk)) + '@cakem.net').lower())
+              (KeyName(fromk).printableName() + '@cakem.net').lower())
     date = msg.get('Date', None)
     if date is None:
         msg['Date'] = date = _mutils.formatdate(localtime=True)

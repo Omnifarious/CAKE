@@ -9,7 +9,7 @@ __verinfo__ = {
 from Message import Message as _Message
 from Assertion import Assertion as _Assertion
 from cakeutils import fullname
-import cake.db as _db
+from cake.keystuff import asKeyName as _asKeyName
 import time as _time
 import rfc3548
 
@@ -43,9 +43,7 @@ class AssertionMessage(_Message):
     def getMessage(self):
         return self._msg
     def setAsserterName(self, assertername):
-        if (not isinstance(assertername, str)) or (len(assertername) != 32):
-            raise TypeError("assertername must be a 32 character string.")
-        self._assertername = assertername
+        self._assertername = _asKeyName(assertername)
     def setStartTime(self, starttime):
         if (not (isinstance(starttime, int) or isinstance(starttime, long))) \
            or (starttime < 0) or (starttime >= 2**64):
@@ -68,9 +66,9 @@ class AssertionMessage(_Message):
             return self.msg.getKeyNamesAbout()
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
-        return "<CAKE AssertionMessage [ %s, '%s', %s -> %s, %s ]>" % \
+        return "<CAKE AssertionMessage [ %s, %s, %s -> %s, %s ]>" % \
                      (msgrepr,
-                      rfc3548.b2a_base32(self.assertername),
+                      self.assertername,
                       _time.ctime(self._starttime / 1000.0),
                       _time.ctime(self._expiretime / 1000.0),
                       repr(self._msg and \

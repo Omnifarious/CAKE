@@ -42,6 +42,7 @@ __verinfo__ = {
 
 from Message import Message as _Message
 from UnicastBody import UnicastBody as _Body
+from keystuff import asKeyName as _asKeyName
 import types as _types
 from struct import pack as _pack
 
@@ -72,13 +73,9 @@ method.\n""" % (_Body, _Body)
             raise TypeError("msg must be of type str, or %s." % repr(_Body))
         self._msg = msg
     def setSource(self, srcname):
-        if (not isinstance(srcname, str)) or (len(srcname) != 32):
-            raise TypeError("srcname must be a 32 character string.")
-        self._srcname = srcname
+        self._srcname = _asKeyName(srcname)
     def setDest(self, destname):
-        if (not isinstance(destname, str)) or (len(destname) != 32):
-            raise TypeError("destname must be a 32 character string.")
-        self._destname = destname
+        self._destname = _asKeyName(destname)
     def _checkCookie(self, cookie, name):
         usage = "%s must be a 6 character string, "\
                 "or a positive integer < 2**48" % name

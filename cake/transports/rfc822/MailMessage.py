@@ -45,7 +45,7 @@ from email import message_from_string as _emsg_from_string
 from cake.UnicastMessage import UnicastMessage as _UnicastMessage
 from cake.MailMessage import MailMessage as _cMailMessage
 import email.Utils as _mutils
-import cake.db as _cdb
+from cake.keystuff import asKeyName as _asKeyName
 
 class MailMessage(object):
     __slots__ = ( '_to', '_from', '_msglist', '__weakref__' )
@@ -95,11 +95,11 @@ class MailMessage(object):
             self._msglist = newlist
 
     toname = property(lambda self: self._manualto,
-                      lambda self, v: self._manualto = _cdb.checkName(v),
+                      lambda self, v: self._manualto = _asKeyName(v),
                       None,
                       "The manually set 'To:' header.  Shorts out guessing.")
     fromname = property(lambda self: self._manualfrom,
-                          lambda self, v: self._manualfrom = _cdb.checkName(v),
+                          lambda self, v: self._manualfrom = _asKeyName(v),
                           None,
                           "The manually set 'From:' header.  Shorts out guessing.")
     msglist = property(lambda self: self._msglist, _setMsgList, None,

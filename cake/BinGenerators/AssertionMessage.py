@@ -56,7 +56,7 @@ class AssertionMessage(Message):
         super(AssertionMessage, self).__init__(assertmsg)
         self._gen = None
     def makeAssertionHeader(self):
-        return ''.join((self._msg.assertername,
+        return ''.join((self._msg.assertername.rawName(),
                         _struct.pack('>QQ',
                                      self._msg.starttime,
                                      self._msg.expiretime)))

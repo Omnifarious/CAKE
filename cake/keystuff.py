@@ -1,0 +1,117 @@
+# CAKE - Key Addressed Crypto Encapsulation reference protocol implementation
+# Copyright (C) 2004  Eric M. Hopper  <hopper@omnifarious.org>
+#
+# This program is free software; you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later
+# version.
+#
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+# details.
+#
+# You should have received a copy of the GNU General Public License along with
+# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+# Place, Suite 330, Boston, MA 02111-1307 USA
+
+"""This module contains a number of functions and a class for dealing
+with key names at a low level in CAKE.  This is mainly because KeyName
+is such an important type throughout the system that it's important to
+have some kind of standard way of talking about the concept."""
+
+__copyright__ = intern(
+    """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
+Copyright (C) 2004  Eric M. Hopper  <hopper@omnifarious.org>
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with
+this program; if not, write to the Free Software Foundation, Inc., 59 Temple
+Place, Suite 330, Boston, MA 02111-1307 USA""")
+
+__version__ = '$Rev$'
+__date__ = '$Date$'
+__author__ = '$Author$'
+__verinfo__ = {
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
+
+import rawcrypto.pubkey as _pubkey
+from rawcrypto import shad_256 as _shad_256
+from rawcrypto import rsapubkey as _rsapubkey
+import rawcrypto.pubkey as _pubkey
+from longconvert import packcount as _packcount
+from longconvert import unpackcount as _unpackcount
+from rfc3548 import b2a_base32 as _b2a32
+
+def serializeKey(key):
+    """serializeKey(AsymmetricKey) -> a string containing a representation
+                               of the key."""
+    return _packcount(key.keytype) + key.serialize()
+
+def deserializeKey(keydat):
+    """deserializeKey(string) -> an AsymmetricKey created from the previously
+                          serialized representation."""
+    (keytype, keydat) = _unpackcount(keydat)
+    if keytype == 0:
+        return _rsapubkey.PublicKey.deserialize(keydat)
+    elif keytype == 2:
+        return _rsapubkey.PrivateKey.deserialize(keydat)
+    else:
+        raise TypeError("Unknown key type 0x%x" % keytype)
+
+def asKeyName(obj):
+    """asKeyName(obj) -> KeyName(obj) or obj if obj is already a KeyName"""
+    if isinstance(obj, KeyName):
+        return obj
+    else:
+        return KeyName(obj)
+
+class KeyName(object):
+    """KeyName(str) -> a keyname, str must be a 32 byte string.
+KeyName(AsymmetricKey) -> The name of the AsymmetricKey passed in."""
+    __slots__ = ('_name', '__weakref__')
+
+    def __init__(self, nameorkey):
+        super(KeyName, self).__init__(self)
+        if isinstance(nameorkey, KeyName):
+            self._name = nameorkey._name
+        elif isinstance(nameorkey, str):
+            if len(nameorkey) != 32:  # 256 bits / 8 bits per byte = 32 bytes
+                raise TypeError('A string must be exactly 32 characters long '
+                                'to be converted to a %s' % KeyName)
+            else:
+                self._name = intern(nameorkey)
+        elif isinstance(nameorkey, _pubkey.AsymmetricKey):
+            if isinstance(nameorkey, _pubkey.PrivateKey):
+                nameorkey = nameorkey.publicKey()
+            if not isinstance(nameorkey, _pubkey.PublicKey):
+                raise TypeError("Passed in key appears to be neither a %s, "
+                                "nor a %s" % (_pubkey.PrivateKey,
+                                              _pubkey.PublicKey))
+            self._name = intern(_shad_256(serializeKey(nameorkey)).digest())
+        else:
+            raise TypeError("nameorkey must be a string or %s"
+                            % _pubkey.AsymmetricKey)
+    def __repr__(self):
+        return '<%s.%s %s>' % \
+               (KeyName.__module__, KeyName.__name__, self.printableName())
+    def __hash__(self):
+        return hash(self._name)
+    def __cmp__(self, other):
+        return cmp(self._name, other._name)
+    def rawName(self):
+        """The raw 32 byte string containing a key's name."""
+        return self._name
+    def printableName(self):
+        """The cooked, base32 representation of a key's name."""
+        return _b2a32(self._name)

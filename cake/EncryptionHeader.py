@@ -41,14 +41,14 @@ __verinfo__ = {
     }
 
 import cake.db as _db
+from cake.keystuff import asKeyName as _asKeyName
 
 class EncryptionHeader(object):
     __copyright__ = __copyright__
     __slots__ = ('_enckey', '_enchmackey', '_dechmackey', '_encryptor',
                  '__weakref__')
     def __init__(self, destname, *args):
-        if (not isinstance(destname, str)) or (len(destname) != 32):
-            raise TypeError('destname must be a 32 character key name')
+        destname = _asKeyName(destname)
         if len(args) == 0:
             self._init_make(destname)
         elif len(args) == 2:

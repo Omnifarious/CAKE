@@ -42,7 +42,7 @@ __verinfo__ = {
 
 from cake.AssertionMessage import AssertionMessage as _AssertionMessage
 from cake.UnicastBody import UnicastBody as _UnicastBody
-import cake.db as _db
+from cake.keystuff import asKeyName as _asKeyName
 
 # The key  (key)
 # The key's location  (key)
@@ -64,7 +64,7 @@ class CAKENIPRequest(object):
         self.relevantkeys = relevantkeys
 
     def setKeyname(self, keyname):
-        self._keyname = _db.checkName(keyname, "keyname")
+        self._keyname = _asKeyName(keyname)
     def setByKey(self, bykey):
         self._reqtype = (bykey and True) or False
     def setMaxResponseSize(self, maxresponsesize):
@@ -89,16 +89,14 @@ class CAKENIPRequest(object):
             iter(relevantkeys)
         except TypeError, e:
             raise TypeError('relevantkeys must be an iterable sequence of keynames.')
-        relevantkeys = tuple(relevantkeys)
-        for r in relevantkeys:
-            _db.checkName(r, "Each element of relevantkeys")
+        relevantkeys = tuple(map(_asKeyName, relevantkeys))
         self._relevantkeys = relevantkeys
     maxresponsesize = property(lambda x: x._maxresponsesize, setMaxResponseSize,
                                None,
                                "The maximum number of bytes you're willing to "\
                                "accept in a response.")
     keyname = property(lambda x: x._keyname, setKeyname, None,
-                       "The key you want information about, or signed by.")
+                       "The name of the key you want information about, or signed by.")
     bykey = property(lambda x: x._reqtype, setByKey, None,
                      "Is this a request for information signed by the key?")
     aboutkey = property(lambda x: not x._reqtype,
@@ -109,12 +107,13 @@ class CAKENIPRequest(object):
 An empty list means any assertion type is requested and/or acceptable.""")
     relevantkeys = property(lambda x: x._relevantkeys, setRelevantKeys, None,
                             """If self.bykey
-   This is which keys, signed by keyname, you are interested in information
-   about.  If empty, this means any key, or even information that's not
-   about a key at all.
+   These are the names of the keys, signed by the key named by
+   keyname, you are interested in information about.  If empty, this
+   means any key, or even information that's not about a key at all.
 else
-   This is which keys are acceptable signing keys for information about
-   keyname.  If empty, this means any key at all.""")
+   These are the names of the keys who are acceptable signing keys for
+   information about the key named by keyname.  If empty, this means
+   any key at all.""")
 
 class CAKENIPMessage(_UnicastBody):
     __slots__ = ( '_questions', '_publicanswers', '_privateanswers' )

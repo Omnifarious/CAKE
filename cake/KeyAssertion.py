@@ -43,8 +43,7 @@ __verinfo__ = {
 from rawcrypto import PublicKey as _PublicKey
 from rawcrypto import PrivateKey as _PrivateKey
 from cake.Assertion import Assertion as _Assertion
-from cake.db import nameKey as _nameKey
-import rfc3548 as _rfc3548
+from cake.keystuff import KeyName as _KeyName
 from cakeutils import fullname
 import time as _time
 
@@ -58,7 +57,7 @@ class KeyAssertion(_Assertion):
     def __repr__(self):
         return '<CAKE KeyAssertion [ dropdead = %s, key = %s ]>' % \
                (_time.ctime(self._dropdead / 1000),
-                _rfc3548.b2a_base32(_nameKey(self._key)))
+                KeyName(self._key).printableName())
 
     def getAssertionType(self):
         return 0
@@ -78,7 +77,7 @@ class KeyAssertion(_Assertion):
                             " or " + fullname(_PrivateKey))
 
     def getKeyNamesAbout(self):
-        return (_nameKey(self._key),)
+        return (_KeyName(self._key),)
 
     dropdead = property(lambda x: x._dropdead, setDropDead, None,
                         "The time after which a key can be considered to be "\

@@ -49,7 +49,7 @@ Generator = _generate
 def test():
     from cake.UnicastMessage import UnicastMessage
     import cake._testkeys as testkeys
-    import cake.db as db
+    from cake.keystuff import KeyName
     from cake.Parser import Parser
     from cake.errors import VerificationError
     from cake.errors import SignatureError
@@ -98,7 +98,7 @@ def test():
     assert m.starttime == m2.starttime
     assert m.expiretime == m2.expiretime
     assert m.msg.dropdead == m2.msg.dropdead
-    assert db.nameKey(m.msg.key) == db.nameKey(m2.msg.key)
+    assert KeyName(m.msg.key) == KeyName(m2.msg.key)
     s2 = s[0:120] + '0' + s[121:]
     try:
         m2 = p.parseStr(s2)

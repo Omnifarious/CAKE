@@ -26,9 +26,9 @@ cake.db will work.
 
 Here are the names exported by this module:
 
-privkeyname - A standard 32 byte key name.
+privkeyname - A KeyName
 privkey     - The actual RSA private key.
-pubkeyname  - A standard 32 byte jey name, equal to privkeyname.
+pubkeyname  - A KeyName, equal to privkeyname.
 pubkey      - The actual RSA public key.
 """
 
@@ -57,17 +57,19 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-import cake.db
+import cake.db as _db
+import cake.keystuff as _ks
 
-privkey = cake.db.deserializeKey(
+privkey = _ks.deserializeKey(
     '\x021\x01^\x96+!A\xb4r\xc7FE7\xad\xb46\xe8M)\xc9\xc3\xabbA\x83>\x87\xda'\
     '\x1d\xbc{V:\x98j\xff\x0c\x17)*N\xc8\x0cw\xd4\x9c\xd8>\xb6\x8b1\x01c\xe8'\
     '\xa2/\xe5L\xe1\x13$T\xb3\xa73Hn\xca\x92\xc7\xbc\xdc7\xc2\x88\xd0\xf8q'\
     '\x81\xdbW\x9d\xb7\xf8\xeb\x8e\x81\xb8\xef\xfb]\xfeF\x84N\xed\xedAw\x07'
     )
-privkeyname = cake.db.nameKey(privkey)
-privkey = cake.db.privateKey(privkeyname)
-pubkey = cake.db.publicKey(privkeyname)
-pubkeyname = cake.db.nameKey(pubkey)
+privkeyname = _ks.KeyName(privkey)
+_db.addKeyOnlyToCache(privkey)
+privkey = _db.privateKey(privkeyname)
+pubkey = _db.publicKey(privkeyname)
+pubkeyname = privkeyname
 
-assert privkeyname == pubkeyname
+assert privkeyname == _ks.KeyName(pubkey)

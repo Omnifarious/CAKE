@@ -43,14 +43,13 @@ __verinfo__ = {
 import errors as _errors
 import longconvert as _longconvert
 import cake.db as _db
+from cake.keystuff import asKeyName as _asKeyName
 
 class Graphologist(object):
     __copyright__ = __copyright__
     __slots__ = ('_signername', '__weakref__')
     def __init__(self, signername):
-        if (not isinstance(signername, str)) or (len(signername) != 32):
-            raise TypeError("signername must be a 32 character string!")
-        self._signername = signername
+        self._signername = _asKeyName(signername)
     def sign(self, msghash):
         sourcekey = _db.privateKey(self._signername)
         sigrnd = self._randFromHash(msghash, sourcekey.maxmsgdatabits // 8)

@@ -59,15 +59,15 @@ class CAKENIPRequest(BinGenerator):
             req = self.request
             from cStringIO import StringIO
             out = StringIO()
-            out.write(req.keyname)
+            out.write(req.keyname.rawName())
             out.write((req.bykey and chr(1)) or chr(0))
             out.write(_lc.packcount(req.maxresponsesize))
             out.write(_lc.packcount(len(req.asserttypes)))
             for asrt in req.asserttypes:
                 out.write(_lc.packcount(asrt))
             out.write(_lc.packcount(len(req.relevantkeys)))
-            for key in req.relevantkeys:
-                out.write(key)
+            for keyname in req.relevantkeys:
+                out.write(keyname.rawName())
             self.request = None
             return out.getvalue()
         else:
