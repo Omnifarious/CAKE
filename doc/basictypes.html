@@ -123,11 +123,11 @@ good for a particular range of <em>count</em> values.</p>
         (in <code>count_value</code>):</p>
         <pre>upper_5bits &lt;- count_octets[0] - 223
 lower_8bits &lt;- count_octets[1]
-count_value = (upper_5bits * 256) + lower_8bits + 223</pre>
+count_value &lt;- (upper_5bits * 256) + lower_8bits + 223</pre>
         <br />
 
 
-        <p>From 223 to 254, there are 32 values, which is holding 5 bits of
+        <p>From 223 to 254, there are 32 values, which is 5 bits of
         information. The second octet may have any value, which is 8 bits of
         information. 223 is added because if the <em>count</em>'s value was
         less than 223, you could've encoded it using a single octet
