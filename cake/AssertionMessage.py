@@ -60,6 +60,12 @@ class AssertionMessage(_Message):
                             "milliseconds since January 1, 1970 00:00 UTC "\
                             "less than 18446744073709551616 (2**64)")
         self._expiretime = expiretime
+    def getKeyNamesAbout(self):
+        "Get a tuple of keys this assertion is saying something about."
+        if isinstance(self.msg, str):
+            return ()
+        else:
+            return self.msg.getKeyNamesAbout()
     def __repr__(self):
         msgrepr = _Message.__repr__(self)
         return "<CAKE AssertionMessage [ %s, '%s', %s -> %s, %s ]>" % \

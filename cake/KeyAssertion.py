@@ -77,6 +77,9 @@ class KeyAssertion(_Assertion):
             raise TypeError("key must be of type " + fullname(_PublicKey) + \
                             " or " + fullname(_PrivateKey))
 
+    def getKeyNamesAbout(self):
+        return (_nameKey(self._key),)
+
     dropdead = property(lambda x: x._dropdead, setDropDead, None,
                         "The time after which a key can be considered to be "\
                         "comprimised.")

@@ -52,3 +52,5 @@ class Assertion(object):
     def getAssertionType(self):
         raise NotImplementedError("%s is abstract, and has no type." % \
                                   repr(Assertion))
+    def getKeyNamesAbout(self):
+        return ()
