@@ -49,7 +49,8 @@ td.reserved {
 </head>
 
 <body>
-<p>Since CAKE message type numbers are counts, which can get to be pretty
+<p>Since CAKE message type numbers are <a
+href="basictypes.html#count"><em>count</em></a>s, which can get to be pretty
 large, information that divides message types into various categories are
 stored in the low bits of the message number instead of the high bits as is
 traditionally done in other protocols in which bits actually matter.</p>
@@ -93,13 +94,18 @@ message categories.</p>
       <td class="bit">0</td>
       <td rowspan="2" class="desc"><span>Single destination, nonsession</span>
 
-        <p>Lots and lots of blather designed to take up lots of space in the
-        table to see what the layout algorithm does with it. I hope this
-        takes up lots of horizontal space and many lines because I'd like to
-        see what happens when this cell expands on both directions.</p>
+        <p>These messages are like advanced UDP packets. They don't require
+        any data to have previously been exchanged with the recipient and
+        they're complete unto themselves.</p>
 
-        <p>If I put in two paragraphs, it's even more like to expand
-        vertically, don't you think?</p>
+        <p>Examples of these kinds of requests from other protocols are:</p>
+        <ul>
+          <li>DNS requests</li>
+          <li>mail messages (SMTP)</li>
+          <li>newsgroup messages (NNTP)</li>
+          <li>HTTP/1.0 requests (HTTP/1.1 requests can be pipelined and have
+            multiple requests serviced per session.)</li>
+        </ul>
       </td>
     </tr>
     <tr>
