@@ -17,6 +17,11 @@
  */
 
 #include "pyconfig.h"
+#undef BYTE_ORDER
+#undef LITTLE_ENDIAN
+#undef BIG_ENDIAN
+#define LITTLE_ENDIAN 1234
+#define BIG_ENDIAN    4321
 #ifdef WORDS_BIGENDIAN
    #define BYTE_ORDER BIG_ENDIAN
 #else
