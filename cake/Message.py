@@ -41,7 +41,7 @@ __verinfo__ = {
     }
 
 class Message(object):
-    __slots__ = ('protocol', 'encrypted', 'msg_class', 'msg_type')
+    __slots__ = ('__weakref__', 'protocol', 'encrypted', 'msg_class', 'msg_type')
     CLS_UNICAST = 0
     CLS_ASSERT = 1
     CLS_SESSION = 2
