@@ -205,14 +205,12 @@ def addAssert(asrt, asrtmsg = None):
         raise TypeError("asrtmsg must be of type %r" % str)
     asrthash = sha2_256(asrtmsg).digest()
     asrtname = b2a_32(asrthash) + '.asrt'
-    locdict = {'base': ('type', b2a_32(packl(asrt.msg_type, 5)), asrtname),
-               'bykey': ('signed', b2a_32(asrt.assertername), asrtname)}
-    aboutnum = 0
+    loclist = [('signed', b2a_32(asrt.assertername), asrtname)]
     for about in asrt.getKeyNamesAbout():
-        locdict['about_%d' % aboutnum] = ('about', b2a_32(about), asrtname)
-    locdict = config.newAssertLocations(locdict)
-    baseloc = locdict['base']
-    del locdict['base']
+        loclist.append(('about', b2a_32(about), asrtname))
+    loclist.append(('type', b2a_32(packl(asrt.msg_type, 5)), asrtname))
+    loclist = config.newAssertLocations(loclist)
+    baseloc = loclist.pop()
     try:
         oldcontents = file(baseloc, 'rb').read()
     except:
@@ -231,9 +229,70 @@ def addAssert(asrt, asrtmsg = None):
             oldcontents = asrtmsg
     if not oldcontents:
         file(baseloc, 'wb').write(asrtmsg)
-    for diritem in locdict.itervalues():
+    for diritem in loclist:
         try:
             os.unlink(diritem)
         except:
             pass
         os.link(baseloc, diritem)
+
+import re
+asrtfile_re = re.compile('^[a-zA-Z0-9]*\.asrt$')
+
+def fetchAsserts(cnr):
+    from rfc3548 import b2a_base32 as b2a_32
+    from longconvert import packl
+    import os
+    import os.path
+    isfile = os.path.isfile
+    pjoin = os.path.join
+    asckeyname = b2a_32(cnr.keyname)
+    if cnr.bykey:
+        loclist = (('signed', asckeyname),)
+    else:
+        loclist = (('about', asckeyname),)
+    asrtlist = {}
+    for loclist in config.combineAssertLocations(loclist):
+        try:
+            curlist = filter(lambda x, r=asrtfile_re: r.match(x) is not None,
+                             os.listdir(loclist[0]))
+            for fname in curlist:
+                asrtlist[fname] = asrtlist.get(fname, loclist[0])
+        except OSError, e:
+            pass
+    if cnr.bykey:
+        loclist = map(lambda x, c=b2a_32: ('about', c(x)), cnr.relevantkeys)
+    else:
+        loclist = map(lambda x, c=b2a_32: ('signed', c(x)), cnr.relevantkeys)
+    filteredlist = ((len(loclist) <= 0) and asrtlist) or {}
+    for loclist in config.combineAssertLocations(loclist):
+        for path in loclist:
+            for asrt in asrtlist.keys():
+                if isfile(pjoin(path, asrt)):
+                    filteredlist[asrt] = asrtlist[asrt]
+                    del asrtlist[asrt]
+            if len(asrtlist) <= 0:
+                break
+        if len(asrtlist) <= 0:
+            break
+    asrtlist = filteredlist
+    loclist = map(lambda x, p=packl, c=b2a_32: ('type', c(p(x, 5))),
+                  cnr.asserttypes)
+    filteredlist = ((len(loclist) <= 0) and asrtlist) or {}
+    for loclist in config.combineAssertLocations(loclist):
+        for path in loclist:
+            for asrt in asrtlist.keys():
+                if isfile(pjoin(path, asrt)):
+                    filteredlist[asrt] = asrtlist[asrt]
+                    del asrtlist[asrt]
+            if len(asrtlist) <= 0:
+                break
+        if len(asrtlist) <= 0:
+            break
+    asrtlist = map(lambda x, p=pjoin, f=filteredlist: p(f[x], x),
+                   filteredlist.iterkeys())
+    filteredlist = None
+    from Parser import Parser
+    asrtlist = map(lambda x, p=Parser: Parser().parseStr(file(x).read()),
+                   asrtlist)
+    return asrtlist

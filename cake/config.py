@@ -72,14 +72,16 @@ def newPubKeyLocation(name):
 def newPrivKeyLocation(name):
     return os.path.join(defaultnew, 'prvkeys', name + '.prvkey')
 
-def combineAssertLocations(namedict):
+def combineAssertLocations(nameseq):
     pjoin = os.path.join
+    if not (isinstance(nameseq, tuple) or isinstance(nameseq, list)):
+        nameseq = tuple(nameseq)
     for p in path:
-        retdict = dict()
-        for ditem in retdict.iteritems():
-            dtuple = tuple(ditem[1])
-            retdict[ditem[0]] = pjoin(p, 'asserts', *dtuple)
-        yield retdict
+        retlist = list()
+        for name in nameseq:
+            nametuple = tuple(name)
+            retlist.append(pjoin(p, 'asserts', *nametuple))
+        yield retlist
 
 import errno
 
@@ -98,17 +100,17 @@ def _makepath(p, mode = 0775):
             raise
     os.chmod(p, mode)
 
-def newAssertLocations(namedict):
+def newAssertLocations(nameseq):
     pjoin = os.path.join
     dirname = os.path.dirname
     p = defaultnew
-    retdict = dict()
-    for ditem in namedict.iteritems():
-        dtuple = tuple(ditem[1])
-        fullname = pjoin(p, 'asserts', *dtuple)
-        retdict[ditem[0]] = fullname
+    retlist = list()
+    for name in nameseq:
+        nametuple = tuple(name)
+        fullname = pjoin(p, 'asserts', *nametuple)
+        retlist.append(fullname)
         _makepath(dirname(fullname))
-    return retdict
+    return retlist
 
 from errors import SetupError
 
