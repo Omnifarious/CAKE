@@ -1,0 +1,303 @@
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:10:54) <B>Brynosaurus:</B></FONT> Hi Eric, this is Bryan Ford.  How's it going?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:24:39) <B>Omnifarious0:</B></FONT> Hi there.  :-)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:24:43) <B>Omnifarious0:</B></FONT> It's going OK.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:24:53) <B>Omnifarious0:</B></FONT> Looking for a job.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:25:20) <B>Brynosaurus:</B></FONT> I mainly just wanted to hook up and let you know my AIM handle, so we can chat about our p2p projects...
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:25:45) <B>Brynosaurus:</B></FONT> Whenever; doesn't have to be now, if you're busy. :)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:26:06) <B>Omnifarious0:</B></FONT> *grin*  I was actually about to get a bit of food.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:26:33) <B>Brynosaurus:</B></FONT> No prob - we can talk some other time.  I'll try to keep gaim running on my office machine.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:26:50) <B>Omnifarious0:</B></FONT> OK.  Is this AIM or Yahoo?
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:27:05) <B>Brynosaurus:</B></FONT> AIM.  (via GAIM actually.)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:27:22) <B>Omnifarious0:</B></FONT> It's hard to tell sometimes when using gaim which service people are using.  :-)
+</FONT><BR>
+(10:27:35) <B>Brynosaurus logged in.</B><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:27:36) <B>Brynosaurus:</B></FONT> Hmmm - I guess I better be sure - let me check...
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:27:44) <B>Omnifarious0:</B></FONT> You are.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:27:59) <B>Brynosaurus:</B></FONT> OK, thanks. :)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:28:14) <B>Brynosaurus:</B></FONT> Well, page me whenever you like - and enjoy your lunch! :)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(10:28:45) <B>Omnifarious0:</B></FONT> I just added you and you as an AIM person and you popped up.  I have a couple of thoughts about Kademlia, routing and a couple of other things, and I'm ready to talk about them, so I'll bother you when I get back.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(10:29:01) <B>Brynosaurus:</B></FONT> Sounds good - see you then!
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:44:25) <B>Omnifarious0:</B></FONT> There.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:48:58) <B>Omnifarious0:</B></FONT> I had a much different idea on how routing would work for CAKE.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:52:20) <B>Omnifarious0:</B></FONT> *poke*  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(11:57:33) <B>Brynosaurus:</B></FONT> Hi Eric, you still there?  Sorry - stepped out to lunch for a little bit.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:57:41) <B>Omnifarious0:</B></FONT> I am.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(11:57:57) <B>Brynosaurus:</B></FONT> Cool - what's your vision of routing for CAKE?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:58:23) <B>Omnifarious0:</B></FONT> I was thinking that nodes could publish signed assertions about their topographical location.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:58:55) <B>Omnifarious0:</B></FONT> And those assertions could be propogated randomly, like files in a caching P2P network.  They would have expiry times.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(11:59:15) <B>Omnifarious0:</B></FONT> This would allow nodes on one side of a NAT to publish a NAT gateway as their topological address.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(11:59:38) <B>Brynosaurus:</B></FONT> How would a node's topographical information be specified?  i.e., what would be in these published assertions?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:00:58) <B>Omnifarious0:</B></FONT> The node's pk-id, the topographical address itself (including its type), an 'effective' date and an 'expire' date.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:01:25) <B>Omnifarious0:</B></FONT> Another reason I wanted to do it that way was to permit store and forward operation for intermittently connected nodes.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:02:51) <B>Brynosaurus:</B></FONT> Yes, but what exactly _is_ a topographical address?  An IP address?  An IP address plus optional NAT gateway/proxy address?  A source route of some kind from some "well-connected" entity, such as the IPv4 or IPv6 Internet?  A relative address of some kind that changes as the assertion gets propagated?  (I guess that wouldn't work if the originator is signing the assertion - the information must be absolute.)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:03:22) <B>Omnifarious0:</B></FONT> I was thinking of a few different kinds.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:03:52) <B>Omnifarious0:</B></FONT> AIM name, Yahoo name, SMTP address, IP address + port #
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:04:08) <B>Omnifarious0:</B></FONT> DNS name + port #
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:04:24) <B>Brynosaurus:</B></FONT> Makes sense...
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:05:02) <B>Omnifarious0:</B></FONT> I was wanting CAKE to be something you could tunnel inside of almost anything.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:07:59) <B>Brynosaurus:</B></FONT> So far though it sounds to me like you're talking about the "location" problem, not the "routing" problem.  In other words, you're assuming some kind of underlying network layer that provides full any-to-any connectivity between any two endpoints that want to communicate, via some kind of topographical address...  Then you're layering a "lookup" service on top of that that takes a CAKE address and produces a topographical address.  But once node A finds node B's topographical address, some underlying protocol is still responsible for creating a working connection between A and B.  Correct?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:08:18) <B>Omnifarious0:</B></FONT> And, I was also thinking that the addresses didn't have to be mutually exclusive.  You could publish an IP and an SMTP address and the other side would choose the best one.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:08:38) <B>Omnifarious0:</B></FONT> Yes.  :-)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:08:49) <B>Omnifarious0:</B></FONT> Yep, that describes it perfectly.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:08:58) <B>Brynosaurus:</B></FONT> (DHT folks, including myself, often use the term "routing" rather loosely to refer to the location problem, whereas most Internet people think of "routing" as finding a possibly multi-hop route in a network between two points and figuring out how to make packets follow that path.)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:09:22) <B>Omnifarious0:</B></FONT> Yes, I'm guilty of being fuzzy about it myself.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:10:16) <B>Omnifarious0:</B></FONT> For actual routing, I had ideas, but I figured they could wait til later since the Internet still has end-to-end connectivity for most nodes most of the time via some protocol.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:11:05) <B>Brynosaurus:</B></FONT> So far it seems the key difference between what you have in mind for CAKE and what I have in mind for UIP is that I'm trying to make a protocol that addresses the routing problem as well as the location problem.  I guess the "most of the time via some protocol" part concerns (or at least annoys) me more. :)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:11:27) <B>Omnifarious0:</B></FONT> This is the best work I've seen on the routing problem:  http://www-dsg.stanford.edu/triad/<BR>
+But, I haven't read it over really carefully, so it may already be behind the P2P community or it may be unworkable for pk-ids.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:12:14) <B>Omnifarious0:</B></FONT> Yes, other than that our ideas are nearly identical.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:12:18) <B>Brynosaurus:</B></FONT> Yes, I'm reasonably familiar with TRIAD, although I never got an entirely clear picture of how it works for routing through firewalls and across namespaces and such.  It mostly struck me as focusing primarily on content delivery rather than active communication.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:12:58) <B>Brynosaurus:</B></FONT> There are two other related projects you might want to look at if you haven't already...
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:13:31) <B>Brynosaurus:</B></FONT> First, Internet Indirection Infrastructure (i3), <A HREF="http://i3.cs.berkeley.edu/">http://i3.cs.berkeley.edu/</A>
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:14:04) <B>Brynosaurus:</B></FONT> Also, the Host Identity Protocol - <A HREF="http://homebase.htt-consult.com/~hip/">http://homebase.htt-consult.com/~hip/</A>
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:14:09) <B>Brynosaurus:</B></FONT> Are you familiar with those?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:14:28) <B>Omnifarious0:</B></FONT> Nope, I haven't heard of either of them.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:15:16) <B>Omnifarious0:</B></FONT> HIP looks really interesting.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:15:37) <B>Brynosaurus:</B></FONT> Both are good things to read over when you have a chance.  Especially the second seems quite closely along the lines with what you're envisioning for CAKE, except with slightly more restrictive focus - i.e., primarily IP-level communication, not higher-level protocols like SMTP and messaging.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:15:51) <B>Omnifarious0:</B></FONT> It addresses my secondary concern with IPSEC, my main concern being the stupid complexity of IKE.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:16:09) <B>Brynosaurus:</B></FONT> Hear hear, on the stupid complexity of IKE. :)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:16:16) <B>Omnifarious0:</B></FONT> *laugh*
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:17:53) <B>Omnifarious0:</B></FONT> Want to hear how I'm planning to encourage deployment, despite the fierce opposition I expect to recieve from most of the people who make the Internet work?
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:18:06) <B>Brynosaurus:</B></FONT> Sure!
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:18:44) <B>Brynosaurus:</B></FONT> (Except don't just assume that absolutely everybody will be opposed - there are a lot of smart people out there who are actually open to new ideas. :))
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:18:52) <B>Omnifarious0:</B></FONT> A good user interface that can integrate well with the way people use email right now, and messages that are unreadable unless you download the free software mentioned in the readable portion of the message.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:19:40) <B>Omnifarious0:</B></FONT> The danger is that it will only get used for email.  But, the clients should actually be capable of being CAKE based webservers and IM clients too.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:20:34) <B>Brynosaurus:</B></FONT> That's a good start - but keep in mind PGP/GPG as integrated into various current E-mail clients already "supposedly" does something similar.  (Well, it doesn't really, but I'm playing devil's advocate here - you'll have to make a strong argument that the new thing is really a lot better/easier/whatever.)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:21:06) <B>Omnifarious0:</B></FONT> People can send their friends messages using a public key that every client will know and their friend's current SMTP address.  Then their friend can download the client to read the message, and it will automatically generate a key for them and let them reply using their new key.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:21:23) <B>Brynosaurus:</B></FONT> On the web server side, I have a colleague who's also thinking about using cryptographic identies along that angle - maybe I should get you in touch with him too.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:21:33) <B>Omnifarious0:</B></FONT> No parameters to set.  No fiddling around with generating a key or remembering to use it.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:23:26) <B>Brynosaurus:</B></FONT> Back to the E-mail side, again playing devil's advocate, the big problem I see even if it's easy to use is that you still have to make it optional - no software is entirely portable at this point, and people using your system will still have to communicate with people who don't use it and can't and/or don't want to.  But when you make it optional, people, don't have to use it...
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:23:46) <B>Omnifarious0:</B></FONT> That's true.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:24:21) <B>Brynosaurus:</B></FONT> I guess the key is probably _absolute_ maximum portability - making sure that just about everyone _can_ get it, very easily.  That might suggest Java, although even Java's portability has eroded a lot...
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:24:41) <B>Omnifarious0:</B></FONT> But if you tell people that they won't be recieving much spam through CAKE, they will have an incentive to start using it.  Also, a lot of people don't realize how easy it is to forge email headers.  You could give them a demonstration and tell them it can't happen with CAKE.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:25:02) <B>Omnifarious0:</B></FONT> Actually, I'm going to port the C/C++ side to use the Beecrypt library.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:25:33) <B>Omnifarious0:</B></FONT> With Python, WxWindows, and Beecrypt (which has been ported to Windows), I should be able to make an installer for Windows.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:25:56) <B>Omnifarious0:</B></FONT> I was thinking of setting it up is a proxy SMTP server for outgoing mail.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:26:47) <B>Omnifarious0:</B></FONT> Actually, I'll have a hard time making a Windows installer.  I need to find someone who's programmed on that platform within the last year.  :-)  I haven't done anything on Windows in 4-5 years.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:27:29) <B>Brynosaurus:</B></FONT> Are you actually talking about developing a new E-mail client, though, or creating a facility that can be easily plugged into existing ones?  Or do you anticipate using the SMTP proxy for everything so that the user's E-mail client (hopefully) doesn't need to be modified at all?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:28:24) <B>Omnifarious0:</B></FONT> I anticipate using the SMTP proxy so the user's email client should hopefully not have to be modified at all.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:28:45) <B>Omnifarious0:</B></FONT> I've already done a proof of concept test with replacing the sendmail executable in evolution.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:29:10) <B>Omnifarious0:</B></FONT> And, there's a portable simple smtpd implementation in Python that already exists.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:29:57) <B>Brynosaurus:</B></FONT> The SMTP proxy technique strikes me as an excellent way to start, but I suspect you'll need to achieve a tighter level of integration with E-mail software before it'll really take off.  That will be a lot of work, but it can come later, hopefully after other nerds have seen the benefits of CAKE and joined on to help integrate it better with existing E-mail clients.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:30:11) <B>Omnifarious0:</B></FONT> And, I was going to make it also going to make it run through a person's mailbox using IMAP and pull out CAKE messages and put them somewhere else.  I've already tested that too.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:32:04) <B>Brynosaurus:</B></FONT> So your CAKE daemon will basically act as a local mail server/proxy that the user can use to fetch both their regular SMTP mail and their CAKE mail, and view it with standard E-mail clients as if it was all just plain SMTP/MIME.  Basically correct?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:32:15) <B>Omnifarious0:</B></FONT> Yep.  :-)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:33:08) <B>Omnifarious0:</B></FONT> I decided on email because it's suffering the most obvious problems right now, and it also has the highest connectivity.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:34:54) <B>Brynosaurus:</B></FONT> Sounds like a good strategy to start with - though you still could face a bit of an uphill battle with convincing people they actually need it.  Convincing the nerd community of course comes first - the people who can see the logic and would be willing/able to set up your SMTP proxy and configure their E-mail client to use it.  But it definitely could happen, if the added value is right.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:35:10) <B>Omnifarious0:</B></FONT> *nod*
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:35:31) <B>Omnifarious0:</B></FONT> Even most nerds find gpg difficult to use, even with the excellent integration that clients like mutt and evolution offer.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:36:33) <B>Omnifarious0:</B></FONT> *think*  But, I would like what we're both doing to integrate.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:37:05) <B>Omnifarious0:</B></FONT> It seems a shame to have all these things that do similar things that don't talk to one another.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:37:18) <B>Brynosaurus:</B></FONT> Right.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:38:07) <B>Omnifarious0:</B></FONT> And, I don't trust myself to write things without holes.  Cryptography and security are tricky things.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:40:35) <B>Brynosaurus:</B></FONT> Like I said, I'm focusing on the network-layer routing problem - identifying and routing packets to _hosts_ for the purpose of real-time one-to-one communication.  UIP identifiers are for hosts, whereas it sounds like CAKE identifiers are for application-level or user-level messaging endpoints.  The way I see it, UIP identifiers could be one of the types of "topographical addresses" your location and messaging service can resolve CAKE identifiers to for the purposes of actually exchanging a message.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:41:36) <B>Brynosaurus:</B></FONT> I think it's appropriate and desirable to use cryptographic identities for multiple purposes in multiple different layers of the system.  We seem to be addressing different layers, but I agree completely that we want those layers to integrate well.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:42:48) <B>Omnifarious0:</B></FONT> It would be nice if the CAKE identifier for a host was the same as its UIP.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:43:03) <B>Brynosaurus:</B></FONT> Agreed.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:44:21) <B>Brynosaurus:</B></FONT> Right now I'm forming UIP identifiers from a single-byte "identifier type" followed by a variable-length byte string of type-specific data.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:45:11) <B>Omnifarious0:</B></FONT> I've been thinking I need an identifier-type prefix too.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:45:33) <B>Omnifarious0:</B></FONT> The identifier is, of course, the hash of the public key, and the public key data includes the public key type.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:45:48) <B>Brynosaurus:</B></FONT> This way, UIP can evolve over time to use identifiers generated from different hash functions and public key crypto algortihms, etc.  Also, it allows "legacy" addresses like IPv4, IPv6, and Ethernet MAC addresses to be treated as a "degenerate" form of UIP identifier.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:45:51) <B>Omnifarious0:</B></FONT> But, the hash may turn out to be broken, so people will have to adopt a new hash algorithm.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:46:04) <B>Omnifarious0:</B></FONT> Oh, that's interesting.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:46:23) <B>Omnifarious0:</B></FONT> I was thinking that some of Kademlia's problems could be solved if the first 32 bits of the node ID were the IP of the node.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:46:59) <B>Brynosaurus:</B></FONT> A UIP node can have multiple UIP identifiers, with the same or different hash functions.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:47:20) <B>Brynosaurus:</B></FONT> Which problems specifically (of Kademlia)?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:47:43) <B>Omnifarious0:</B></FONT> Locality.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:48:23) <B>Omnifarious0:</B></FONT> If you use the XOR distance algorithm on IP addresses, it's a very rough approximation of actual routing distance.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:49:09) <B>Brynosaurus:</B></FONT> Ah.  That's a problem I'm not too worried about, since Kademlia already provides nodes with so much opportunity to take advantage of locality through appropriate choices of which other nodes to keep in their neighbor tables.  And embedding the IP address in the node ID would mean the node ID changes when the IP address changes, which means we lose topology-independence and mobility, which is one of the most important things I want from UIP.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:50:21) <B>Omnifarious0:</B></FONT> That's true.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:50:55) <B>Omnifarious0:</B></FONT> The thing I'm most curious about with Kademlia, is how do nodes on the inside of a NAT communicate with nodes on the outside?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:51:33) <B>Omnifarious0:</B></FONT> A NAT translator is only going to keep a UDP association around for a few minutes, so it seems to me that it's very hard for inside nodes to get random messages from outside nodes.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:52:25) <B>Brynosaurus:</B></FONT> With "plain" Kademlia (the application-level P2P system), they don't, unless some additional mechanism is added.  Same with any other kind of P2P system that only deals with the lookup problem and not the routing problem.  With UIP, which uses a Kademlia-like organization but is a distinctly different protocol and algorithm, we do "real" routing so we can deal with that problem through packet forwarding.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:53:26) <B>Omnifarious0:</B></FONT> So, is there a node that can be reached from the outside that's designated as a proxy for the nodes inside?
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:53:45) <B>Brynosaurus:</B></FONT> UIP deals with ephemeral UDP associations by ensuring that each node exchanges _some_ traffic at least with its most important neighbors in its neighbor table on a regular basis.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:54:58) <B>Omnifarious0:</B></FONT> Ahh, OK, that makes sense.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:55:06) <B>Omnifarious0:</B></FONT> So, proxies aren't designated, they arise.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:55:33) <B>Omnifarious0:</B></FONT> Because one or two neighbors that are outside the NAT will be chosen as 'important'.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:55:37) <B>Brynosaurus:</B></FONT> For neighbor connections that aren't "important enough" to keep alive this way and thus might go dead, those connections are revived if necessary by UDP hole punching.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:55:57) <B>Brynosaurus:</B></FONT> Exactly.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:57:04) <B>Brynosaurus:</B></FONT> At least a few of a node's nearest neighbors in ID-space will certainly be chosen as "important", and since those neighbors are likely far away in topological space, at least one of them should definitely be outside the NAT.
+</FONT><BR>
+<FONT COLOR="#062585" sml="AIM/ICQ">(12:58:25) <B>***Omnifarious0</B></FONT> nods.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:58:53) <B>Omnifarious0:</B></FONT> And you can check to make sure that's the case as well, and purposely choose important neighbors that are.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(12:59:09) <B>Brynosaurus:</B></FONT> Right.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(12:59:45) <B>Omnifarious0:</B></FONT> You still have a slight locality problem, but it's not awful.  You should end up having at most one or two hops for bulk data movemnt.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:00:24) <B>Omnifarious0:</B></FONT> You do have a small problem with people being routers who don't necessarily want to be, but that's not a huge issue since things will be so random.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:00:31) <B>Brynosaurus:</B></FONT> That's exactly what I'm finding in my simulations so far - about a 2x "stretch" (twice the number of hops as the best possible) on average.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:01:23) <B>Brynosaurus:</B></FONT> Back to the UIP/CAKE identifier namespace issue - what kinds of objects do you plan on naming via CAKE identifiers?
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:02:14) <B>Brynosaurus:</B></FONT> And will those distinct types of objects be named by CAKE identifiers that are labeled in some way as distinct types, or will there just be one kind of "CAKE identifier" that you have to resolve before you figure out what kind of object it refers to?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:03:17) <B>Omnifarious0:</B></FONT> I decided that CAKE identifiers can refer to something with multiple services.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:03:36) <B>Omnifarious0:</B></FONT> So, they're kind of like host identifiers, but not really.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:04:24) <B>Omnifarious0:</B></FONT> And, a CAKE identifier says nothing about what it refers to.  You'll have to find some published assertions about the identifier to learn anything about what it represents or what set of services it offers.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:04:35) <B>Brynosaurus:</B></FONT> So a CAKE identifier refers to some kind of logical/abstract collection of services?
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:04:43) <B>Omnifarious0:</B></FONT> There are a few standard services all CAKE identifiers are expected to support.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:04:46) <B>Omnifarious0:</B></FONT> Yes.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:05:00) <B>Brynosaurus:</B></FONT> If they're that generic, why not just call them URLs?  (Sorry if you get that question all the time. :))
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:05:34) <B>Omnifarious0:</B></FONT> *laugh*  Well, actually, no I don't since I haven't had this detailed a discussion about it with anybody yet.  :-)
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:06:11) <B>Omnifarious0:</B></FONT> I was thinking that a CAKE http server would be referenced by cake<A HREF="http://">http://</A><id>/path
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:06:43) <B>Brynosaurus:</B></FONT> And what are those standard services?  Do any services in this minimal standard set require real-time communication?  Presumably they shouldn't, since that would preclude using CAKE over non-real-time links...
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:07:59) <B>Omnifarious0:</B></FONT> Asking a node to tell you its public key.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:08:16) <B>Omnifarious0:</B></FONT> And asking it to give you a list of assertions about its public key.
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:09:55) <B>Brynosaurus:</B></FONT> Makes sense.  And those are services that could perhaps reasonably be done in a non-realtime context (e.g., you send the request in an E-mail message and have to wait minutes or even hours to get the response back, but that's OK).
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:10:03) <B>Omnifarious0:</B></FONT> Yep.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:10:13) <B>Omnifarious0:</B></FONT> And, they're what's necessary to tie everything together.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:10:51) <B>Omnifarious0:</B></FONT> I'm still refining that list and what it means actually.  Partly is going to have to be determined by experimentation.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:11:14) <B>Omnifarious0:</B></FONT> I want to leave myself a lot of room to make mistakes and learn from them.  I'm trying to take an XP approach to the design.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:13:24) <B>Brynosaurus:</B></FONT> Sounds good.  I have a meeting coming up shortly, so I have to go pretty soon, but let's keep bouncing ideas back and forth later.  This could be cool.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:13:49) <B>Omnifarious0:</B></FONT> *grin*  OK.  :-)
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:14:13) <B>Brynosaurus:</B></FONT> Anyway, check out those references when you have a chance (i3 and HIP)...  I'll talk to you soon!
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:14:23) <B>Omnifarious0:</B></FONT> I will.  Thanks for giving them to me.
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:14:30) <B>Omnifarious0:</B></FONT> I'm rather disconnected from academia.  :-/
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:15:29) <B>Brynosaurus:</B></FONT> So am I, sometimes. :)  i3 is definitely academia, but HIP isn't as much...
+</FONT><BR>
+<FONT COLOR="#A82F2F" sml="AIM/ICQ">(13:15:46) <B>Brynosaurus:</B></FONT> Anyway, I have to go...  Take care!
+</FONT><BR>
+<FONT COLOR="#16569E" sml="AIM/ICQ">(13:15:50) <B>Omnifarious0:</B></FONT> Have fun.
+</FONT><BR>
+(13:34:36) <B>Brynosaurus logged out.</B><BR>
