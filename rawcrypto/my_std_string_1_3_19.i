@@ -88,7 +88,7 @@ namespace std {
             $result = ::std::string(PyString_AsString($input),
                                     PyString_Size($input));
         else
-            throw SWIG_DIRECTOR_TYPE_MISMATCH("string expected");
+            throw Swig::DirectorTypeMismatchException("string expected");
     }
 
     %typemap(directorout) string & (::std::string temp),
