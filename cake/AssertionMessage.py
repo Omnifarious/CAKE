@@ -1,7 +1,7 @@
-__version__ = {
-    'Rev': '$Rev$',
-    'Date': '$Date$',
-    'Author': '$Author$',
+__version__ = '$Rev$'
+__date__ = '$Date$'
+__author__ = '$Author$'
+__verinfo__ = {
     'URL': '$URL$',
     'Id': '$Id$'
     }
