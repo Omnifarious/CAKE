@@ -1,0 +1,41 @@
+table {
+   border-collapse: collapse;
+}
+td {
+   padding: 0.2em 0.3em 0.2em 0.3em;
+}
+thead {
+   border-style: solid;
+   border-width: 3px;
+   border-left-width: thin;
+   border-right-width: thin;
+   font-weight: bold;
+}
+caption {
+   padding-bottom: 3pt;
+}
+td.bit {
+   height: 1.5em;
+}
+td.desc {
+   vertical-align: top;
+   text-align: left;
+   padding-top: 0.1em;
+   padding-bottom: 0.3em;
+}
+td.desc > span:first-child {
+   font-size: 1.1em;
+   font-weight: bold;
+}
+td.desc p {
+   padding-bottom: 0;
+   margin-bottom: 0;
+}
+td.reserved {
+   vertical-align: center;
+   text-align: left;
+   padding-top: 0;
+   padding-bottom: 0;
+   font-size: 2.5em;
+   font-weight: bold;
+}
