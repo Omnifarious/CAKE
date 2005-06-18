@@ -13,8 +13,8 @@ namespace {
 template <typename HashClass>
 class PyHashClass {
  private:
-   typedef typename ::boost::python::str str_t;
-   typedef typename ::eh::pract_crypto::octet_string octet_string_t;
+   typedef ::boost::python::str str_t;
+   typedef ::eh::pract_crypto::octet_string octet_string_t;
 
  public:
    PyHashClass() { }
