@@ -43,7 +43,7 @@ __verinfo__ = {
 from distutils.core import setup, Extension
 
 setup(name="_pract_crypto", version="1.0",
-      ext_modules=[Extension("rawcrypto._pract_crypto",
+      ext_modules=[Extension("rawcrypto.pract_crypto",
                              ["SHA2_512.cpp", "SHA2_384.cpp", "SHA2_256.cpp",
                               "GMPInteger.cpp",
                               "RawRSAPrivate.cpp", "RawRSAPublic.cpp",
@@ -53,6 +53,7 @@ setup(name="_pract_crypto", version="1.0",
                               "gladman-aes/aescrypt.c",
                               "gladman-aes/aeskey.c",
                               "gladman-aes/aestab.c",
-                              "pract_crypto_wrap.cxx", "mysha2.c"],
-                             libraries=["gmp"],
-                             include_dirs=["/sw/include"])])
+                              "pract_crypto_boost.cpp", "mysha2.c"],
+                             libraries=["gmp", "boost_python"],
+                             include_dirs=["/sw/include"],
+                             library_dirs=["/sw/lib"])])

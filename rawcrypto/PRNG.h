@@ -48,9 +48,7 @@ class PRNG
    virtual ~PRNG() {}
 
    //! If you provide a seed that isn't of this size, the result is undefined.
-   virtual size_t seedSize() const {
-      return 0;
-   }
+   virtual size_t seedSize() const = 0;
    /** \brief Seed the PRNG.
     *
     * @param theseed The value to seed the PRNG with, must be seedSize() in size.
@@ -60,8 +58,7 @@ class PRNG
     * part of it may be used, or demons may fly out your nose, you just never
     * know.
     */
-   virtual void seed(const octet_string &theseed) {
-   }
+   virtual void seed(const octet_string &theseed) = 0;
 
    //! The size of the complete seed, see completeSeed() for details.
    virtual size_t completeSeedSize() const {
@@ -92,7 +89,7 @@ class PRNG
     * octets (256Kio).  Other reuqests may be arbitrarily truncated, but will
     * always return at least 256Kio.
    */
-   virtual const octet_string getRandomOctets(size_t num_octets);
+   virtual const octet_string getRandomOctets(size_t num_octets) = 0;
 };
 
 } // namespace pract_crypto

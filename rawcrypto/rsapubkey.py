@@ -51,7 +51,7 @@ class PublicKey(pubkey.PublicKey):
     keytype = 0L
     def __init__(self, n):
         self._rsa = _RawRSAPublic(n)
-        usablekeybits = self._rsa.keyBits() - 1
+        usablekeybits = self._rsa.keybits - 1
         self.maxmsgdatabits = usablekeybits
         self.maxsigdatabits = usablekeybits
         self.maxencryptbits = usablekeybits
@@ -60,7 +60,7 @@ class PublicKey(pubkey.PublicKey):
     def _encryptData(self, data):
         return self._rsa.encryptData(data)
     def serialize(self):
-        n = self._rsa.getN()
+        n = self._rsa.n
         return _packcount(len(n)) + n
     def deserialize(keydat):
         (lenn, keydat) = _unpackcount(keydat)
@@ -73,17 +73,15 @@ class PrivateKey(pubkey.PrivateKey):
     keytype = 2L
     def __init__(self, p, q):
         self._rsa = _RawRSAPrivate(p, q)
-        usablekeybits = self._rsa.keyBits() - 1
+        usablekeybits = self._rsa.keybits - 1
         self.maxmsgdatabits = usablekeybits
         self.maxdecryptbits = usablekeybits
     def serialize(self):
-        p = self._rsa.getP()
-        q = self._rsa.getQ()
+        p = self._rsa.p
+        q = self._rsa.q
         return ''.join((_packcount(len(p)), p, _packcount(len(q)), q))
     def publicKey(self):
-        pubk = self._rsa.newPublic()
-        pubk.thisown = 1
-        return PublicKey(pubk.getN())
+        return PublicKey(self._rsa.newPublic().n)
     def _createSignature(self, msgdata):
         return self._rsa.createSignature(msgdata)
     def _decryptData(self, data):
@@ -107,5 +105,5 @@ Produce a new random private key."""
         if not isinstance(prng, _PRNG):
             raise TypeError("prng must be of type %r" % _PRNG)
         newkey = _RawRSAPrivate.newRandomKey(prng)
-        return PrivateKey(newkey.getP(), newkey.getQ())
+        return PrivateKey(newkey.p, newkey.q)
     newRandomKey = staticmethod(newRandomKey)

@@ -42,38 +42,15 @@ __verinfo__ = {
 
 from pract_crypto import SHA2_384 as _SHA2_384
 
-blocksize = 1
-digest_size = digestsize = _SHA2_384().digestSize()
-internal_blocksize = 128
+blocksize = _SHA2_384.blocksize
+digest_size = digestsize = _SHA2_384.digestsize
+internal_blocksize = _SHA2_384.internal_blocksize
 
-class sha2_384(object):
-    blocksize = 1
-    digest_size = _SHA2_384().digestSize()
-    digestsize = _SHA2_384().digestSize()
-    internal_blocksize = 128
-    __slots__ = ('this', '__weakref__')
+class sha2_384(_SHA2_384):
     def __init__(self, *args):
-        if len(args) > 1:
-            raise TypeError("sha2_384() takes at most 1 argument (%d given)" %
-                            len(args))
-        if (len(args) == 0) or isinstance(args[0], str):
-            self.this = _SHA2_384()
-            if len(args) > 0:
-                self.this.update(args[0])
-        elif isinstance(args[0], self.__class__):
-            self.this = _SHA2_384(args[0].this)
-        else:
-            raise TypeError("Any argument to sha2_384() must be a string")
+        super(sha2_384, self).__init__(*args)
     def copy(self):
         return self.__class__(self)
-    def digest(self):
-        return self.this.getDigest()
-    def hexdigest(self):
-        return self.this.getHexDigest()
-    def update(self, s):
-        if not isinstance(s, str):
-            raise TypeError("update() argument 1 must be a string")
-        self.this.update(s)
 
 def new(*args):
-    return apply(sha2_384, args)
+    return sha2_384(*args)

@@ -48,7 +48,8 @@ class SHA2_256
    const octet_string getDigest() const;
    const octet_string getHexDigest() const;
 
-   ::std::size_t digestSize() const { return 32; }
+   static ::std::size_t digestSize() { return 32; }
+   static ::std::size_t internalBlockSize() { return 64; }
 
  private:
    // Yes, this is ugly.

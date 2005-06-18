@@ -40,16 +40,16 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from pract_crypto import PRNG
-from pract_crypto import AES_CTR
+from pract_crypto import PRNG as _PRNG
+from pract_crypto import AES_CTR as _AES_CTR
+from time import time as _time
 
-class Fortuna(PRNG):
-    from time import time
+class Fortuna(_PRNG):
     def __init__(self, entropy_source = None):
-        PRNG.__init__(self)
-        self.aes = AES_CTR()
+        super(Fortuna, self).__init__()
+        self.aes = _AES_CTR()
         self.entropy_source = entropy_source
-        self.last_seed = Fortuna.time()
+        self.last_seed = _time()
     def seedSize(self):
         return 32
     def seed(self, seed):
@@ -68,9 +68,9 @@ class Fortuna(PRNG):
         result = result[:num_octets]
         if self.entropy_source and \
            (self.entropy_source.entropyEstimate() > 32) and \
-           ((Fortuna.time() - self.last_seed) >= 0.1):
+           ((_time() - self.last_seed) >= 0.1):
             newseed = self.entropy_source.getSeed(32)
-            self.last_seed = Fortuna.time()
+            self.last_seed = _time()
         self.seed(newseed[0:32])
         return ''.join(result)
     def setEntropySource(self, entropy_source):

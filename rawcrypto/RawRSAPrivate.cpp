@@ -58,6 +58,15 @@ class RawRSAPrivate::Impl
 #endif
 
 namespace {
+::std::ostream &operator <<(::std::ostream &os, Integer &val)
+{
+   char buf[65536 * 2];
+   mpz_get_str(buf, 10, val.n());
+   os << buf << ' ';
+   mpz_get_str(buf, 2, val.n());
+   return os << buf;
+}
+
 void computeKeyFromPQ(Integer &dsign, Integer &ddec, Integer &p, Integer &q)
 {
    using ::std::runtime_error;
@@ -126,8 +135,6 @@ RawRSAPrivate::RawRSAPrivate(const octet_string &p, const octet_string &q)
 
 RawRSAPrivate::~RawRSAPrivate()
 {
-   delete pimpl_;
-   const_cast<Impl *&>(pimpl_) = 0;
    keybits_ = 0;
 }
 
@@ -207,15 +214,6 @@ inline unsigned char firstByteMask(unsigned int readbits)
    } else {
       return 0xffU >> (8 - (readbits % 8));
    }
-}
-
-::std::ostream &operator <<(::std::ostream &os, Integer &val)
-{
-   char buf[65536 * 2];
-   mpz_get_str(buf, 10, val.n());
-   os << buf << ' ';
-   mpz_get_str(buf, 2, val.n());
-   return os << buf;
 }
 
 void generateRSAPrime(Integer &prime, unsigned int primebits, PRNG &prng)

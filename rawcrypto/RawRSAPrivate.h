@@ -31,6 +31,7 @@
 // For a log, see svn-ChangeLog.txt
 
 #include "cryptotypes.h"
+#include <memory>
 
 namespace eh {
 namespace pract_crypto {
@@ -66,9 +67,13 @@ class RawRSAPrivate
  private:
    class Impl;
    unsigned int keybits_;
-   Impl * const pimpl_;
+   const ::std::auto_ptr<Impl> pimpl_;
 
    void initPQ(const octet_string &p, const octet_string &q);
+
+   // Hide these away to avoid copies.
+   RawRSAPrivate(const RawRSAPrivate &);
+   const RawRSAPrivate &operator =(const RawRSAPrivate &);
 };
 
 } // namespace pract_crypto

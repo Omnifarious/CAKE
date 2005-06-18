@@ -40,13 +40,13 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from pract_crypto import AES_CTR
+from pract_crypto import AES_CTR as _AES_CTR
 
 class CTRModeAES:
     __slots__ = ('aesctr', 'buf', 'counter')
 
     def __init__(self, key = None, ctrbase = None):
-        self.aesctr = AES_CTR()
+        self.aesctr = _AES_CTR()
         self.buf = ''
         if key:
             self.setKey(key, ctrbase)
@@ -59,8 +59,8 @@ class CTRModeAES:
 
     def _setAESCounter(self):
         blocknum = self.counter >> 4
-        self.aesctr.setCounterUpper((blocknum >> 64) & 0xffffffffffffffffL)
-        self.aesctr.setCounterLower(blocknum & 0xffffffffffffffffL)
+        self.aesctr.counter_upper = (blocknum >> 64) & 0xffffffffffffffffL
+        self.aesctr.counter_lower = blocknum & 0xffffffffffffffffL
         bytenum = self.counter & 0x0f
         self.buf = self.aesctr.getBlocks(32)[bytenum:]
 

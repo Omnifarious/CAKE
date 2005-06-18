@@ -42,38 +42,15 @@ __verinfo__ = {
 
 from pract_crypto import SHA2_512 as _SHA2_512
 
-blocksize = 1
-digest_size = digestsize = _SHA2_512().digestSize()
-internal_blocksize = 128
+blocksize = _SHA2_512.blocksize
+digest_size = digestsize = _SHA2_512.digestsize
+internal_blocksize = _SHA2_512.internal_blocksize
 
-class sha2_512(object):
-    blocksize = 1
-    digest_size = _SHA2_512().digestSize()
-    digestsize = _SHA2_512().digestSize()
-    internal_blocksize = 128
-    __slots__ = ('this', '__weakref__')
+class sha2_512(_SHA2_512):
     def __init__(self, *args):
-        if len(args) > 1:
-            raise TypeError("sha2_512() takes at most 1 argument (%d given)" %
-                            len(args))
-        if (len(args) == 0) or isinstance(args[0], str):
-            self.this = _SHA2_512()
-            if len(args) > 0:
-                self.this.update(args[0])
-        elif isinstance(args[0], self.__class__):
-            self.this = _SHA2_512(args[0].this)
-        else:
-            raise TypeError("Any argument to sha2_512() must be a string")
+        super(sha2_512, self).__init__(*args)
     def copy(self):
         return self.__class__(self)
-    def digest(self):
-        return self.this.getDigest()
-    def hexdigest(self):
-        return self.this.getHexDigest()
-    def update(self, s):
-        if not isinstance(s, str):
-            raise TypeError("update() argument 1 must be a string")
-        self.this.update(s)
 
 def new(*args):
-    return apply(sha2_512, args)
+    return sha2_512(*args)

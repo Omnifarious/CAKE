@@ -55,8 +55,6 @@ RawRSAPublic::RawRSAPublic(const octet_string &n)
 
 RawRSAPublic::~RawRSAPublic()
 {
-   delete pimpl_;
-   const_cast<Impl *&>(pimpl_) = 0;
 }
 
 const octet_string RawRSAPublic::getN() const
