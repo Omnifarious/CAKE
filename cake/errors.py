@@ -41,6 +41,7 @@ __verinfo__ = {
     }
 
 import rfc3548
+from keystuff import KeyName as _KeyName
 
 class CryptographyError(RuntimeError):
     "Something failed for reasons related to cryptography."
@@ -60,7 +61,10 @@ class VerificationError(CryptographyError):
 class BadKeyError(KeyError):
     "Unable to find a key."
     def __init__(self, keyid, msg = None):
-        asckeyid = rfc3548.b2a_base32(keyid)
+        if isinstance(keyid, _KeyName):
+            asckeyid = keyid.printableName()
+        else:
+            asckeyid = rfc3548.b2a_base32(keyid)
         if msg:
             KeyError.__init__(self, asckeyid, msg)
         else:

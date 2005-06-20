@@ -60,7 +60,7 @@ def publicKey(keyid):
     # If it's in the cache, I'm done!
     if pubkey:
         # Make sure the impossible hasn't happened.
-        assert keystuff.KeyName(pubkey).rawName() == keyid
+        assert keystuff.KeyName(pubkey) == keyid
         # Houston, we have a key!
         return pubkey
     asckeyid = keyid.printableName()
@@ -143,7 +143,7 @@ def privateKey(keyid):
 
 def addKeyOnlyToCache(key):
     namek = keystuff.KeyName(key)
-    if isinstance(key, _pubkey.Publickey):
+    if isinstance(key, _pubkey.PublicKey):
         _pubkeycache[namek.rawName()] = key
     elif isinstance(key, _pubkey.PrivateKey):
         _privkeycache[namek.rawName()] = key
