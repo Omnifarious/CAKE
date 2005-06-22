@@ -44,29 +44,31 @@ from urlparse import urlparse as _urlparse
 import time as _time
 from cake.Parser import Parser as _Parser
 import cake.keystuff as _keystuff
+from cake.OutgoingTransport import OutgoingTransport as _OutTransport
+from cake.LocationAssertion import LocationAssertion as _locassert
 from cake.CAKENIPMessage import CAKENIPRequest as _CAKENIPRequest
 import cake.db as _cdb
-import itertools
+import itertools as _it
 import sys
 
 transport_factories = {}
 
 def _mapfetch(fnamelst):
-    return itertools.imap(lambda x: file(x, 'rb').read(), fnamelst)
+    return _it.imap(lambda x: file(x, 'rb').read(), fnamelst)
 
 def _mapparse(fdatalst):
     parser = _Parser()
-    return itertools.imap(parser.parseStr, fdatalst)
+    return _it.imap(parser.parseStr, fdatalst)
 
 def _timefilter(now, assertlst):
-    return itertools.ifilter(
+    return _it.ifilter(
         lambda x: (now >= x.starttime) and (now < x.expiretime),
         assertlst
         )
 
 def _schemefilter(schemes, qryres):
     urlparse = _urlparse
-    return itertools.ifilter(lambda x: urlparse(x.msg.url)[0] in schemes, qryres)
+    return _it.ifilter(lambda x: urlparse(x.msg.url)[0] in schemes, qryres)
 
 def _chooseurl(a, b):
     if a is None:
@@ -79,23 +81,62 @@ def _chooseurl(a, b):
     else:
         return b
 
-def bestDestinationURL(addr, schemes=None, now=None):
+def validLocationAssertionsForKey(addr, now):
+    """This is set later in the module."""
     addr = _keystuff.asKeyName(addr)
-    now = now or long(_time.time() * 1000L)
     prvkeynames = list(_cdb.fetchPrivateKeyNames())
     request = _CAKENIPRequest(addr, False, asserttypes = (1,),
                               relevantkeys = ([addr] + prvkeynames))
     assertfnames = _cdb.fetchAsserts(request)
-    asserts = _timefilter(now, _mapparse(_mapfetch(assertfnames)))
+    return _timefilter(now, _mapparse(_mapfetch(assertfnames)))
+
+validLocationAssertionsForKey.__doc__ = \
+"""Returns an iterator over all
+%r objects with
+recognized signatures and for which 'now' is between starttime and
+expiretime.""" % (_locassert,)
+
+def bestDestinationURL(addr, schemes=None, now=None):
+    addr = _keystuff.asKeyName(addr)
+    now = now or long(_time.time() * 1000L)
+    asserts = validLocationAssertionsForKey(addr, now)
     if schemes is not None:
         asserts = _schemefilter(schemes, asserts)
-    return reduce(_chooseurl, asserts).msg.url
+    bestlocassert = reduce(_chooseurl, asserts, None)
+    return bestlocassert and bestlocassert.msg.url
+
+def _overrideableURLSearch(addr, scheme, now, force):
+    addr = _keystuff.asKeyName(addr)
+    ((now is None) and long(time.time() * 1000L)) or now
+    if now is None:
+        now = long(_time.time() * 1000L)
+    besturl = force or bestDestinationURL(addr, scheme, now)
 
 def transportForDestination(addr, scheme=None, now=None, hints=None):
-    now = now or long(_time.time() * 1000L)
-    besturl = hints.get('desturl', None) or bestDestinationURL(addr, scheme, now)
-    urlparts = _urlparse(x.url)
-    return transport_factories[urlparts[0]](besturl, urlparts, hints)
+    """This is set later in the module."""
+    (besturl, urlparts) = _overrideableURLSearch(addr, scheme, now,
+                                                 hints and hints.get('desturl',
+                                                                     None))
+    return transport_factories[urlparts[0]](besturl, hints)
+
+transportForDestination.__doc__ = \
+"""Return the best %r for a particular destination %r.
+
+        addr -> %r of destination.
+        scheme -> A URL scheme (like mailto: or http:), if None the
+                  match isn't restricted to a particular scheme.
+        now -> The time to use in filtering out currently irrelevant
+               AssertionMessages by virtue of their start time or
+               expire time.
+        hints -> Hints from the socket.  Currently, only the 'desturl'
+                 hint is recognized, and it overrides all searching
+                 through AssertionMessages""" % (_OutTransport,
+                                                 _keystuff.KeyName,
+                                                 _keystuff.KeyName)
+
+def URLForSource(addr, scheme, now=None, hints=None):
+    return _overrideableURLSearch(addr, scheme, now,
+                                  (hints and hints.get('srcurl', None)))
 
 def _mod_init():
     import urlparse as mod_urlparse

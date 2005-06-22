@@ -54,7 +54,7 @@ from weakref import WeakValueDictionary
 
 _pubkeycache = WeakValueDictionary()
 
-def publicKey(keyid):
+def publicKey(keyid, no_disk_access = False):
     keyid = keystuff.asKeyName(keyid)
     pubkey = _pubkeycache.get(keyid.rawName())
     # If it's in the cache, I'm done!
@@ -63,8 +63,11 @@ def publicKey(keyid):
         assert keystuff.KeyName(pubkey) == keyid
         # Houston, we have a key!
         return pubkey
-    asckeyid = keyid.printableName()
     BadKeyError = errors.BadKeyError
+    asckeyid = keyid.printableName()
+    if no_disk_access:
+        raise BadKeyError(keyid, "Key %s is not directly in memory and "\
+                          "no_disk_access was specified.." % (asckeyid,))
     # Try to load the key from all the places it could be in.
     for fname in config.pubKeyLocations(asckeyid):
         try:
@@ -104,7 +107,7 @@ def publicKey(keyid):
 
 _privkeycache = WeakValueDictionary()
 
-def privateKey(keyid):
+def privateKey(keyid, no_disk_access = False):
     keyid = keystuff.asKeyName(keyid)
     privkey = _privkeycache.get(keyid.rawName())
     # If it's in the cache, I'm done!
@@ -115,6 +118,9 @@ def privateKey(keyid):
         return privkey
     asckeyid = keyid.printableName()
     BadKeyError = errors.BadKeyError
+    if no_disk_access:
+        raise BadKeyError(keyid, "Key %s is not directly in memory and "\
+                          "no_disk_access was specified.." % (asckeyid,))
     # Try to load the key from all the places it could be in.
     for fname in config.privKeyLocations(asckeyid):
         try:
