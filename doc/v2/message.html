@@ -1,0 +1,177 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="" />
+  <title>The CAKE Message Layout</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
+</head>
+
+<body>
+<h1 class="title">The CAKE Message Layout (v2)</h1>
+
+<p>All CAKE messages share a common header. Part of the header contains a
+message type that determines the format of the rest of the message.</p>
+
+<p class="note"><span class="note">Note:</span> There may be portions of the
+CAKE protocol (specifically messages exchanged as part of a session) that do
+not start with this header. This document is not intended to document them.
+To find documentation for those, find the specific CAKE session negotiation
+messages (which do follow this format) that set up the session type that
+you're interested in.</p>
+
+<table class="meslayout" border="1">
+  <caption>CAKE Standard Message Header</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td style="width: 65%">Basic field type</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background-color: #DDD;">
+      <td>Datagram length<br />
+        <span class="note">Not always there</span></td>
+      <td>length</td>
+      <td><a href="../basictypes.html#count"><em>count</em></a><br />
+        <span class="note">This field is <strong>only</strong> present when
+        CAKE messages are being sent over a network layer that does not
+        preserve message boundaries.</span></td>
+    </tr>
+    <tr>
+      <td>CAKE protocol version<br />
+        <span class="note">Always 2</span></td>
+      <td>protocol</td>
+      <td><a href="../basictypes.html#count"><em>count</em></a></td>
+    </tr>
+    <tr>
+      <td>Message type</td>
+      <td>type</td>
+      <td>1 octet treated as a number from 0-256.</td>
+    </tr>
+    <tr>
+      <td>Remainder of message</td>
+      <td></td>
+      <td>Determined by the message type field.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3><a id="typefield">The 'type' field</a></h3>
+
+<p>This field determines what kind of message this is. It is analogous to the
+'protocol' field in an IPv4 header. Some numbers are used by core CAKE
+message types, some numbers are reserved for future use, and others are
+reserved for experimentation.</p>
+
+<table border="1">
+  <caption>Message types</caption>
+  <thead>
+    <tr>
+      <td colspan="2">Single destination, nonsession messages.
+
+        <p>These messages are like advanced UDP packets. They don't require
+        any data to have previously been exchanged with the recipient and
+        they're complete unto themselves.</p>
+
+        <p>Examples of these kinds of requests from other protocols are:</p>
+        <ul>
+          <li>DNS requests</li>
+          <li>mail messages (SMTP)</li>
+          <li>newsgroup messages (NNTP)</li>
+          <li>HTTP/1.0 requests (HTTP/1.1 requests can be pipelined and have
+            multiple requests serviced per session.)</li>
+        </ul>
+      </td>
+    </tr>
+  </thead>
+  <thead align="center">
+    <tr>
+      <td>Value<br />
+        or range</td>
+      <td>Message type description</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr align="center">
+      <td>0</td>
+      <td class="desc"><span><a href="message_000.html">Encrypted, MAC
+        protected message</a></span>
+
+        <p>This message is both encrypted and protected with a MAC (Message
+        Authentication Code). The encryption key and the MAC key are sent in
+        the message header encrypted the public key. The recipient can be
+        sure the message came from the stated sender, but cannot prove it to
+        anybody else as forging another message that appeared to come from
+        the sender would be trivial for the recipient..</p>
+
+        <p>If the destination public key is compromised, all messages of this
+        type sent to that key will be able to be read.</p>
+      </td>
+    </tr>
+    <tr align="center">
+      <td>1</td>
+      <td class="desc"><span><a href="message_000.html">MAC protected
+        message</a></span>
+
+        <p>This message is only protected with a MAC (Message Authentication
+        Code). The MAC key is sent in the message header encrypted the public
+        key. The recipient can be sure the message came from the stated
+        sender, but cannot prove it to anybody else as forging another
+        message that appeared to come from the sender would be trivial for
+        the recipient..</p>
+
+        <p>These messages are used for exchanging information when the sender
+        doesn't care if a third party eavesdrops. In fact, for some messages
+        (like ones sending LocationAssertions) it might be very useful for a
+        third party to eavesdrop and cache the information.</p>
+      </td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr>
+      <td colspan="2">No other message types are currently defined, so the
+        following describes blocks of reserved numbers.</td>
+    </tr>
+  </thead>
+  <thead align="center">
+    <tr>
+      <td>Value<br />
+        or range</td>
+      <td>Message type description</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2-63</td>
+      <td class="desc"><span>Reserved for future use</span>
+
+        <p>These message types are reserved for future uses in CAKE.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>64-128</td>
+      <td class="desc"><span>Reserved for experimental use</span>
+
+        <p>These message types shouldn't ever be seen in public. They are
+        reserved for use in experiements in creating new kinds of
+        messages.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>129-255</td>
+      <td class="desc"><span>Reserved for future unspecified use</span>
+
+        <p>Maybe CAKE will need more message types. Maybe lots of people will
+        start experimenting and want larger blocks of message types to use.
+        Maybe something completely new needs to be done. Who knows? That's
+        what these message types are reserved for.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

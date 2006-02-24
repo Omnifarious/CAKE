@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <title>The 000 CAKE Message Type</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
+  <style type="text/css">
+div.title { text-align: center; }
+div.section { margin-left: 14pt; }
+  </style>
+</head>
+
+<body>
+
+<div class="title">
+<h1>Single destination, non-session messages</h1>
+
+<h2>The 000 message family</h2>
+</div>
+
+<h3>Overview</h3>
+
+<div class="section">
+<p>These messages are the workhorse of CAKE. The basic model is a
+non-multicast IP packet. Delivery isn't necessarily reliable, though over
+some transports (like SMTP) it is expected that delivery is reliable.</p>
+
+<p>All messages in this family are signed by their source key, and they are
+usually encrypted to their destination key.</p>
+</div>
+
+<h3>The <a href="message.html#flagsfield">message class</a> field</h3>
+
+<div class="section">
+<p>Messages that have the application specific flag set have a protocol
+specifier with no globally specified meaning. Application writers are
+encouraged do some work to ensure that their numbers don't overlap with
+others, but it's not a disaster if they do.</p>
+
+<p>There are two main subtypes of message inherited from the global message
+subtypes, encrypted and unencrypted. Unencrypted messages are still signed
+and are still addressed to a public key.</p>
+</div>
+
+<h3>The <a href="message.html#msgtypefield">message type</a> field</h3>
+
+<div class="section">
+<p>The message number part of these messages is like a TCP port number. It
+identifies the application layer protocol the messages are intended for. It
+is unencrypted because I think people and organizations should be able to
+filter messages that go through their networks by what their intended purpose
+is.</p>
+</div>
+
+<h3>The format of an encrypted message</h3>
+
+<div class="section">
+<p>This will be a simple list of fields in the message with repeating
+sections marked. After the message is layed out, a list of the fields
+(including some fields from the common <a href="message.html">CAKE message
+header</a>) that are included in the MAC and the signature, along with
+whether the decrypted version of the field is used, or the field as it
+appears in the message is used.</p>
+
+<table class="meslayout" border="1">
+  <caption>Message layout for encrypted messages</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td>Basic field type</td>
+    </tr>
+  </thead>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Parts common to all CAKE messages</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="3">See <a href="message.html">The CAKE Message
+      Layout</a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message family 000 header</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source key name</td>
+      <td>srcname</td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
+    </tr>
+    <tr>
+      <td>Destination key name</td>
+      <td>destname</td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
+    </tr>
+    <tr>
+      <td>Source cookie</td>
+      <td>srccookie</td>
+      <td>fixed length: 6 octets</td>
+    </tr>
+    <tr>
+      <td>Destination cookie</td>
+      <td>destcookie</td>
+      <td>fixed length: 6 octets</td>
+    </tr>
+    <tr>
+      <td>Encryption header</td>
+      <td>enchdr</td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message data chunk (repeated)
+
+        <div class="note">
+        <p>Message data appears in chunks. Only the last chunk may be less
+        than 1000 octets long. The MAC of the first chunk includes the header
+        information. The MACs of the remaining chunks only include the length
+        field for that chunk, and the unencrypted chunk data.</p>
+
+        <p>This is resistant to chunk reordering because decrypting the chunk
+        (and its MAC) will result in gibberish if its order is different from
+        where it was in the original message.</p>
+        </div>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Encrypted message data<br />
+        <span class="note">The length is unencrypted, but the message data is
+        encrypted.</span></td>
+      <td>encmsg<sub>n</sub></td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+    <tr>
+      <td>Encrypted MAC<br />
+        <span class="note">Using HMAC</span></td>
+      <td>encmac<sub>n</sub></td>
+      <td>fixed length: 32 octets</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Signature</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signature data</td>
+      <td>signature</td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>List of signed fields</h4>
+
+<p>All of these fields are signed as they appear in the message. This is so
+that someone other than the final recipient (who is the only person who can
+easily decrypt the message) can verify the signature. Again, this is so
+firewalls can be built that do something useful with encrypted traffic.</p>
+
+<p>Some of these fields come from the common <a href="message.html">CAKE
+message header</a>.</p>
+<ol>
+  <li>protocol</li>
+  <li>flags</li>
+  <li>msgtype</li>
+  <li>srcname</li>
+  <li>destname</li>
+  <li>srccookie</li>
+  <li>dstcookie</li>
+  <li>enchdr</li>
+  <li>This section is repeated for every message chunk in the order they
+    appear in the message.<br />
+
+    <ol>
+      <li>encmsg<sub>n</sub></li>
+      <li>encmac<sub>n</sub></li>
+    </ol>
+  </li>
+</ol>
+
+<h4><a id="MAC_problem">Why a MAC?</a></h4>
+
+<p>The signature only verifies that the message came from the key identified
+by the srcname field. The MAC verifies that the message was originally
+encrypted by the key identified by the srcname field.</p>
+
+<p>If the MAC were not there, Alice could send Bob an encrypted message, and
+Mallory would be able to pick it up, put his own name on it, and send it to
+Bob claiming it was his. This would allow Mallory to send Bob the same
+message as Alice did, even if Mallory couldn't really tell what the message
+said.</p>
+
+<p>Also, since the encryption is CTR mode, Mallory could even intercept a
+message from Alice to Bob, flip a few bits (that would be then also be
+flipped in the decrypted message) and send to Bob claiming that it came from
+him. This is even worse than the first attack, and the MAC protects against
+this as well.</p>
+
+<p>In order to prevent the first scenario, the set of MACed fields must
+include the srcname field from the header. That field isn't part of the
+encrypted portion of the message. Since the MAC must already include some
+header fields, I decided to include all of them, both for simplicity, and to
+protect against attacks I haven't yet thought of.</p>
+
+<h4>List of MACed fields</h4>
+
+<p>Some of these fields are used in the form they appear in the message when
+it is travelling between Alice and Bob. Others are used in only in their
+unencrypted forms, the forms that hopefully only Alice and Bob can see. If
+the field is of the latter variety, it's name will have a 'D ' in front of it
+to indicate that it's decrypted form is to be used.</p>
+
+<h5>Fields included in the MAC of the 0th message</h5>
+<ol>
+  <li>protocol</li>
+  <li>msg_flags</li>
+  <li>msg_type</li>
+  <li>srcname</li>
+  <li>destname</li>
+  <li>srccookie</li>
+  <li>destcookie</li>
+  <li>enchdr</li>
+  <li>D encmsg<sub>0</sub></li>
+</ol>
+
+<h5>Fields included in the MAC of the ith message, where 1 &lt;= i &lt;=
+n</h5>
+<ol>
+  <li>D encmsg<sub>i</sub></li>
+</ol>
+</div>
+
+<h3>The format of an unencrypted message</h3>
+
+<div class="section">
+<p>This is pretty simple, and simply drops a few fields from the encrypted
+variant that are used for encryption. It also drops the MAC.</p>
+
+<p>The MAC is dropped because <a href="#MAC_problem">the problem</a> the MAC
+is meant to prevent is pointless if the message is unencrypted. Walter could
+easily read the message Alice is sending Bob and send it himself.</p>
+
+<p>In the interests of clarity, I've layed out the fields of a message in the
+following table. There is a column flagging parts that are signed.</p>
+
+<table class="meslayout" border="1">
+  <caption>Message layout for unencrypted messages</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td>Basic field type</td>
+    </tr>
+  </thead>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Parts common to all CAKE messages</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="3">See <a href="message.html">The CAKE Message
+      Layout</a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message family 000 header</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source key name</td>
+      <td>srcname</td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
+    </tr>
+    <tr>
+      <td>Destination key name</td>
+      <td>destname</td>
+      <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
+    </tr>
+    <tr>
+      <td>Source cookie</td>
+      <td>srccookie</td>
+      <td>fixed length: 6 octets</td>
+    </tr>
+    <tr>
+      <td>Destination cookie</td>
+      <td>destcookie</td>
+      <td>fixed length: 6 octets</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Message data chunk (repeated)
+
+        <div class="note">
+        <p>Message data appears in chunks. Only the last chunk may be less
+        than 1000 octets long.</p>
+        </div>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Message data<br />
+        <span class="note">The length is unencrypted, but the message data is
+        encrypted.</span></td>
+      <td>encmsg<sub>n</sub></td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr class="sectionhead">
+      <td colspan="3">Signature</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Signature data</td>
+      <td>signature</td>
+      <td><a href="../basictypes.html#vls"><em>variable length
+      string</em></a></td>
+    </tr>
+  </tbody>
+</table>
+
+<h4>List of signed fields</h4>
+
+<p>Some of these fields come from the common <a href="message.html">CAKE
+message header</a>.</p>
+<ol>
+  <li>protocol</li>
+  <li>flags</li>
+  <li>msgtype</li>
+  <li>srcname</li>
+  <li>destname</li>
+  <li>srccookie</li>
+  <li>dstcookie</li>
+  <li>This section is repeated for every message chunk in the order they
+    appear in the message.<br />
+
+    <ol>
+      <li>encmsg<sub>n</sub></li>
+    </ol>
+  </li>
+</ol>
+</div>
+</body>
+</html>
