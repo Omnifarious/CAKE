@@ -32,7 +32,7 @@ you're interested in.</p>
     </tr>
   </thead>
   <tbody>
-    <tr style="background-color: #DDD;">
+    <tr style="background: #DDD;">
       <td>Datagram length<br />
         <span class="note">Not always there</span></td>
       <td>length</td>
@@ -44,13 +44,18 @@ you're interested in.</p>
     <tr>
       <td>CAKE protocol version<br />
         <span class="note">Always 2</span></td>
-      <td>protocol</td>
+      <td>version</td>
       <td><a href="../basictypes.html#count"><em>count</em></a></td>
     </tr>
     <tr>
       <td>Message type</td>
       <td>type</td>
-      <td>1 octet treated as a number from 0-256.</td>
+      <td>1 octet treated as a number from 0-255.</td>
+    </tr>
+    <tr>
+      <td>Hop count</td>
+      <td>hops</td>
+      <td>1 octet treates as a number form 0-255.</td>
     </tr>
     <tr>
       <td>Remainder of message</td>
@@ -71,19 +76,19 @@ reserved for experimentation.</p>
   <caption>Message types</caption>
   <thead>
     <tr>
-      <td colspan="2">Single destination, nonsession messages.
+      <td colspan="2">Unicast datagram messages.
 
-        <p>These messages are like advanced UDP packets. They don't require
-        any data to have previously been exchanged with the recipient and
-        they're complete unto themselves.</p>
+        <p>These messages are like UDP packets. They don't require any data to
+          have previously been exchanged with the recipient and they're
+          complete unto themselves.</p>
 
         <p>Examples of these kinds of requests from other protocols are:</p>
         <ul>
-          <li>DNS requests</li>
+          <li>DNS requests and responses</li>
           <li>mail messages (SMTP)</li>
-          <li>newsgroup messages (NNTP)</li>
-          <li>HTTP/1.0 requests (HTTP/1.1 requests can be pipelined and have
-            multiple requests serviced per session.)</li>
+          <li>HTTP/1.0 requests and responses (HTTP/1.1 requests can be
+            pipelined and have multiple requests serviced per session.)</li>
+          <li>RPC calls</li>
         </ul>
       </td>
     </tr>
@@ -109,7 +114,7 @@ reserved for experimentation.</p>
         the sender would be trivial for the recipient..</p>
 
         <p>If the destination public key is compromised, all messages of this
-        type sent to that key will be able to be read.</p>
+          type ever sent to that key will be able to be read.</p>
       </td>
     </tr>
     <tr align="center">
@@ -153,16 +158,17 @@ reserved for experimentation.</p>
       </td>
     </tr>
     <tr>
-      <td>64-128</td>
+      <td>64-127</td>
       <td class="desc"><span>Reserved for experimental use</span>
 
-        <p>These message types shouldn't ever be seen in public. They are
-        reserved for use in experiements in creating new kinds of
-        messages.</p>
+        <p>These message can (and should) be dropped by nodes that do not
+          understand them.  What actual message type they refer to may vary
+          over time.  They are reserved for use in experiements in creating new
+          kinds of messages.</p>
       </td>
     </tr>
     <tr>
-      <td>129-255</td>
+      <td>128-255</td>
       <td class="desc"><span>Reserved for future unspecified use</span>
 
         <p>Maybe CAKE will need more message types. Maybe lots of people will
