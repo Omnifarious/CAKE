@@ -74,9 +74,18 @@ reserved for experimentation.</p>
 
 <table border="1">
   <caption>Message types</caption>
-  <thead>
+  <thead align="center">
     <tr>
-      <td colspan="2">Unicast datagram messages.
+      <td>Value<br />
+        or range</td>
+      <td>Message type description</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr align="center">
+      <td>0</td>
+      <td class="desc"><span><a href="type_0.html">Unicast datagram
+            messages</a></span>
 
         <p>These messages are like UDP packets. They don't require any data to
           have previously been exchanged with the recipient and they're
@@ -90,49 +99,6 @@ reserved for experimentation.</p>
             pipelined and have multiple requests serviced per session.)</li>
           <li>RPC calls</li>
         </ul>
-      </td>
-    </tr>
-  </thead>
-  <thead align="center">
-    <tr>
-      <td>Value<br />
-        or range</td>
-      <td>Message type description</td>
-    </tr>
-  </thead>
-  <tbody>
-    <tr align="center">
-      <td>0</td>
-      <td class="desc"><span><a href="message_000.html">Encrypted, MAC
-        protected message</a></span>
-
-        <p>This message is both encrypted and protected with a MAC (Message
-        Authentication Code). The encryption key and the MAC key are sent in
-        the message header encrypted the public key. The recipient can be
-        sure the message came from the stated sender, but cannot prove it to
-        anybody else as forging another message that appeared to come from
-        the sender would be trivial for the recipient..</p>
-
-        <p>If the destination public key is compromised, all messages of this
-          type ever sent to that key will be able to be read.</p>
-      </td>
-    </tr>
-    <tr align="center">
-      <td>1</td>
-      <td class="desc"><span><a href="message_000.html">MAC protected
-        message</a></span>
-
-        <p>This message is only protected with a MAC (Message Authentication
-        Code). The MAC key is sent in the message header encrypted the public
-        key. The recipient can be sure the message came from the stated
-        sender, but cannot prove it to anybody else as forging another
-        message that appeared to come from the sender would be trivial for
-        the recipient..</p>
-
-        <p>These messages are used for exchanging information when the sender
-        doesn't care if a third party eavesdrops. In fact, for some messages
-        (like ones sending LocationAssertions) it might be very useful for a
-        third party to eavesdrop and cache the information.</p>
       </td>
     </tr>
   </tbody>
@@ -151,7 +117,7 @@ reserved for experimentation.</p>
   </thead>
   <tbody>
     <tr>
-      <td>2-63</td>
+      <td>1-63</td>
       <td class="desc"><span>Reserved for future use</span>
 
         <p>These message types are reserved for future uses in CAKE.</p>
