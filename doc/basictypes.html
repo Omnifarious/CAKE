@@ -103,7 +103,7 @@ good for a particular range of <em>count</em> values.</p>
 <table border="1">
   <thead>
     <tr>
-      <td>Octet values</td>
+      <td>First octet values</td>
       <td>Value range</td>
       <td>Explanation</td>
     </tr>
@@ -170,58 +170,72 @@ corresponding <em>count</em> value in decimal.</p>
   <tbody>
     <tr>
       <td>Hex string</td>
+      <td/>
       <td>Count value</td>
     </tr>
     <tr>
-      <td>00</td>
+      <td><code>00</code></td>
+      <td>=</td>
       <td>0</td>
     </tr>
     <tr>
-      <td>ff 01 00 00</td>
+      <td><code>ff 01 00 00</code></td>
+      <td>=</td>
       <td>0</td>
     </tr>
     <tr>
-      <td>a3</td>
+      <td><code>a3</code></td>
+      <td>=</td>
       <td>163</td>
     </tr>
     <tr>
-      <td>de</td>
+      <td><code>de</code></td>
+      <td>=</td>
       <td>222</td>
     </tr>
     <tr>
-      <td>df 00</td>
+      <td><code>df 00</code></td>
+      <td>=</td>
       <td>223</td>
     </tr>
     <tr>
-      <td>e0 00</td>
-      <td>479 (479 - 223 = 256)</td>
+      <td><code>e0 00</code></td>
+      <td>=</td>
+      <td>479 (<code>0xe0</code> = 224, (224 - 223) * 256 + <code>0x00</code> = 256, 256 + 223 = 479</td>
     </tr>
     <tr>
-      <td>fe ff</td>
+      <td><code>fe ff</code></td>
+      <td>=</td>
       <td>8414</td>
     </tr>
     <tr>
-      <td>ff 01 20 de</td>
+      <td><code>ff 01 20 de</code></td>
+      <td>=</td>
       <td>8414</td>
     </tr>
     <tr>
-      <td>ff 01 01 00</td>
+      <td><code>ff 01 01 00</code></td>
+      <td>=</td>
       <td>256</td>
     </tr>
     <tr>
-      <td>ff 02 ff ff ff ff</td>
+      <td><code>ff 02 ff ff ff ff</code></td>
+      <td>=</td>
       <td>4294967295 (2<sup>32</sup> - 1)</td>
     </tr>
     <tr>
-      <td>ff 02 00 00 00 01</td>
+      <td><code>ff 02 00 00 00 01</code></td>
+      <td>=</td>
       <td>1</td>
     </tr>
     <tr>
-      <td>ff 02 00 00 01</td>
+      <td><code>ff 02 00 00 01</code></td>
+      <td>&#x2204;</td>
       <td>Illegal value</td>
     </tr>
     <tr>
-      <td>ff 00</td>
+      <td><code>ff 00</code></td>
+      <td>&#x2204;</td>
       <td>Illegal value</td>
     </tr>
   </tbody>
@@ -264,7 +278,7 @@ a <em>count</em>) does not encode its own length.</p>
 
 <p>Note that values ending in a delimiter or tag value are not considered to
 encode their own length for two main reasons. First, it must be possible to
-know how bug a buffer you will need to hold something after reading the first
+know how big a buffer you will need to hold something after reading the first
 1000 bytes or so of the message.</p>
 
 <p>Secondly, to keep parsing simple, fast, and less prone to error, no escape

@@ -25,11 +25,15 @@ div.section { margin-left: 14pt; }
   <p>The basic model for these messages are non-multicast UDP
     messages. Delivery isn't reliable.</p>
 
-  <p>All messages in this family are associated with both a block encryption
-    and a MAC key that are signed by the sender key and encrypted to the
-    recipient's key.  There are only one encryption and MAC key per Session ID.
-    They are sent with the message that has that Session ID and Sequence #
-    0.</p>
+  <p>Messages in this family are all protected by a MAC key.  They may either
+    be encrypted or not encrypted.</p>
+  <p>The reason you might want to send a message unencrypted is so that
+    intermediate hosts can pull information from the message.  For example, the
+    messages used for transferring the signed certificates containing
+    information about contacting various public keys are often sent unencrypted
+    so they can be opportunistically cached.</p>
+  <p>There are only one MAC and encryption key per Session ID.  They are sent
+    with the message that has that Session ID and Sequence # 0.</p>
 </div>
 
 <h2>The message fields and format</h2>
@@ -63,16 +67,20 @@ div.section { margin-left: 14pt; }
       <tr>
         <td>Session ID (part of the Message ID)</td>
         <td>sessionid</td>
-        <td>fixed length: 4 octets</td>
+        <td>fixed length: 5 octets</td>
       </tr>
       <tr>
         <td>Sequence # (part of the Message ID)</td>
         <td>sequencenum</td>
-        <td>fixed length: 6 octets</td>
+        <td>fixed length: 5 octets</td>
       </tr>
       <tr>
-        <td>Payload type id</td>
-        <td>payloadid</td>
+        <td>Encryption type</td>
+        <td>enctype</td>
+        <td><a href="../basictypes.html#count"><em>count</em></a></td>
+      <tr>
+        <td>Payload type</td>
+        <td>payloadtype</td>
         <td><a href="../basictypes.html#count"><em>count</em></a></td>
       </tr>
     </tbody>
@@ -84,7 +92,7 @@ div.section { margin-left: 14pt; }
     </thead>
     <tbody>
       <tr>
-        <td>Encrypted cipher and MAC key data</td>
+        <td>Encrypted data for the MAC key and possibly the cipher key</td>
         <td>enckeydata</td>
         <td><a href="../basictypes.html#vls"><em>variable length
               string</em></a></td>
@@ -133,6 +141,34 @@ div.section { margin-left: 14pt; }
   </table>
 </div>
 
+<h2>What's 'enctype' about</h2>
+<div class="section">
+  <p>This field contains a value out of an enumeration.  All encryption types
+    use the key material transmitted in the initial session packets.  Each
+    encryption type has a specific set of algorithms that are used for the MAC,
+    the signature and the symmetric cipher (if there is one).</p>
+
+  <p>Here are the current types:</p>
+  <dl>
+    <dt>0</dt>
+    <dd><dl>
+        <dt>MAC</dt><dd>SHA256 based HMAC with 128 bit key</dd>
+        <dt>Signature</dt><dd>Applied Crypto signature algorithm with Fortuna
+          used as the deterministic SPRNG and the SHA256 hash as the
+          seed.</dd>
+        <dt>Encryption</dt><dd>No encryption</dd></dl></dd>
+    <dt>1</dt>
+    <dd><dl>
+        <dt>MAC</dt><dd>SHA256 based HMAC with 128 bit key</dd>
+        <dt>Signature</dt><dd>Applied Crypto signature algorithm with Fortuna
+          used as the deterministic SPRNG and the SHA256 hash as the
+          seed.</dd>
+        <dt>Encryption</dt><dd>AES-256-CTR, with part of the counter being
+          determined by combining the key data with the Sequence
+          #.</dd></dl></dd>
+  </dl>
+</div>
+
 <h2>List of MACed fields</h2>
 <div class="section">
   <p>All of these fields are included in the MAC.  They are included in the
@@ -148,7 +184,7 @@ div.section { margin-left: 14pt; }
     <li>sendername</li>
     <li>sessionid</li>
     <li>sequencenum</li>
-    <li>payloadid</li>
+    <li>payloadtype</li>
     <li>encbytes (when present)</li>
     <li>enckeydata (when present)</li>
     <li>keysig (when present)</li>
@@ -221,7 +257,7 @@ div.section { margin-left: 14pt; }
       <em>R<sub>k</sub></em> = random bits</li>
     <li><p>Sam then generates a 512 bit hash from this data that he
         calls <em>H<sub>km</sub></em>.</p>
-      <em>H<sub>km</sub></em> = WHIRLPOOL(<em>R<sub>k</sub></em>)</li>
+      <em>H<sub>km</sub></em> = SHA512(<em>R<sub>k</sub></em>)</li>
     <li><p>Sam then splits up the value into two pieces, <em>K<sub>e</sub></em>
         and <em>K<sub>m</sub></em>.  These will later be used as the encryption
         and MAC keys respectively.</p>
@@ -240,7 +276,7 @@ div.section { margin-left: 14pt; }
       <p class="note">Note that <code>||</code> denotes
         concatenation.</p>
       <em>H<sub>sig</sub></em> =
-      WHIRLPOOL(WHIRLPOOL(<em>version</em> <code>||</code> <em>type</em> <code>||</code> <em>sendername</em> <code>||</code> <em>enckeydata</em>))</li>
+      SHAD256(<em>version</em> <code>||</code> <em>type</em> <code>||</code> <em>sendername</em> <code>||</code> <em>enckeydata</em>)</li>
     <li><p>Sam then uses Fortuna seeded with <em>H<sub>sig</sub></em> to
         generate the maximum number of random bits that can be signed with his
         private key and calls this <em>R<sub>sig</sub></em>.</p>
