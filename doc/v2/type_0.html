@@ -151,7 +151,11 @@ div.section { margin-left: 14pt; }
   <p>Here are the current types:</p>
   <dl>
     <dt>0</dt>
-    <dd><dl>
+    <dd>
+      <p>For a fuller explanation of how this works,
+        see <a href="type_0_enc1.html">Type 1 Encryption for Unicast
+        Datagrams</a></p>
+      <dl>
         <dt>MAC</dt><dd>SHA256 based HMAC with 128 bit key</dd>
         <dt>Signature</dt><dd>Applied Crypto signature algorithm with Fortuna
           used as the deterministic SPRNG and the SHA256 hash as the
@@ -238,55 +242,5 @@ div.section { margin-left: 14pt; }
     Session ID.</p>
 </div>
 
-<h2>How does the encryption work?</h2>
-<div class="section">
-  <p>The encryption uses a fixed set of algorithms and techniques for
-    combining.  There are no parameters behind the message type (the 'type'
-    field from the <a href="message.html">CAKE message header</a>).  If
-    something about the encryption breaks, that means all messages of a
-    particular type should be ignored.</p>
-
-  <p>So, lets say Sam (the sender) wants to send Rhonda (the receiver) a
-    message...</p>
-
-  <ol>
-    <li><p>Sam figures out the maximum number of bits he can encrypt with
-      Rhonda's public key in a single operation.  He then generates this number
-      of bits with a secure random number generator and calls
-      them <em>R<sub>k</sub></em>.</p>
-      <em>R<sub>k</sub></em> = random bits</li>
-    <li><p>Sam then generates a 512 bit hash from this data that he
-        calls <em>H<sub>km</sub></em>.</p>
-      <em>H<sub>km</sub></em> = SHA512(<em>R<sub>k</sub></em>)</li>
-    <li><p>Sam then splits up the value into two pieces, <em>K<sub>e</sub></em>
-        and <em>K<sub>m</sub></em>.  These will later be used as the encryption
-        and MAC keys respectively.</p>
-      <em>K<sub>e</sub></em> = first 384 bits of <em>H<sub>km</sub></em><br />
-      <em>K<sub>m</sub></em> = last 128 bits of <em>H<sub>km</sub></em></li>
-    <li><p>Sam then encrypts <em>R<sub>k</sub></em> to Rhonda using Rhonda's
-        public key.  Since <em>R<sub>k</sub></em> has no structure, no padding
-        is necessary.  Same calls the resulting value <em>enckeydata</em></p>
-      <em>enckeydata</em> =
-      PUB<sub>encrypt</sub>(<em>pubkey<sub>R</sub></em>, <em>R<sub>k</sub></em>)</li>
-    <li><p>Sam then generates another hash of several fields in the CAKE
-        header.  These fields
-        are <em>version</em>, <em>type</em>, <em>sendername</em>
-        and <em>enckeydata</em>.  Sam calls the
-        hash <em>H<sub>sig</sub></em>.</p>
-      <p class="note">Note that <code>||</code> denotes
-        concatenation.</p>
-      <em>H<sub>sig</sub></em> =
-      SHAD256(<em>version</em> <code>||</code> <em>type</em> <code>||</code> <em>sendername</em> <code>||</code> <em>enckeydata</em>)</li>
-    <li><p>Sam then uses Fortuna seeded with <em>H<sub>sig</sub></em> to
-        generate the maximum number of random bits that can be signed with his
-        private key and calls this <em>R<sub>sig</sub></em>.</p>
-      <em>R<sub>sig</sub></em> = random bits from
-      Fortuna(<em>H<sub>sig</sub></em>)</li>
-    <li><p>Sam then signs <em>R<sub>sig</sub></em> with his private key and
-        calls the value <em>keysig</em></p>
-      <em>keysig</em> =
-      PUB<sub>sign</sub>(<em>privkey<sub>S</sub></em>, <em>R<sub>sig</sub></em>)</li>
-  </ol>
-</div>
 </body>
 </html>
