@@ -23,8 +23,11 @@ div.section { margin-left: 14pt; }
 
 <div class="section">
   <p>The basic model for these messages are non-multicast UDP
-    messages. Delivery isn't reliable.</p>
-
+    messages. Delivery isn't reliable.  This would generally imply that the
+    messages are sessionless as well.  And this is both true, and not true.
+    The protocol provides no concept of a session to the upper layer, but
+    internally it maintains the concept of a session in order to reduce the
+    overhead of sending new publicly encrypted keys for every message.</p>
   <p>Messages in this family are all protected by a MAC key.  They may either
     be encrypted or not encrypted.</p>
   <p>The reason you might want to send a message unencrypted is so that
@@ -67,12 +70,12 @@ div.section { margin-left: 14pt; }
       <tr>
         <td>Session ID (part of the Message ID)</td>
         <td>sessionid</td>
-        <td>fixed length: 5 octets</td>
+        <td>fixed length: 6 octets</td>
       </tr>
       <tr>
         <td>Sequence # (part of the Message ID)</td>
         <td>sequencenum</td>
-        <td>fixed length: 5 octets</td>
+        <td>fixed length: 3 octets</td>
       </tr>
       <tr>
         <td>Encryption type</td>
@@ -111,13 +114,14 @@ div.section { margin-left: 14pt; }
           <div class="note">
             <p>Message data appears in chunks. Only the last chunk may be less
               than 1000 octets long. The MAC of the first chunk includes the
-              header information. The MACs of the remaining chunks only include
-              the length field for that chunk, and the unencrypted chunk
-              data.</p>
+              header information the length of the first chunk and the
+              unencrypted data in the first chunk. The MACs of the remaining
+              chunks include all the data in the previous chunks and the length
+              of the current chunk.  But they do not include MACs of the
+              previous chunks.</p>
 
-            <p>This is resistant to chunk reordering because decrypting the
-              chunk (and its MAC) will result in gibberish if its order is
-              different from where it was in the original message.</p>
+             <p>Additionally, the total number of bytes in all the data chunks
+             for a particular message may never exceed 2<sup>40</sup>.</p>
           </div>
         </td>
       </tr>
