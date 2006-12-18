@@ -10,6 +10,7 @@
   <style type="text/css">
 div.title { text-align: center; }
 div.section { margin-left: 14pt; }
+a.book { font-style: italic; }
   </style>
 </head>
 
@@ -25,10 +26,9 @@ div.section { margin-left: 14pt; }
     algorithms, and how the public key is used to encrypt the key data.  It
     does not specify the public key algorithm to use as this information is
     encoded in the recipient and receiver's public keys.</p>
-
-  <p>These algorithms are borrowed and adapted from Practical Cryptography by
-    Bruce Schneier and Neils Furgeson.</p>
-
+  <p>These algorithms are borrowed and adapted from <a class="book"
+    href="http://www.schneier.com/book-practical.html">Practical
+    Cryptography</a>.</p>
   <p>Here is a list of the basic cryptographic primitives used:<br/>
     <ul>
       <li>AES with a 256 bit key and a 128 bit block size in CTR mode.</li>
@@ -148,11 +148,12 @@ div.section { margin-left: 14pt; }
 <h2>Why do it that way?</h2>
 <div class="section">
   <p>Many features of this can be explained by referencing the
-    book <em>Practical Cryptography</em> by Bruce Scheier and Niels Furgeson.
-    In particular, the use of hash and random numbers with public key
-    cryptography is intended to avoid having complex rules about how the
-    numbers fed into public key algorithms are padded to avoid running afoul
-    of weaknesses in RSA and related algorithms.</p>
+    book <a class="book"
+    href="http://www.schneier.com/book-practical.html">Practical
+    Cryptography</a>.  In particular, the use of hash and random numbers with
+    public key cryptography is intended to avoid having complex rules about how
+    the numbers fed into public key algorithms are padded to avoid running
+    afoul of weaknesses in RSA and related algorithms.</p>
   <p>But other features cannot be explained by reference to this work.  In
     particular, why are only the fields that remain invariant over an entire
     encryption session signed?  Why isn't any of the actual data transferred
@@ -168,16 +169,30 @@ div.section { margin-left: 14pt; }
   <p>It is completely valid to start a new session with every message.  It's
     just slower, especially if many messages are being sent over a short
     period of time.</p>
-  <p>The second purpose is permitting deniability on the part of the sender.
+  <p>The second purpose is permitting repudiation on the part of the sender.
     If any of the message data was signed, it would be hard for the sender to
     deny sending that data later.</p>
-  <p>While removing the sender's deniability is sometimes useful, it is not
-    the correct thing to do in all protocols.  In particular this is not
+  <p>While removing the sender's ability to repudiate is sometimes useful, it
+    is not the correct thing to do in all protocols.  In particular this is not
     something people expect of casual conversations with others in email or
     instant messaging on the Internet.  People do not expect these messages to
     be able to show up later signed like they were a binding contract.
     Building this feature into the protocol at a base level would require that
     this be the case, and lose a lot of desired flexibility.</p>
+</div>
+
+<h2>Problems</h2>
+<div class="section">
+  <p>The only problem I'm currently aware of is that this encryption mode does
+    not support any form of forward secrecy.  If your private key is
+    compromised, it's possible that all messages sent with this encryption
+    method may be read by an attacker who was carefully archiving those
+    messages to save for the day the attacker had your private key..</p>
+  <p>This isn't exactly a problem, but it might be a bit of a surprise to some.
+    This protocol is specifically designed so that the recipient can forge or
+    modify messages from the sender.  This is an explicit design feature so
+    that the sender can repudiate any message sent if the recipient decides to
+    make the message log public.</p>
 </div>
 </body>
 </html>
