@@ -16,39 +16,6 @@ td p {
 </head>
 
 <body>
-<p>(
-  <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
-    <mrow>
-      <mn>0xe0</mn>
-      <mo>=</mo>
-      <mn>224</mn>
-    </mrow>
-    <mo separator="true">,</mo>
-    <mrow>
-      <mfenced>
-        <mrow>
-          <mn>224</mn>
-          <mo>-</mo>
-          <mn>223</mn>
-        </mrow>
-      </mfenced>
-      <mo>*</mo>
-      <mn>256</mn>
-      <mo>+</mo>
-      <mn>0x00</mn>
-      <mo>=</mo>
-      <mn>256</mn>
-    </mrow>
-    <mo separator="true">,</mo>
-    <mrow>
-      <mn>256</mn>
-      <mo>+</mo>
-      <mn>223</mn>
-      <mo>=</mo>
-      <mn>479</mn>
-    </mrow>
-  </math>
-)</p>
 <p>CAKE has a number of basic types that repeatedly show up in its messages.
 Here is some detail on what those types look like and what they're for. The
 number of types is kept purposely small to simplify software designed to
@@ -127,13 +94,64 @@ good for a particular range of <em>count</em> values.</p>
       <td><p>A double octet <em>count</em> for medium sized values. This is
         the most complex encoding. Here is some psuedocode showing how the
         octets (in <code>count_octets</code> produce the <em>count</em> value
-        (in <code>count_value</code>):</p>
+        (in <code>count_value</code>):<br/><br/>
+        <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+          <declare type="vector">
+            <ci>count_octets</ci>
+          </declare>
+          <mtable columnalign="left">
+            <mtr><mtd>
+              <apply>
+                <eq/>
+                <ci>upper_5bits</ci>
+                <apply>
+                  <minus/>
+                  <apply> <selector/> <ci>count_octets</ci> <cn>0</cn> </apply>
+                  <cn>223</cn>
+                </apply>
+              </apply>
+            </mtd></mtr>
+            <mtr><mtd>
+              <apply>
+                <eq/>
+                <ci>lower_8bits</ci>
+                <apply> <selector/> <ci>count_octets</ci> <cn>1</cn> </apply>
+              </apply>
+            </mtd></mtr>
+            <mtr><mtd>
+              <apply>
+                <eq/>
+                <ci>count_value</ci>
+                <apply>
+                  <plus/>
+                  <semantics>
+                    <apply>
+                      <times/>
+                      <apply> <power/> <cn>2</cn> <cn>8</cn> </apply>
+                      <ci>upper_5bits</ci>
+                    </apply>
+                    <annotation-xml encoding="MathML-Presentation">
+                      <mrow>
+                        <msup><mn>2</mn><mn>8</mn></msup>
+                        <mo>*</mo>
+                        <mi>upper_5bits</mi>
+                      </mrow>
+                    </annotation-xml>
+                  </semantics>
+                  <ci>lower_8bits</ci>
+                  <cn>223</cn>
+                </apply>
+              </apply>
+            </mtd></mtr>
+          </mtable>
+        </math>
+        </p>
+<!--
         <pre>upper_5bits &lt;- count_octets[0] - 223
 lower_8bits &lt;- count_octets[1]
-count_value &lt;- (upper_5bits * 256) + lower_8bits + 223</pre>
+count_value &lt;- (256 * upper_5bits) + lower_8bits + 223</pre>
         <br />
-
-
+-->
         <p>From 223 to 254, there are 32 values, which is 5 bits of
         information. The second octet may have any value, which is 8 bits of
         information. 223 is added because if the <em>count</em>'s value was
@@ -201,42 +219,67 @@ corresponding <em>count</em> value in decimal.</p>
     <tr>
       <td><code>df 00</code></td>
       <td>=</td>
-      <td>223</td>
+      <td>223 <span class="note">(
+          <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+            <apply>
+              <eq/> <cn>0xdf</cn> <cn>223</cn>
+            </apply>
+            <mo separator="true">,</mo>
+            <apply>
+              <eq/>
+              <apply>
+                <plus/>
+                <apply>
+                  <times/>
+                  <apply> <power/> <cn>2</cn> <cn>8</cn> </apply>
+                  <apply> <minus/> <cn>223</cn> <cn>223</cn> </apply>
+                </apply>
+                <cn>0x00</cn>
+              </apply>
+              <cn>0</cn>
+            </apply>
+            <mo separator="true">,</mo>
+            <apply>
+              <eq/>
+              <apply>
+                <plus/> <cn>0</cn> <cn>223</cn>
+              </apply>
+              <cn>223</cn>
+            </apply>
+          </math>
+          )</span>
+      </td>
     </tr>
     <tr>
       <td><code>e0 00</code></td>
       <td>=</td>
       <td>479 <span class="note">(
           <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
-            <mrow>
-              <mn>0xe0</mn>
-              <mo>=</mo>
-              <mn>224</mn>
-            </mrow>
+            <apply>
+              <eq/> <cn>0xe0</cn> <cn>224</cn>
+            </apply>
             <mo separator="true">,</mo>
-            <mrow>
-              <mfenced>
-                <mrow>
-                  <mn>224</mn>
-                  <mo>-</mo>
-                  <mn>223</mn>
-                </mrow>
-              </mfenced>
-              <mo>*</mo>
-              <mn>256</mn>
-              <mo>+</mo>
-              <mn>0x00</mn>
-              <mo>=</mo>
-              <mn>256</mn>
-            </mrow>
+            <apply>
+              <eq/>
+              <apply>
+                <plus/>
+                <apply>
+                  <times/>
+                  <apply> <power/> <cn>2</cn> <cn>8</cn> </apply>
+                  <apply> <minus/> <cn>224</cn> <cn>223</cn> </apply>
+                </apply>
+                <cn>0x00</cn>
+              </apply>
+              <cn>256</cn>
+            </apply>
             <mo separator="true">,</mo>
-            <mrow>
-              <mn>256</mn>
-              <mo>+</mo>
-              <mn>223</mn>
-              <mo>=</mo>
-              <mn>479</mn>
-            </mrow>
+            <apply>
+              <eq/>
+              <apply>
+                <plus/> <cn>256</cn> <cn>223</cn>
+              </apply>
+              <cn>479</cn>
+            </apply>
           </math>
           )</span>
       </td>
@@ -246,35 +289,27 @@ corresponding <em>count</em> value in decimal.</p>
       <td>=</td>
       <td>8414 <span class="note">(
           <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
-            <mrow>
-              <mn>0xfe</mn>
-              <mo>=</mo>
-              <mn>254</mn>
-            </mrow>
+            <apply> <eq/> <cn>0xfe</cn> <cn>254</cn> </apply>
             <mo separator="true">,</mo>
-            <mrow>
-              <mfenced>
-                <mrow>
-                  <mn>254</mn>
-                  <mo>-</mo>
-                  <mn>223</mn>
-                </mrow>
-              </mfenced>
-              <mo>*</mo>
-              <mn>256</mn>
-              <mo>+</mo>
-              <mn>0xff</mn>
-              <mo>=</mo>
-              <mn>8191</mn>
-            </mrow>
+            <apply>
+              <eq/>
+              <apply>
+                <plus/>
+                <apply>
+                  <times/>
+                  <apply> <power/> <cn>2</cn> <cn>8</cn> </apply>
+                  <apply> <minus/> <cn>254</cn> <cn>223</cn> </apply>
+                </apply>
+                <cn>0xff</cn>
+              </apply>
+              <cn>8191</cn>
+            </apply>
             <mo separator="true">,</mo>
-            <mrow>
-              <mn>8191</mn>
-              <mo>+</mo>
-              <mn>223</mn>
-              <mo>=</mo>
-              <mn>8141</mn>
-            </mrow>
+            <apply>
+              <eq/>
+              <apply> <plus/> <cn>8191</cn> <cn>223</cn> </apply>
+              <cn>8414</cn>
+            </apply>
           </math>
           )</span>
       </td>
@@ -292,7 +327,13 @@ corresponding <em>count</em> value in decimal.</p>
     <tr>
       <td><code>ff 02 ff ff ff ff</code></td>
       <td>=</td>
-      <td>4294967295 (2<sup>32</sup> - 1)</td>
+      <td>4294967295 <span class="note">
+          (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+            <apply><minus/>
+              <apply><power/><cn>2</cn><cn>32</cn></apply>
+              <cn>1</cn></apply>
+          </math>)
+      </span></td>
     </tr>
     <tr>
       <td><code>ff 02 00 00 00 01</code></td>
