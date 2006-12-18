@@ -68,6 +68,11 @@ div.section { margin-left: 14pt; }
         <td><a href="../basictypes.html#key_name"><em>key name</em></a></td>
       </tr>
       <tr>
+        <td>Payload type</td>
+        <td>payloadtype</td>
+        <td><a href="../basictypes.html#count"><em>count</em></a></td>
+      </tr>
+      <tr>
         <td>Session ID (part of the Message ID)</td>
         <td>sessionid</td>
         <td>fixed length: 6 octets</td>
@@ -77,15 +82,6 @@ div.section { margin-left: 14pt; }
         <td>sequencenum</td>
         <td>fixed length: 3 octets</td>
       </tr>
-      <tr>
-        <td>Encryption type</td>
-        <td>enctype</td>
-        <td><a href="../basictypes.html#count"><em>count</em></a></td>
-      <tr>
-        <td>Payload type</td>
-        <td>payloadtype</td>
-        <td><a href="../basictypes.html#count"><em>count</em></a></td>
-      </tr>
     </tbody>
     <thead>
       <tr class="sectionhead">
@@ -94,6 +90,11 @@ div.section { margin-left: 14pt; }
       </tr>
     </thead>
     <tbody>
+      <tr>
+        <td>Encryption type</td>
+        <td>enctype</td>
+        <td><a href="../basictypes.html#count"><em>count</em></a></td>
+      </tr>
       <tr>
         <td>Encrypted data for the MAC key and possibly the cipher key</td>
         <td>enckeydata</td>
@@ -156,9 +157,6 @@ div.section { margin-left: 14pt; }
   <dl>
     <dt>0</dt>
     <dd>
-      <p>For a fuller explanation of how this works,
-        see <a href="type_0_enc1.html">Type 1 Encryption for Unicast
-        Datagrams</a></p>
       <dl>
         <dt>MAC</dt><dd>SHA256 based HMAC with 128 bit key</dd>
         <dt>Signature</dt><dd>Applied Crypto signature algorithm with Fortuna
@@ -166,7 +164,11 @@ div.section { margin-left: 14pt; }
           seed.</dd>
         <dt>Encryption</dt><dd>No encryption</dd></dl></dd>
     <dt>1</dt>
-    <dd><dl>
+    <dd>
+      <p>For a fuller explanation of how this works,
+        see <a href="type_0_enc1.html">Type 1 Encryption for Unicast
+        Datagrams</a></p>
+      <dl>
         <dt>MAC</dt><dd>SHA256 based HMAC with 128 bit key</dd>
         <dt>Signature</dt><dd>Applied Crypto signature algorithm with Fortuna
           used as the deterministic SPRNG and the SHA256 hash as the
@@ -190,9 +192,10 @@ div.section { margin-left: 14pt; }
     <li>type (<a href="message.html">CAKE header</a>)</li>
     <li>recvname</li>
     <li>sendername</li>
+    <li>payloadtype</li>
     <li>sessionid</li>
     <li>sequencenum</li>
-    <li>payloadtype</li>
+    <li>enctype (when present)</li>
     <li>encbytes (when present)</li>
     <li>enckeydata (when present)</li>
     <li>keysig (when present)</li>
@@ -240,7 +243,7 @@ div.section { margin-left: 14pt; }
     The encryption and MAC key for those messages is sent in the first message
     to use that session key, which is always has a Sequence # of 0.</p>
 
-  <p>The ecnryption key is technically not the same for every message for the
+  <p>The encryption key is technically not the same for every message for the
     same Sesssion ID.  The encryption key is modified by the Sequence # in such
     a way as to create a unique key for each message that is sent with that
     Session ID.</p>
