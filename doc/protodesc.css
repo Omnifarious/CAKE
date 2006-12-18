@@ -7,6 +7,16 @@ p.note {
 p.note span.note {
    font-weight: bold;
 }
+dl.typelist dt {
+   font-style: italic;
+   font-size: 1.1em;
+}
+dl.typelist p {
+   margin-top: 0;
+}
+div.type {
+   margin-left: 14pt;
+}
 table {
    border-collapse: collapse;
 }
@@ -64,4 +74,11 @@ td.reserved {
    padding-bottom: 0;
    font-size: 2.5em;
    font-weight: bold;
+}
+td.value {
+   text-align: right;
+   white-space: nowrap;
+}
+td.range {
+   text-align: center;
 }
