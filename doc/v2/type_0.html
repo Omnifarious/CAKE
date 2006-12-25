@@ -8,8 +8,6 @@
   <link rev="made" href="mailto:eric-www@omnifarious.org" />
   <link rel="stylesheet" href="../protodesc.css" type="text/css" />
   <style type="text/css">
-div.title { text-align: center; }
-div.section { margin-left: 14pt; }
   </style>
 </head>
 
@@ -19,9 +17,9 @@ div.section { margin-left: 14pt; }
 <h1>Unicast datagrams</h1>
 </div>
 
-<h2>Overview</h2>
-
 <div class="section">
+  <h2>Overview</h2>
+
   <p>The basic model for these messages are non-multicast UDP
     messages. Delivery isn't reliable.  This would generally imply that the
     messages are sessionless as well.  And this is both true, and not true.
@@ -39,8 +37,9 @@ div.section { margin-left: 14pt; }
     with the message that has that Session ID and Sequence # 0.</p>
 </div>
 
-<h2>The message fields and format</h2>
 <div class="section">
+  <h2>The message fields and format</h2>
+
   <table class="meslayout" border="1">
     <caption>Message layout for encrypted, MAC protected, unicast
       datagrams</caption>
@@ -146,8 +145,9 @@ div.section { margin-left: 14pt; }
   </table>
 </div>
 
-<h2>What's 'enctype' about</h2>
 <div class="section">
+  <h2>What's 'enctype' about</h2>
+
   <p>This field contains a value out of an enumeration.  All encryption types
     use the key material transmitted in the initial session packets.  Each
     encryption type has a specific set of algorithms that are used for the MAC,
@@ -179,11 +179,12 @@ div.section { margin-left: 14pt; }
   </dl>
 </div>
 
-<h2>List of MACed fields</h2>
-<div class="section">
+<div class="section" id="maclist">
+  <h2>List of MACed fields</h2>
+
   <p>All of these fields are included in the MAC.  They are included in the
-    order they appear in the message.  The encrypted portions are included in
-    the MAC before they are encrypted.</p>
+    order they appear in the message.  The message itself is included in the
+    MAC before it's encrypted.</p>
 
   <p>Some of these fields come from the common <a href="message.html">CAKE
       message header</a>.</p>
@@ -196,7 +197,6 @@ div.section { margin-left: 14pt; }
     <li>sessionid</li>
     <li>sequencenum</li>
     <li>enctype (when present)</li>
-    <li>encbytes (when present)</li>
     <li>enckeydata (when present)</li>
     <li>keysig (when present)</li>
     <li>This section is repeated for every message chunk in the order they
@@ -210,23 +210,26 @@ div.section { margin-left: 14pt; }
     </li>
   </ol>
 
-  <h3><a id="MAC_problem">Why a MAC?</a></h3>
+  <div class="section" id="MAC_problem">
+    <h3>Why a MAC?</h3>
 
-  <p>A MAC verifies the message contents are what was originally sent by a
-    particular sender but allows the sender to deny having sent it later.
-    Essentially, anybody who knows the MAC key can create messages that appear
-    to be from the sender.  Presumably the recipient won't forge a message to
-    herself, and so if she doesn't reveal the MAC key to anybody, she can be
-    sure the only other person who knows is the snder, and so the sender
-    must've sent the message.</p>
+    <p>A MAC verifies the message contents are what was originally sent by a
+      particular sender but allows the sender to deny having sent it later.
+      Essentially, anybody who knows the MAC key can create messages that appear
+      to be from the sender.  Presumably the recipient won't forge a message to
+      herself, and so if she doesn't reveal the MAC key to anybody, she can be
+      sure the only other person who knows is the snder, and so the sender
+      must've sent the message.</p>
 
-  <p>The MAC and encryption key are signed so the recipient can be sure they
-    came from the sender (and can prove it later), but that signature doesn't
-    cover any of the message contents.</p>
+    <p>The MAC and encryption key are signed so the recipient can be sure they
+      came from the sender (and can prove it later), but that signature doesn't
+      cover any of the message contents.</p>
+  </div>
 </div>
 
-<h2>What's a Message ID, Session ID and Sequence #?</h3>
 <div class="section">
+  <h2>What's a Message ID, Session ID and Sequence #?</h2>
+
   <p>Any messge in the system can be uniquely identified by the tuple
     <code>(recvname, sendername, sessionid, sequencenum)</code>.
     The <em>sessionid</em> and <em>sequencenum</em> together form

@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
-       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+      "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
   <title>CAKE Unicast Datagram Encryption Type 1</title>
   <meta name="Version" content="$Rev$ - $URL$" />
   <link rev="made" href="mailto:eric-www@omnifarious.org" />
   <link rel="stylesheet" href="../protodesc.css" type="text/css" />
   <style type="text/css">
-div.title { text-align: center; }
-div.section { margin-left: 14pt; }
 a.book { font-style: italic; }
   </style>
 </head>
@@ -21,178 +20,218 @@ a.book { font-style: italic; }
 </div>
 
 <h2>How does the encryption work?</h2>
+
 <div class="section">
-  <p>This encryption type specifies the HMAC algorithm, all the hash
-    algorithms, and how the public key is used to encrypt the key data.  It
-    does not specify the public key algorithm to use as this information is
-    encoded in the recipient and receiver's public keys.</p>
-  <p>These algorithms are borrowed and adapted from <a class="book"
-    href="http://www.schneier.com/book-practical.html">Practical
-    Cryptography</a>.</p>
-  <p>Here is a list of the basic cryptographic primitives used:<br/>
+<p>This encryption type specifies the HMAC algorithm, all the hash
+algorithms, and how the public key is used to encrypt the key data. It does
+not specify the public key algorithm to use as this information is encoded in
+the recipient and receiver's public keys.</p>
+
+<p>These algorithms are borrowed and adapted from <a class="book"
+href="http://www.schneier.com/book-practical.html">Practical
+Cryptography</a>.</p>
+
+<p>Here is a list of the basic cryptographic primitives used:<br />
+<ul>
+  <li>AES with a 256 bit key and a 128 bit block size in CTR mode.</li>
+  <li>SHA256</li>
+  <li>SHA384</li>
+  <li>SHA512</li>
+  <li>HMAC using SHA256 as the underlying hash algorithm</li>
+  <li>Fortuna except it doesn't draw entropy from any external sources</li>
+</ul>
+</p>
+
+<div class="title">
+<h3>The enckeydata and keysig fields</h3>
+</div>
+
+<div class="section">
+<p>So, lets say Sam (the sender) wants to send Rhonda (the receiver) a
+message, and no previous messages have been exchanged. This means that the
+<em>sequencenum</em> field is 0. None of these steps are carried out when the
+<em>sequencenum</em> field is not 0, and such messages do not include the
+<em>enckeydata</em> or <em>keysig</em> fields.</p>
+<ol>
+  <li><p>Sam figures out the maximum number of bits he can encrypt with
+    Rhonda's public key in a single operation. He then generates this number
+    of bits with a secure random number generator and calls them
+    <em>R<sub>k</sub></em>.</p>
+    <em>R<sub>k</sub></em> = random bits</li>
+  <li><p>Sam then generates a 512 bit hash from this data that he calls
+    <em>H<sub>km</sub></em>.</p>
+    <em>H<sub>km</sub></em> = SHA512(<em>R<sub>k</sub></em>)</li>
+  <li><p>Sam then splits up the value into two pieces, <em>K<sub>e</sub></em>
+    and <em>K<sub>m</sub></em>. These will later be used as the encryption
+    and MAC keys respectively.</p>
+
+    <div>
+    <em>K<sub>e</sub></em> = first 384 bits of <em>H<sub>km</sub></em></div>
+
+    <div>
+    <em>K<sub>m</sub></em> = last 128 bits of <em>H<sub>km</sub></em></div>
+  </li>
+  <li><p>Sam then encrypts <em>R<sub>k</sub></em> using Rhonda's public key.
+    Since <em>R<sub>k</sub></em> has no structure, no padding is necessary.
+    Sam calls the resulting value <em>enckeydata</em></p>
+    <em>enckeydata</em> = PUB<sub>encrypt</sub>(<em>pubkey<sub>R</sub></em>,
+    <em>R<sub>k</sub></em>)</li>
+  <li><p>Sam then generates another hash of several fields in the CAKE
+    header. These fields are <em>version</em>, <em>type</em>,
+    <em>recvrname</em>, <em>sendername</em>, <em>sessionid</em>,
+    <em>enctype</em>, and <em>enckeydata</em>. These are the fields that are
+    the same for every message that's part of a particular encryption session
+    for messages send from Sam to Rhonda. Since the <em>payloadtype</em>
+    field isn't in the list, there may be messages of many different payload
+    types in a session.</p>
+    <p>Sam calls the hash <em>H<sub>sig</sub></em>.</p>
+    <p class="note">Note that <code>||</code> denotes concatenation.</p>
+    <em>H<sub>sig</sub></em> = SHAD256(<em>version</em> <code>||</code>
+    <em>type</em> <code>||</code> <em>recvrname</em> <code>||</code>
+    <em>sendername</em> <code>||</code> <em>sessionid</em> <code>||</code>
+    <em>enctype</em> <code>||</code> <em>enckeydata</em>)</li>
+  <li><p>Sam then uses Fortuna seeded with <em>H<sub>sig</sub></em> to
+    generate the maximum number of random bits that can be signed with his
+    private key and calls this <em>R<sub>sig</sub></em>.</p>
+    <em>R<sub>sig</sub></em> = random bits from
+    Fortuna(<em>H<sub>sig</sub></em>)</li>
+  <li><p>Sam then signs <em>R<sub>sig</sub></em> with his private key and
+    calls the value <em>keysig</em></p>
+    <em>keysig</em> = PUB<sub>sign</sub>(<em>privkey<sub>S</sub></em>,
+    <em>R<sub>sig</sub></em>)</li>
+  <li><p>Then Sam takes <em>K<sub>e</sub></em> and uses to encrypt the
+    message data chunks. Sam also uses <em>K<sub>m</sub></em> as the key for
+    the HMAC at the end of every message data chunk.</p>
+  </li>
+  <li><p>The complete message is sent from Sam to Rhonda.</p>
+  </li>
+  <li><p>Rhonda receives the message and checks these values:<br />
     <ul>
-      <li>AES with a 256 bit key and a 128 bit block size in CTR mode.</li>
-      <li>SHA256</li>
-      <li>SHA384</li>
-      <li>SHA512</li>
-      <li>HMAC using SHA256 as the underlying hash algorithm</li>
-      <li>Fortuna except it doesn't draw entropy from any external sources</li>
+      <li><em>version</em> is 2</li>
+      <li><em>type</em> is 1</li>
+      <li><em>sequencenum</em> is 0</li>
     </ul>
-  </p>
+    </p>
+  </li>
+  <li><p>Rhonda then checks that <em>enctype</em> is encryption type she's
+    willing to accept for the <em>payloadtype</em>. This document of course
+    only describes <em>enctype</em> 1.</p>
+  </li>
+  <li><p>Rhonda then decrypts <em>enckeydata</em> with her public key.</p>
+    <em>R<sub>k</sub></em> =
+    PUB<sub>decrypt</sub>(<em>privkey<sub>R</sub></em>,
+  <em>enckeydata</em>)</li>
+  <li><p>Rhonda then generates a 512 bit hash from this data that she calls
+    <em>H<sub>km</sub></em>.</p>
+    <em>H<sub>km</sub></em> = SHA512(<em>R<sub>k</sub></em>)</li>
+  <li><p>Rhonda then splits up the value into two pieces,
+    <em>K<sub>e</sub></em> and <em>K<sub>m</sub></em>. These will later be
+    used as the decryption and MAC keys respectively.</p>
 
-  <p>So, lets say Sam (the sender) wants to send Rhonda (the receiver) a
-    message, and no previous messages have been exchanged.  This means that
-    the <em>sequencenum</em> field is 0.  None of these steps are carried out
-    when the <em>sequencenum</em> field is not 0, and such messages do not
-    include the <em>enckeydata</em> or <em>keysig</em> fields.</p>
+    <div>
+    <em>K<sub>e</sub></em> = first 384 bits of <em>H<sub>km</sub></em></div>
 
-  <ol>
-    <li><p>Sam figures out the maximum number of bits he can encrypt with
-      Rhonda's public key in a single operation.  He then generates this number
-      of bits with a secure random number generator and calls
-      them <em>R<sub>k</sub></em>.</p>
-      <em>R<sub>k</sub></em> = random bits</li>
-    <li><p>Sam then generates a 512 bit hash from this data that he
-        calls <em>H<sub>km</sub></em>.</p>
-      <em>H<sub>km</sub></em> = SHA512(<em>R<sub>k</sub></em>)</li>
-    <li><p>Sam then splits up the value into two pieces, <em>K<sub>e</sub></em>
-        and <em>K<sub>m</sub></em>.  These will later be used as the encryption
-        and MAC keys respectively.</p>
-      <div><em>K<sub>e</sub></em> = first 384 bits of
-        <em>H<sub>km</sub></em></div>
-      <div><em>K<sub>m</sub></em> = last 128 bits of
-        <em>H<sub>km</sub></em></div>
-    </li>
-    <li><p>Sam then encrypts <em>R<sub>k</sub></em> using Rhonda's public key.
-        Since <em>R<sub>k</sub></em> has no structure, no padding is necessary.
-        Sam calls the resulting value <em>enckeydata</em></p>
-      <em>enckeydata</em> =
-      PUB<sub>encrypt</sub>(<em>pubkey<sub>R</sub></em>, <em>R<sub>k</sub></em>)</li>
-    <li><p>Sam then generates another hash of several fields in the CAKE
-        header.  These fields are <em>version</em>, <em>type</em>,
-        <em>recvrname</em>, <em>sendername</em>, <em>sessionid</em>,
-        <em>enctype</em>, and <em>enckeydata</em>.  These are the fields that
-        are the same for every message that's part of a particular encryption
-        session for messages send from Sam to Rhonda.  Since the
-        <em>payloadtype</em> field isn't in the list, there may be messages of
-        many different payload types in a session.</p>
-      <p>Sam calls the hash <em>H<sub>sig</sub></em>.</p>
-      <p class="note">Note that <code>||</code> denotes concatenation.</p>
+    <div>
+    <em>K<sub>m</sub></em> = last 128 bits of <em>H<sub>km</sub></em></div>
+  </li>
+  <li><p>Rhonda then generates a hash of the same fields that Sam did
+    earlier.</p>
+    <em>H<sub>sig</sub></em> = SHAD256(<em>version</em> <code>||</code>
+    <em>type</em> <code>||</code> <em>recvrname</em> <code>||</code>
+    <em>sendername</em> <code>||</code> <em>sessionid</em> <code>||</code>
+    <em>enctype</em> <code>||</code> <em>enckeydata</em>)</li>
+  <li><p>Rhonda then uses Fortuna seeded with <em>H<sub>sig</sub></em> to
+    generate the maximum number of random bits that can be signed with Sam's
+    private key (which can be determined from his public key) and calls this
+    <em>R<sub>sig</sub></em>.</p>
+    <em>R<sub>sig</sub></em> = random bits from
+    Fortuna(<em>H<sub>sig</sub></em>)</li>
+  <li><p>Rhonda then decrypts <em>keysig</em> with Sam's public key and
+    verifies that the value is the same as the <em>R<sub>sig</sub></em> she
+    previously generated.</p>
+    <em>R<sub>sig</sub></em> ==
+    PUB<sub>checksig</sub>(<em>pubkey<sub>S</sub></em>, <em>keysig</em>)</li>
+</ol>
+</div>
 
-      <em>H<sub>sig</sub></em> =
-      SHAD256(<em>version</em> <code>||</code> <em>type</em> <code>||</code>
-      <em>recvrname</em> <code>||</code> <em>sendername</em> <code>||</code>
-      <em>sessionid</em> <code>||</code> <em>enctype</em> <code>||</code>
-      <em>enckeydata</em>)</li>
-    <li><p>Sam then uses Fortuna seeded with <em>H<sub>sig</sub></em> to
-        generate the maximum number of random bits that can be signed with his
-        private key and calls this <em>R<sub>sig</sub></em>.</p>
-      <em>R<sub>sig</sub></em> = random bits from
-      Fortuna(<em>H<sub>sig</sub></em>)</li>
-    <li><p>Sam then signs <em>R<sub>sig</sub></em> with his private key and
-        calls the value <em>keysig</em></p>
-      <em>keysig</em> =
-      PUB<sub>sign</sub>(<em>privkey<sub>S</sub></em>, <em>R<sub>sig</sub></em>)</li>
-    <li><p>Then Sam takes <em>K<sub>e</sub></em> and uses to encrypt the
-        message data chunks.  Sam also uses <em>K<sub>m</sub></em> as the key
-        for the HMAC at the end of every message data chunk.</p></li>
-    <li><p>The complete message is sent from Sam to Rhonda.</p></li>
-    <hr width="50%"/>
-    <li><p>Rhonda receives the message and checks these values:<br/>
-        <ul>
-          <li><em>version</em> is 2</li>
-          <li><em>type</em> is 1</li>
-          <li><em>sequencenum</em> is 0</li>
-        </ul>
-      </p>
-    </li>
-    <li><p>Rhonda then checks that <em>enctype</em> is encryption type she's
-        willing to accept for the <em>payloadtype</em>.  This document of
-        course only describes <em>enctype</em> 1.</p></li>
-    <li><p>Rhonda then decrypts <em>enckeydata</em> with her public key.</p>
-      <em>R<sub>k</sub></em> =
-      PUB<sub>decrypt</sub>(<em>privkey<sub>R</sub></em>, <em>enckeydata</em>)</li>
-    <li><p>Rhonda then generates a 512 bit hash from this data that she
-        calls <em>H<sub>km</sub></em>.</p>
-      <em>H<sub>km</sub></em> = SHA512(<em>R<sub>k</sub></em>)</li>
-    <li><p>Rhonda then splits up the value into two pieces,
-        <em>K<sub>e</sub></em> and <em>K<sub>m</sub></em>.  These will
-        later be used as the decryption and MAC keys respectively.</p>
+<div class="title">
+<h3>How are the message blocks encrypted and HMAC computed?</h3>
+</div>
 
-      <div><em>K<sub>e</sub></em> = first 384 bits
-        of <em>H<sub>km</sub></em></div>
-      <div><em>K<sub>m</sub></em> = last 128 bits
-        of <em>H<sub>km</sub></em></div></li>
-    <li><p>Rhonda then generates a hash of the same fields that Sam did
-      earlier.</p>
+<div class="section">
+<p>The previous section covered how the key material makes it from Sam (the
+sender) to Rhonda (the recipient) and how that material is verified to have
+actually come from Sam. This section covers how that key material is used.</p>
 
-      <em>H<sub>sig</sub></em> =
-      SHAD256(<em>version</em> <code>||</code> <em>type</em> <code>||</code>
-      <em>recvrname</em> <code>||</code> <em>sendername</em> <code>||</code>
-      <em>sessionid</em> <code>||</code> <em>enctype</em> <code>||</code>
-      <em>enckeydata</em>)</li>
-    <li><p>Rhonda then uses Fortuna seeded with <em>H<sub>sig</sub></em> to
-        generate the maximum number of random bits that can be signed with Sam's
-        private key (which can be determined from his public key) and calls
-        this <em>R<sub>sig</sub></em>.</p>
-      <em>R<sub>sig</sub></em> = random bits from
-      Fortuna(<em>H<sub>sig</sub></em>)</li>
-    <li><p>Rhonda then decrypts <em>keysig</em> with Sam's public key and
-        verifies that the value is the same as the <em>R<sub>sig</sub></em>
-        she previously generated.</p>
-      <em>R<sub>sig</sub></em> ==
-      PUB<sub>checksig</sub>(<em>pubkey<sub>S</sub></em>, <em>keysig</em>)</li>
-  </ol>
+<p>In the previous section, we ended up with two important values
+<em>K<sub>e</sub></em> and <em>K<sub>m</sub></em>. <em>K<sub>e</sub></em> is
+used to provide the AES256 key, and the initial value of the counter for
+AES256 CTR mode encryption of the data. <em>K<sub>m</sub></em> is used as the
+key for the HMAC that verifies this data.</p>
+
+<p>These keys only remain valid for a particular value of the tuple
+(<em>version</em>, <em>recvrname</em>, <em>sendername</em>,
+<em>sessionid</em>). They are only sent for a particular <em>sessionid</em>
+in the message with a <em>sequencenum</em> of 0.</p>
+</div>
 </div>
 
 <h2>Why do it that way?</h2>
+
 <div class="section">
-  <p>Many features of this can be explained by referencing the
-    book <a class="book"
-    href="http://www.schneier.com/book-practical.html">Practical
-    Cryptography</a>.  In particular, the use of hash and random numbers with
-    public key cryptography is intended to avoid having complex rules about how
-    the numbers fed into public key algorithms are padded to avoid running
-    afoul of weaknesses in RSA and related algorithms.</p>
-  <p>But other features cannot be explained by reference to this work.  In
-    particular, why are only the fields that remain invariant over an entire
-    encryption session signed?  Why isn't any of the actual data transferred
-    signed?</p>
-  <p>There are two purposes at work here:</p>
-  <p>First is a desire to allow things to be a lot faster when many messages
-    are being exchanged between two parties.  So the session ID and sequence
-    number come into play.  The session ID refers to a set of messages share
-    the same cryptographic information.  The sequence number refers to a
-    particular message within that set.  A sequence number of 0 is always used
-    for the first message in a given session, and that message is the one that
-    contains the cryptographic information for the session.</p>
-  <p>It is completely valid to start a new session with every message.  It's
-    just slower, especially if many messages are being sent over a short
-    period of time.</p>
-  <p>The second purpose is permitting repudiation on the part of the sender.
-    If any of the message data was signed, it would be hard for the sender to
-    deny sending that data later.</p>
-  <p>While removing the sender's ability to repudiate is sometimes useful, it
-    is not the correct thing to do in all protocols.  In particular this is not
-    something people expect of casual conversations with others in email or
-    instant messaging on the Internet.  People do not expect these messages to
-    be able to show up later signed like they were a binding contract.
-    Building this feature into the protocol at a base level would require that
-    this be the case, and lose a lot of desired flexibility.</p>
+<p>Many features of this can be explained by referencing the book <a
+class="book" href="http://www.schneier.com/book-practical.html">Practical
+Cryptography</a>. In particular, the use of hash and random numbers with
+public key cryptography is intended to avoid having complex rules about how
+the numbers fed into public key algorithms are padded to avoid running afoul
+of weaknesses in RSA and related algorithms.</p>
+
+<p>But other features cannot be explained by reference to this work. In
+particular, why are only the fields that remain invariant over an entire
+encryption session signed? Why isn't any of the actual data transferred
+signed?</p>
+
+<p>There are two purposes at work here:</p>
+
+<p>First is a desire to allow things to be a lot faster when many messages
+are being exchanged between two parties. So the session ID and sequence
+number come into play. The session ID refers to a set of messages share the
+same cryptographic information. The sequence number refers to a particular
+message within that set. A sequence number of 0 is always used for the first
+message in a given session, and that message is the one that contains the
+cryptographic information for the session.</p>
+
+<p>It is completely valid to start a new session with every message. It's
+just slower, especially if many messages are being sent over a short period
+of time.</p>
+
+<p>The second purpose is permitting repudiation on the part of the sender. If
+any of the message data was signed, it would be hard for the sender to deny
+sending that data later.</p>
+
+<p>While removing the sender's ability to repudiate is sometimes useful, it
+is not the correct thing to do in all protocols. In particular this is not
+something people expect of casual conversations with others in email or
+instant messaging on the Internet. People do not expect these messages to be
+able to show up later signed like they were a binding contract. Building this
+feature into the protocol at a base level would require that this be the
+case, and lose a lot of desired flexibility.</p>
 </div>
 
 <h2>Problems</h2>
+
 <div class="section">
-  <p>The only problem I'm currently aware of is that this encryption mode does
-    not support any form of forward secrecy.  If your private key is
-    compromised, it's possible that all messages sent with this encryption
-    method may be read by an attacker who was carefully archiving those
-    messages to save for the day the attacker had your private key..</p>
-  <p>This isn't exactly a problem, but it might be a bit of a surprise to some.
-    This protocol is specifically designed so that the recipient can forge or
-    modify messages from the sender.  This is an explicit design feature so
-    that the sender can repudiate any message sent if the recipient decides to
-    make the message log public.</p>
+<p>The only problem I'm currently aware of is that this encryption mode does
+not support any form of forward secrecy. If your private key is compromised,
+it's possible that all messages sent with this encryption method may be read
+by an attacker who was carefully archiving those messages to save for the day
+the attacker had your private key..</p>
+
+<p>This isn't exactly a problem, but it might be a bit of a surprise to some.
+This protocol is specifically designed so that the recipient can forge or
+modify messages from the sender. This is an explicit design feature so that
+the sender can repudiate any message sent if the recipient decides to make
+the message log public.</p>
 </div>
 </body>
 </html>

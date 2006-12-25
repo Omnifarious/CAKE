@@ -1,6 +1,9 @@
 h1.title {
    text-align: center;
 }
+div.title {
+   text-align: center;
+}
 p.note {
    font-size: 0.7em;
 }
@@ -46,6 +49,27 @@ tr.sectionhead div.note {
    text-align: left;
    font-weight: normal;
 }
+div.section {
+   margin-left: 14pt;
+}
+div.section > h1:first-child {
+   margin-left: -14pt;
+}
+div.section > h2:first-child {
+   margin-left: -14pt;
+}
+div.section > h3:first-child {
+   margin-left: -14pt;
+}
+div.section > h4:first-child {
+   margin-left: -14pt;
+}
+div.section > h5:first-child {
+   margin-left: -14pt;
+}
+div.section > h6:first-child {
+   margin-left: -14pt;
+}
 table span.note {
    font-style: italic;
    font-size: 0.7em;
@@ -68,7 +92,6 @@ td.desc p {
    margin-bottom: 0;
 }
 td.reserved {
-   vertical-align: center;
    text-align: left;
    padding-top: 0;
    padding-bottom: 0;
