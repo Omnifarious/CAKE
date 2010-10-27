@@ -22,20 +22,15 @@ one roof' and wraps them all in a standard interface.
 Here is the standard interface for a hash class:
 
 Class constants:
-   blocksize - Should always be one.  Supposedly, if this isn't one,
-               the hash function will only accept string updates that
-               are a multiple of this size.
    digestsize - The number of bytes in the hash function result.
    digest_size - Another name for digestsize
-   internal_blocksize - Most hash functions are iterative.  They
-                        internally collect a block of information and
-                        run it, and the result from the last round
-                        through a compression functions to produce the
-                        next round's result.  Normally, this is an
-                        implementation detail, but some
-                        meta-algorithms, like HMAC, need to know the
-                        size of this internal block in order to be
-                        secure.
+   block_size - Most hash functions are iterative.  They internally
+                collect a block of information and run it, and the
+                result from the last round through a compression
+                functions to produce the next round's result.
+                Normally, this is an implementation detail, but some
+                meta-algorithms, like HMAC, need to know the size of
+                this internal block in order to be secure.
 
 Class member functions:
    copy - Produce a copy of the hash object, including the hash function state.
@@ -71,83 +66,44 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from sha2_256 import sha2_256
-from sha2_384 import sha2_384
-from sha2_512 import sha2_512
+from hashlib import sha256 as sha2_256
+from hashlib import sha384 as sha2_384
+from hashlib import sha512 as sha2_512
+from hashlib import md5 as md5
+from hashlib import sha1 as sha1
+
+class _shad_wrapper(type):
+    def __new__(mcs, name, bases, clsdct):
+        (wrapped,) = bases
+        clsdct['__slots__'] = ('__weakref__', '_wrapped')
+        def cls_init(self, *args):
+            self._wrapped = wrapped(*args)
+        def cls_digest(self):
+            return wrapped(self._wrapped.digest()).digest()
+        def cls_hexdigest(self):
+            return wrapped(self._wrapped.digest()).hexdigest()
+        def cls_getattr(self, name):
+            return getattr(self._wrapped, name)
+        clsdct['__init__'] = cls_init
+        clsdct['digest'] = cls_digest
+        clsdct['hexdigest'] = cls_hexdigest
+        clsdct['__getattr__'] = cls_getattr
+        return type.__new__(mcs, name, (object,), clsdct)
 
 class shad_256(sha2_256):
     """Double SHA - SHA2_256(SHA2_256(data))
-Less susceptible to various attacks that SHA2_256 alone."""
-    def digest(self):
-        return sha2_256(sha2_256.digest(self)).digest()
-    def hexdigest(self):
-        return sha2_256(sha2_256.digest(self)).hexdigest()
+Less susceptible to length extension attacks than SHA2_256 alone."""
+    __metaclass__ = _shad_wrapper
 
 class shad_384(sha2_384):
     """Double SHA - SHA2_384(SHA2_384(data))
-Less susceptible to various attacks that SHA2_384 alone."""
-    def digest(self):
-        return sha2_384(sha2_384.digest(self)).digest()
-    def hexdigest(self):
-        return sha2_384(sha2_384.digest(self)).hexdigest()
+Less susceptible to length extension attacks that SHA2_384 alone."""
+    __metaclass__ = _shad_wrapper
 
 class shad_512(sha2_512):
     """Double SHA - SHA2_512(SHA2_512(data))
-Less susceptible to various attacks that SHA2_512 alone."""
-    def digest(self):
-        return sha2_512(sha2_512.digest(self)).digest()
-    def hexdigest(self):
-        return sha2_512(sha2_512.digest(self)).hexdigest()
-
-class md5(object):
-    """The venerable and vulnerable MD5 algorithm.
-A wrapper around Python's built-in md5 module."""
-    import md5 as _md5
-    __slots__ = ('md5', '__weakref__')
-    blocksize = 1
-    digestsize = _md5.digest_size
-    digest_size = _md5.digest_size
-    internal_blocksize = 64
-    def __init__(self, s = None):
-        if s:
-            self.md5 = md5._md5.new(s)
-        else:
-            self.md5 = md5._md5.new()
-    def copy(self):
-        n = self.__class__()
-        n.md5 = self.md5.copy()
-        return n
-    def digest(self):
-        return self.md5.digest()
-    def hexdigest(self):
-        return self.md5.hexdigest()
-    def update(self, s):
-        return self.md5.update(s)
-
-class sha1(object):
-    """The SHA1 algorithm.
-A wrapper around Python's built-in sha module."""
-    import sha as _sha1
-    __slots__ = ('sha1', '__weakref__')
-    blocksize = _sha1.blocksize
-    digestsize = _sha1.digestsize
-    digest_size = _sha1.digest_size
-    internal_blocksize = 64
-    def __init__(self, s = None):
-        if s:
-            self.sha1 = sha1._sha1.new(s)
-        else:
-            self.sha1 = sha1._sha1.new()
-    def copy(self):
-        n = self.__class__()
-        n.sha1 = self.sha1.copy()
-        return n
-    def digest(self):
-        return self.sha1.digest()
-    def hexdigest(self):
-        return self.sha1.hexdigest()
-    def update(self, s):
-        return self.sha1.update(s)
+Less susceptible to length extension attacks that SHA2_512 alone."""
+    __metaclass__ = _shad_wrapper
 
 hashdict = {
     'sha2_256': sha2_256,

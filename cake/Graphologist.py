@@ -98,7 +98,7 @@ The public key for signername needs to be in the CAKE database."""
         return prng.getRandomOctets(randbits)
 
 def test():
-    from rawcrypto.sechashes import shad_256
+    from rawcrypto import shad_256
     import cake._testkeys as testkeys
     msghash = shad_256("Fred Flintstone").digest()
     graphologist = Graphologist(testkeys.pubkeyname)

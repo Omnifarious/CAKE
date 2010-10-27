@@ -81,11 +81,11 @@ class UnicastMessage(Message):
         return outdata
     def _gen_next_enc(self):
         from cake.EncryptionHeader import EncryptionHeader
-        from rawcrypto import hmac
+        import hmac
         from rawcrypto import shad_256
         from cStringIO import StringIO
         enc = EncryptionHeader(self._msg.destname)
-        hmaccer = hmac(shad_256, enc.decrypted_hmackey)
+        hmaccer = hmac(enc.decrypted_hmackey, digestmod=shad_256)
         hasher = shad_256()
         d = self.makeMessageHeader()
         hmaccer.update(d)
@@ -112,7 +112,7 @@ class UnicastMessage(Message):
                          hmaccer, enc.encryptor]
                 outstr = StringIO()
                 yield self._wrapBlock(parms)
-                hmaccer = hmac(shad_256, enc.decrypted_hmackey)
+                hmaccer = hmac(enc.decrypted_hmackey, digestmod=shad_256)
         if outlen >= 1000:
             tailsize = 64
             if (outlen - tailsize) < 1000:
@@ -120,7 +120,7 @@ class UnicastMessage(Message):
             outstr = outstr.getvalue()
             yield self._wrapBlock([outstr[0:-tailsize], outlen - tailsize,
                                    hasher, hmaccer, enc.encryptor])
-            hmaccer = hmac(shad_256, enc.decrypted_hmackey)
+            hmaccer = hmac(enc.decrypted_hmackey, digestmod=shad_256)
             outstr = outstr[-tailsize:]
             outlen = tailsize
             assert outlen == len(outstr)

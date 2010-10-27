@@ -44,8 +44,7 @@ from distutils.core import setup, Extension
 
 setup(name="_pract_crypto", version="1.0",
       ext_modules=[Extension("rawcrypto.pract_crypto",
-                             ["SHA2_512.cpp", "SHA2_384.cpp", "SHA2_256.cpp",
-                              "GMPInteger.cpp",
+                             ["GMPInteger.cpp",
                               "RawRSAPrivate.cpp", "RawRSAPublic.cpp",
                               "namespacedocs.cpp",
                               "PRNG.cpp",
@@ -53,7 +52,5 @@ setup(name="_pract_crypto", version="1.0",
                               "gladman-aes/aescrypt.c",
                               "gladman-aes/aeskey.c",
                               "gladman-aes/aestab.c",
-                              "pract_crypto_boost.cpp", "mysha2.c"],
-                             libraries=["gmp", "boost_python"],
-                             include_dirs=["/sw/include"],
-                             library_dirs=["/sw/lib"])])
+                              "pract_crypto_boost.cpp"],
+                             libraries=["gmp", "boost_python"])])

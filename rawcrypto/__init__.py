@@ -45,7 +45,6 @@ from pubkey import PrivateKey
 from rsapubkey import PublicKey as RSAPublicKey
 from rsapubkey import PrivateKey as RSAPrivateKey
 import sechashes
-from hmac import hmac
 from CTRMode import CTRModeAES
 import devrandom
 from Fortuna import Fortuna

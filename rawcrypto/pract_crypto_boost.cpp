@@ -1,47 +1,11 @@
 #include "RawRSAPrivate.h"
 #include "RawRSAPublic.h"
 #include "AES_CTR.h"
-#include "SHA2_256.h"
-#include "SHA2_384.h"
-#include "SHA2_512.h"
 #include "PRNG.h"
 #include <boost/python.hpp>
 #include <stdint.h>
 
 namespace {
-
-template <typename HashClass>
-class PyHashClass {
- private:
-   typedef ::boost::python::str str_t;
-   typedef ::eh::pract_crypto::octet_string octet_string_t;
-
- public:
-   PyHashClass() { }
-   explicit PyHashClass(str_t s)
-        : hash_(reinterpret_cast<uint8_t *>(PyString_AsString(s.ptr())),
-                PyString_Size(s.ptr()))
-   {
-   }
-
-   void update(str_t s) {
-      hash_.update(reinterpret_cast<uint8_t *>(PyString_AsString(s.ptr())),
-                   PyString_Size(s.ptr()));
-   }
-   const octet_string_t getDigest() const { return hash_.getDigest(); }
-   const octet_string_t getHexDigest() const { return hash_.getHexDigest(); }
-
-   static ::std::size_t digestSize() { return HashClass::digestSize(); }
-   static ::std::size_t internalBlockSize() { return HashClass::internalBlockSize(); }
-
- private:
-   HashClass hash_;
-};
-
-inline ::std::size_t hashBlockSize()
-{
-   return 1;
-}
 
 class PyPRNG : public ::eh::pract_crypto::PRNG,
                public ::boost::python::wrapper< ::eh::pract_crypto::PRNG>
@@ -122,49 +86,6 @@ BOOST_PYTHON_MODULE(pract_crypto)
                     &AES_CTR::setCounterLower)
       .add_property("counter_upper", &AES_CTR::getCounterUpper,
                     &AES_CTR::setCounterUpper)
-      ;
-
-   class_<PyHashClass<SHA2_256> >(
-      "SHA2_256", init< optional< ::boost::python::str> >()
-      )
-      .def(init<const PyHashClass<SHA2_256> &>())
-      .def("update", &PyHashClass<SHA2_256>::update)
-      .def("digest", &PyHashClass<SHA2_256>::getDigest)
-      .def("hexdigest", &PyHashClass<SHA2_256>::getHexDigest)
-      .add_static_property("digestsize", &PyHashClass<SHA2_256>::digestSize)
-      .add_static_property("digest_size", &PyHashClass<SHA2_256>::digestSize)
-      .add_static_property("blocksize", &hashBlockSize)
-      .add_static_property("internal_blocksize",
-                           &PyHashClass<SHA2_256>::internalBlockSize)
-      ;
-
-   class_<PyHashClass<SHA2_384> >(
-      "SHA2_384", init< optional< ::boost::python::str> >()
-      )
-      .def(init<const PyHashClass<SHA2_384> &>())
-      .def("update", &PyHashClass<SHA2_384>::update)
-      .def("digest", &PyHashClass<SHA2_384>::getDigest)
-      .def("hexdigest", &PyHashClass<SHA2_384>::getHexDigest)
-      .add_static_property("digestsize", &PyHashClass<SHA2_384>::digestSize)
-      .add_static_property("digest_size", &PyHashClass<SHA2_384>::digestSize)
-      .add_static_property("blocksize", &hashBlockSize)
-      .add_static_property("internal_blocksize",
-                           &PyHashClass<SHA2_384>::internalBlockSize)
-      ;
-
-   class_<PyHashClass<SHA2_512> >(
-      "SHA2_512", init< optional< ::boost::python::str> >()
-      )
-      .def(init<const PyHashClass<SHA2_512> &>())
-      .def(init<PyHashClass<SHA2_512> >())
-      .def("update", &PyHashClass<SHA2_512>::update)
-      .def("digest", &PyHashClass<SHA2_512>::getDigest)
-      .def("hexdigest", &PyHashClass<SHA2_512>::getHexDigest)
-      .add_static_property("digestsize", &PyHashClass<SHA2_512>::digestSize)
-      .add_static_property("digest_size", &PyHashClass<SHA2_512>::digestSize)
-      .add_static_property("blocksize", &hashBlockSize)
-      .add_static_property("internal_blocksize",
-                           &PyHashClass<SHA2_512>::internalBlockSize)
       ;
 
    class_<PyPRNG, ::boost::noncopyable>("PRNG")

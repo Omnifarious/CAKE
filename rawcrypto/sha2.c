@@ -1,1 +1,0 @@
-ag-sha2/sha2.c

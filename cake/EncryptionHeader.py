@@ -59,8 +59,7 @@ class EncryptionHeader(object):
     def _init_make(self, destname):
         from rawcrypto import prng
         from rawcrypto import CTRModeAES
-        from rawcrypto import shad_256
-        from rawcrypto import shad_384
+        from rawcrypto import shad_256, shad_384
         destkey = _db.publicKey(destname)
         keybits = destkey.maxencryptbits
         if (keybits % 8) != 0:

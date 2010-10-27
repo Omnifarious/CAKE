@@ -320,10 +320,10 @@ class Parser(object):
         return s
     def _parseEncryptedMessages(self, s):
         from cStringIO import StringIO
-        from rawcrypto import hmac
+        from hmac import HMAC as hmac
         from rawcrypto import shad_256
         out = StringIO()
-        hmaccer = hmac(shad_256, self.hmackey)
+        hmaccer = hmac(self.hmackey, digestmod=shad_256)
         for field in self.fields:
             hmaccer.update(field[2])
         msglen = 1000
@@ -345,7 +345,7 @@ class Parser(object):
             s = buffer(s, 32)
             if msghmac != hmaccer.digest():
                 raise _errors.VerificationError()
-            hmaccer = hmac(shad_256, self.hmackey)
+            hmaccer = hmac(self.hmackey, digestmod=shad_256)
         self.msg.msg = out.getvalue()
         return s
     def _parseSignature(self, msghash, s, srcname):
