@@ -36,30 +36,30 @@ namespace pract_crypto {
 
 namespace {
 
-inline ::aes_encrypt_ctx *as_enc_context(uint8_t *data)
+inline ::aes_encrypt_ctx &as_enc_context(uint8_t *data)
 {
-   ::aes_encrypt_ctx * const ctx = reinterpret_cast< ::aes_encrypt_ctx * >(data);
-   return ctx;
+   ::aes_encrypt_ctx *ctx = reinterpret_cast< ::aes_encrypt_ctx * >(data);
+   return *ctx;
 }
 
-inline const ::aes_encrypt_ctx *as_enc_context(const uint8_t *data)
+inline const ::aes_encrypt_ctx &as_enc_context(const uint8_t *data)
 {
-   const ::aes_encrypt_ctx * const ctx =
+   const ::aes_encrypt_ctx *ctx =
       reinterpret_cast< const ::aes_encrypt_ctx * >(data);
-   return ctx;
+   return *ctx;
 }
 
-inline ::aes_decrypt_ctx *as_dec_context(uint8_t *data)
+inline ::aes_decrypt_ctx &as_dec_context(uint8_t *data)
 {
-   ::aes_decrypt_ctx * const ctx = reinterpret_cast< ::aes_decrypt_ctx * >(data);
-   return ctx;
+   ::aes_decrypt_ctx *ctx = reinterpret_cast< ::aes_decrypt_ctx * >(data);
+   return *ctx;
 }
 
-inline const ::aes_decrypt_ctx *as_dec_context(const uint8_t *data)
+inline const ::aes_decrypt_ctx &as_dec_context(const uint8_t *data)
 {
-   const ::aes_decrypt_ctx * const ctx =
+   const ::aes_decrypt_ctx *ctx =
       reinterpret_cast< const ::aes_decrypt_ctx * >(data);
-   return ctx;
+   return *ctx;
 }
 }
 
@@ -71,23 +71,18 @@ void AES256::setKey(const void *key)
                 storage_union_is_too_small);
    STATIC_CHECK(offsetof(context_t, align) == offsetof(context_t, data[0]),
                 alignment_must_be_the_same);
-   const unsigned char * const ckey = static_cast<const unsigned char *>(key);
-   aes_encrypt_key256(ckey, as_enc_context(enc_context_.data));
-   aes_decrypt_key256(ckey, as_dec_context(dec_context_.data));
+   aes_encrypt_key256(key, as_enc_context(enc_context_.data));
+   aes_decrypt_key256(key, as_dec_context(dec_context_.data));
 }
 
 void AES256::encrypt(const void *indata, void *outdata) const
 {
-   aes_encrypt(static_cast<const unsigned char *>(indata),
-               static_cast<unsigned char *>(outdata),
-               as_enc_context(enc_context_.data));
+   aes_encrypt(indata, outdata, as_enc_context(enc_context_.data));
 }
 
 void AES256::decrypt(const void *indata, void *outdata) const
 {
-   aes_decrypt(static_cast<const unsigned char *>(indata),
-               static_cast<unsigned char *>(outdata),
-               as_dec_context(dec_context_.data));
+   aes_decrypt(indata, outdata, as_dec_context(dec_context_.data));
 }
 
 } // namespace pract_crypto
