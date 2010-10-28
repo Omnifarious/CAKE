@@ -72,38 +72,69 @@ from hashlib import sha512 as sha2_512
 from hashlib import md5 as md5
 from hashlib import sha1 as sha1
 
-class _shad_wrapper(type):
-    def __new__(mcs, name, bases, clsdct):
-        (wrapped,) = bases
-        clsdct['__slots__'] = ('__weakref__', '_wrapped')
-        def cls_init(self, *args):
-            self._wrapped = wrapped(*args)
-        def cls_digest(self):
-            return wrapped(self._wrapped.digest()).digest()
-        def cls_hexdigest(self):
-            return wrapped(self._wrapped.digest()).hexdigest()
-        def cls_getattr(self, name):
-            return getattr(self._wrapped, name)
-        clsdct['__init__'] = cls_init
-        clsdct['digest'] = cls_digest
-        clsdct['hexdigest'] = cls_hexdigest
-        clsdct['__getattr__'] = cls_getattr
-        return type.__new__(mcs, name, (object,), clsdct)
+class _double_wrapper(object):
+    """This wrapper exists because the various hashes from hashlib are
+    factory functions and there is no type that can be derived from.
+    So this class simulates deriving from one of these factory
+    functions as if it were a class and then implements the 'd'
+    version of the hash function which avoids length extension attacks
+    by applying H(H(text)) instead of just H(text)."""
 
-class shad_256(sha2_256):
+    __slots__ = ('_wrappedinstance', '_wrappedfactory')
+    def __init__(self, wrappedfactory, *args):
+        self._wrappedfactory = wrappedfactory
+        self._wrappedinstance = wrappedfactory(*args)
+
+    def digest(self):
+        "return the current digest value"
+        return self._wrappedfactory(self._wrappedinstance.digest()).digest()
+
+    def hexdigest(self):
+        "return the current digest as a string of hexadecimal digits"
+        return self._wrappedfactory(self._wrappedinstance.digest()).hexdigest()
+
+    def copy(self):
+        "return a copy of the current hash object"
+        new = self.__class__()
+        new._wrappedinstance = self._wrappedinstance.copy()
+        return new
+
+    def update(self, data):
+        "updates the current digest with an additional string"
+        return self._wrappedinstance.update(data)
+
+    digest_size = property(lambda self: self._wrappedinstance.digest_size,
+                           doc="number of bytes in this hashes output")
+    digestsize = digest_size
+    block_size = property(lambda self: self._wrappedinstance.block_size,
+                          doc="internal block size of hash function")
+
+class shad_256(_double_wrapper):
     """Double SHA - SHA2_256(SHA2_256(data))
-Less susceptible to length extension attacks than SHA2_256 alone."""
-    __metaclass__ = _shad_wrapper
+    Less susceptible to length extension attacks than SHA2_256
+    alone."""
+    __slots__ = ()
+    def __init__(self, *args):
+        super(shad_256, self).__init__(sha2_256, *args)
+    name = property(lambda self: 'shad256', doc='algorithm name')
 
-class shad_384(sha2_384):
+class shad_384(_double_wrapper):
     """Double SHA - SHA2_384(SHA2_384(data))
-Less susceptible to length extension attacks that SHA2_384 alone."""
-    __metaclass__ = _shad_wrapper
+    Less susceptible to length extension attacks than SHA2_384
+    alone."""
+    __slots__ = ()
+    def __init__(self, *args):
+        super(shad_384, self).__init__(sha2_384, *args)
+    name = property(lambda self: 'shad384', doc='algorithm name')
 
-class shad_512(sha2_512):
+class shad_512(_double_wrapper):
     """Double SHA - SHA2_512(SHA2_512(data))
-Less susceptible to length extension attacks that SHA2_512 alone."""
-    __metaclass__ = _shad_wrapper
+    Less susceptible to length extension attacks than SHA2_512
+    alone."""
+    __slots__ = ()
+    def __init__(self, *args):
+        super(shad_512, self).__init__(sha2_512, *args)
+    name = property(lambda self: 'shad384', doc='algorithm name')
 
 hashdict = {
     'sha2_256': sha2_256,
@@ -115,3 +146,5 @@ hashdict = {
     'md5': md5,
     'sha1': sha1
     }
+
+__all__ = tuple(hashdict.keys())
