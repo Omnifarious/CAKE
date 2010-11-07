@@ -80,10 +80,15 @@ class _double_wrapper(object):
     version of the hash function which avoids length extension attacks
     by applying H(H(text)) instead of just H(text)."""
 
-    __slots__ = ('_wrappedinstance', '_wrappedfactory')
+    __slots__ = ('_wrappedinstance', '_wrappedfactory', 'update')
     def __init__(self, wrappedfactory, *args):
         self._wrappedfactory = wrappedfactory
-        self._wrappedinstance = wrappedfactory(*args)
+        self._assign_instance(wrappedfactory(*args))
+
+    def _assign_instance(self, instance):
+        "Assign new wrapped instance and set update method."
+        self._wrappedinstance = instance
+        self.update = instance.update
 
     def digest(self):
         "return the current digest value"
@@ -96,12 +101,8 @@ class _double_wrapper(object):
     def copy(self):
         "return a copy of the current hash object"
         new = self.__class__()
-        new._wrappedinstance = self._wrappedinstance.copy()
+        new._assign_instance(self._wrappedinstance.copy())
         return new
-
-    def update(self, data):
-        "updates the current digest with an additional string"
-        return self._wrappedinstance.update(data)
 
     digest_size = property(lambda self: self._wrappedinstance.digest_size,
                            doc="number of bytes in this hashes output")
