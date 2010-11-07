@@ -1,0 +1,106 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+       "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="" />
+  <title>The CAKE Message Layout</title>
+  <meta name="Version" content="$Rev$ - $URL$" />
+  <link rev="made" href="mailto:eric-www@omnifarious.org" />
+  <link rel="stylesheet" href="../protodesc.css" type="text/css" />
+</head>
+
+<body>
+<h1 class="title">Sessions for CAKE (v2)</h1>
+
+<p>There are two kinds of CAKE messages involved in creating and maintaining
+  sessions.  Each of these two messages may contain a myriad of sub-messages,
+  and each of these sub-messages, while still bound for the same CAKE id, may
+  be bound for different sub-parts of the system.  A CAKE session is roughly
+  analogous to
+  an <a href="http://en.wikipedia.org/wiki/IPsec#Security_association">IPSEC
+  security association</a>.</p>
+
+<p>A CAKE message must fit within the message size limits of any transport you
+  are running it over.  For example, for TCP there isn't a limit imposed by the
+  transport at all.  But for UDP packets, the limit is around 65000 bytes, and
+  if you are running with high packet-loss, the practical limit is the MSS of
+  the route between your and who you're talking to.</p>
+
+<p>Sessions do include enough information to re-assemble messages that are part
+  of the session in order, but an individual CAKE implementation may not
+  preserve enough information to do this.  It is encouraged for an
+  implementation to store a message that has been recieved seemingly
+  out-of-order and wait briefly until intervening message appears.  But this is
+  not guaranteed.</p>
+
+<p>This means that protocols running inside of CAKE must handle these kinds of
+  message losses intelligently.</p>
+
+<p>CAKE also uses caching techniques and an 'optimistic' model for many things
+  to minimize the number of round trips.  These techniques will be described
+  when talked about CAKE, and they will also be used and described in the
+  design of some of the 'official' protocols that run encapsulated in CAKE.</p>
+
+<table class="meslayout" border="1">
+  <caption>CAKE New Session Message (type 0 messages)</caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td>Basic field type</td>
+      <td>Description</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="seeother">
+      <td colspan="4">See <a href="message.html">The CAKE v2 Message
+          Layout</a><br/>
+      <span class="note">The type field in this header is 0 for this kind of
+        message.</span></td>
+    </tr>
+    <tr>
+      <td>Destination key</td>
+      <td>destkey</td>
+      <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
+      <td>The identity of the intended recipient of the session initiation
+        request.</td>
+    </tr>
+    <tr>
+      <td>Source key</td>
+      <td>srckey</td>
+      <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
+      <td>The identity of the initiator of this session.</td>
+    </tr>
+    <tr>
+      <td>Session timestamp</td>
+      <td>timestamp</td>
+      <td><em>timestamp datatype</em></td>
+      <td>A timestamp for liveness.  No two session initiations may have the
+        same timestamp.  Timestamps older than a certain age will be ignored,
+        and that age depends on the transport over which they arrive.</td>
+    </tr>
+    <tr>
+      <td>Encryption header</td>
+      <td>enchdr</td>
+      <td><a href="../basictypes.xml#vls"><em>variable length
+            string</em></a></td>
+      <td>For v2, this is an RSA encrypted and signed random string of at least
+        512 bits.  It's hashed to generate the session key, the starting value
+        for the counter for CTR mode, and the HMAC key.  In the next revision
+        it will be the RSA encrypted and signed DH parameters.</td>
+    </tr>
+    <tr>
+      <td>Header HMAC</td>
+      <td>headhmac</td>
+      <td>16 octets</td>
+      <td>An HMAC of the following fields <span class="note">(<code>hdr.</code>
+      inidicates that it comes from the main message header and <code>||</code>
+      is the concatenation operator)</span>:<br/>
+      &lt;<code>hdr.version</code> || <code>hdr.type</code>
+        || <code>destkey</code> || <code>srckey</code> || <code>timestamp</code>
+        || <code>enchdr</code>&gt;</td>
+    </tr>
+  </tbody>
+</table>
+</body>
+</html>

@@ -53,6 +53,9 @@ tr.sectionhead div.note {
    text-align: left;
    font-weight: normal;
 }
+tr.seeother {
+    text-align: center;
+}
 div.section {
    margin-left: 14pt;
 }
