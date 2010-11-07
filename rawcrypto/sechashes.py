@@ -134,7 +134,7 @@ class shad_512(_double_wrapper):
     __slots__ = ()
     def __init__(self, *args):
         super(shad_512, self).__init__(sha2_512, *args)
-    name = property(lambda self: 'shad384', doc='algorithm name')
+    name = property(lambda self: 'shad512', doc='algorithm name')
 
 hashdict = {
     'sha2_256': sha2_256,
