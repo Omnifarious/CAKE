@@ -33,6 +33,10 @@ thead {
    border-right-width: thin;
    font-weight: bold;
 }
+tbody {
+   border-style: solid;
+   border-width: thin;
+}
 caption {
    padding-bottom: 3pt;
 }
