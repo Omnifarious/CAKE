@@ -13,14 +13,7 @@
 <h1 class="title">The CAKE Message Layout (v2)</h1>
 
 <p>All CAKE messages share a common header. Part of the header contains a
-message type that determines the format of the rest of the message.</p>
-
-<p class="note"><span class="note">Note:</span> There may be portions of the
-CAKE protocol (specifically messages exchanged as part of a session) that do
-not start with this header. This document is not intended to document them.
-To find documentation for those, find the specific CAKE session negotiation
-messages (which do follow this format) that set up the session type that
-you're interested in.</p>
+  message type that determines the format of the rest of the message.</p>
 
 <table class="meslayout" border="1">
   <caption>CAKE Standard Message Header</caption>
@@ -33,14 +26,6 @@ you're interested in.</p>
   </thead>
   <tbody>
     <tr style="background: #DDD;">
-      <td>Datagram length<br />
-        <span class="note">Not always there</span></td>
-      <td>length</td>
-      <td><a href="../basictypes.xml#count"><em>count</em></a><br />
-        <span class="note">This field is <strong>only</strong> present when
-        CAKE messages are being sent over a network layer that does not
-        preserve message boundaries.</span></td>
-    </tr>
     <tr>
       <td>CAKE protocol version<br />
         <span class="note">Always 2</span></td>
@@ -50,12 +35,12 @@ you're interested in.</p>
     <tr>
       <td>Message type</td>
       <td>type</td>
-      <td>1 octet treated as a number from 0-255.</td>
-    </tr>
-    <tr>
-      <td>Hop count</td>
-      <td>hops</td>
-      <td>1 octet treates as a number form 0-255.</td>
+      <td><a href="../basictypes.xml#count"><em>count</em></a><br />
+        <span class="note">The only defined types are:<br />
+          0 - <a href="sessions.html">New session</a><br />
+          1 - <a href="sessions.html">Session continuation</a><br />
+          2 - <a href="presession.html">Pre-session information
+          exchange</a></span>
     </tr>
     <tr>
       <td>Remainder of message</td>
@@ -68,82 +53,8 @@ you're interested in.</p>
 <h3><a id="typefield">The 'type' field</a></h3>
 
 <p>This field determines what kind of message this is. It is analogous to the
-'protocol' field in an IPv4 header. Some numbers are used by core CAKE
-message types, some numbers are reserved for future use, and others are
-reserved for experimentation.</p>
+  'protocol' field in an IPv4 header.  Currently, there are only 3 defined
+  types, and it's not likely there will be more.</p>
 
-<table border="1">
-  <caption>Message types</caption>
-  <thead align="center">
-    <tr>
-      <td>Value<br />
-        or range</td>
-      <td>Message type description</td>
-    </tr>
-  </thead>
-  <tbody>
-    <tr align="center">
-      <td>0</td>
-      <td class="desc"><span><a href="type_0.html">Unicast datagram
-            messages</a></span>
-
-        <p>These messages are like UDP packets. They don't require any data to
-          have previously been exchanged with the recipient and they're
-          complete unto themselves.</p>
-
-        <p>Examples of these kinds of requests from other protocols are:</p>
-        <ul>
-          <li>DNS requests and responses</li>
-          <li>mail messages (SMTP)</li>
-          <li>HTTP/1.0 requests and responses (HTTP/1.1 requests can be
-            pipelined and have multiple requests serviced per session.)</li>
-          <li>RPC calls</li>
-        </ul>
-      </td>
-    </tr>
-  </tbody>
-  <thead>
-    <tr>
-      <td colspan="2">No other message types are currently defined, so the
-        following describes blocks of reserved numbers.</td>
-    </tr>
-  </thead>
-  <thead align="center">
-    <tr>
-      <td>Value<br />
-        or range</td>
-      <td>Message type description</td>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>1-63</td>
-      <td class="desc"><span>Reserved for future use</span>
-
-        <p>These message types are reserved for future uses in CAKE.</p>
-      </td>
-    </tr>
-    <tr>
-      <td>64-127</td>
-      <td class="desc"><span>Reserved for experimental use</span>
-
-        <p>These message can (and should) be dropped by nodes that do not
-          understand them.  What actual message type they refer to may vary
-          over time.  They are reserved for use in experiements in creating new
-          kinds of messages.</p>
-      </td>
-    </tr>
-    <tr>
-      <td>128-255</td>
-      <td class="desc"><span>Reserved for future unspecified use</span>
-
-        <p>Maybe CAKE will need more message types. Maybe lots of people will
-        start experimenting and want larger blocks of message types to use.
-        Maybe something completely new needs to be done. Who knows? That's
-        what these message types are reserved for.</p>
-      </td>
-    </tr>
-  </tbody>
-</table>
 </body>
 </html>
