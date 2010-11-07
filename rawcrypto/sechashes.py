@@ -111,27 +111,93 @@ class _double_wrapper(object):
                           doc="internal block size of hash function")
 
 class shad_256(_double_wrapper):
-    """Double SHA - SHA2_256(SHA2_256(data))
-    Less susceptible to length extension attacks than SHA2_256
-    alone."""
+    """
+    Double SHA - SHA2_256(SHA2_256(data))
+    Less susceptible to length extension attacks than SHA2_256 alone.
+
+    >>> import binascii
+    >>> s = shad_256('hello world')
+    >>> s.name
+    'shad256'
+    >>> int(s.digest_size)
+    32
+    >>> int(s.block_size)
+    64
+    >>> s.hexdigest()
+    'bc62d4b80d9e36da29c16c5d4d9f11731f36052c72401a76c23c0fb5a9b74423'
+    >>> binascii.hexlify(s.digest()) == s.hexdigest()
+    True
+    >>> s2 = s.copy()
+    >>> s2.name
+    'shad256'
+    >>> s2.digest() == s.digest()
+    True
+    >>> s2.update("text")
+    >>> s2.digest() == s.digest()
+    False
+    """
     __slots__ = ()
     def __init__(self, *args):
         super(shad_256, self).__init__(sha2_256, *args)
     name = property(lambda self: 'shad256', doc='algorithm name')
 
 class shad_384(_double_wrapper):
-    """Double SHA - SHA2_384(SHA2_384(data))
-    Less susceptible to length extension attacks than SHA2_384
-    alone."""
+    """
+    Double SHA - SHA2_384(SHA2_384(data))
+    Less susceptible to length extension attacks than SHA2_384 alone.
+
+    >>> import binascii
+    >>> s = shad_384('hello world')
+    >>> s.name
+    'shad384'
+    >>> int(s.digest_size)
+    48
+    >>> int(s.block_size)
+    128
+    >>> s.hexdigest()
+    '1b95264609c63646376a76e78a47328f8acba093ce730cbc27ffc52b2a4cd7a787043cb0d2fb4c97e38588a8a535770e'
+    >>> binascii.hexlify(s.digest()) == s.hexdigest()
+    True
+    >>> s2 = s.copy()
+    >>> s2.name
+    'shad384'
+    >>> s2.digest() == s.digest()
+    True
+    >>> s2.update("text")
+    >>> s2.digest() == s.digest()
+    False
+    """
     __slots__ = ()
     def __init__(self, *args):
         super(shad_384, self).__init__(sha2_384, *args)
     name = property(lambda self: 'shad384', doc='algorithm name')
 
 class shad_512(_double_wrapper):
-    """Double SHA - SHA2_512(SHA2_512(data))
-    Less susceptible to length extension attacks than SHA2_512
-    alone."""
+    """
+    Double SHA - SHA2_512(SHA2_512(data))
+    Less susceptible to length extension attacks than SHA2_512 alone.
+
+    >>> import binascii
+    >>> s = shad_512('hello world')
+    >>> s.name
+    'shad512'
+    >>> int(s.digest_size)
+    64
+    >>> int(s.block_size)
+    128
+    >>> s.hexdigest()
+    '0e9bff691f4d1807cc1b757f39d2bef5ffce5ba57dcee0797d1aa0a49bf55cab8bb50daa7c26fbb984df33861bdbddc27bf62f1afcff29b32326fff2e5370fdb'
+    >>> binascii.hexlify(s.digest()) == s.hexdigest()
+    True
+    >>> s2 = s.copy()
+    >>> s2.name
+    'shad512'
+    >>> s2.digest() == s.digest()
+    True
+    >>> s2.update("text")
+    >>> s2.digest() == s.digest()
+    False
+    """
     __slots__ = ()
     def __init__(self, *args):
         super(shad_512, self).__init__(sha2_512, *args)
@@ -149,3 +215,7 @@ hashdict = {
     }
 
 __all__ = tuple(hashdict.keys())
+
+if __name__ == "__main__":
+    import doctest
+    doctest.testmod()
