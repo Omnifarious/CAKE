@@ -53,7 +53,7 @@ tr.sectionhead div.note {
    text-align: left;
    font-weight: normal;
 }
-tr.seeother {
+tr.seeother td[colspan] {
     text-align: center;
 }
 div.section {

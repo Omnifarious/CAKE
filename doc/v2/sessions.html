@@ -42,7 +42,8 @@
   design of some of the 'official' protocols that run encapsulated in CAKE.</p>
 
 <table class="meslayout" border="1">
-  <caption>CAKE New Session Message (type 0 messages)</caption>
+  <caption><a name="newsession">CAKE New Session Message (type 0
+      messages)</a></caption>
   <thead>
     <tr>
       <td>Field name</td>
@@ -57,6 +58,8 @@
           Layout</a><br/>
       <span class="note">The type field in this header is 0 for this kind of
         message.</span></td>
+      <td>No</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Destination key</td>
@@ -64,12 +67,16 @@
       <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
       <td>The identity of the intended recipient of the session initiation
         request.</td>
+      <td>No</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Source key</td>
       <td>srckey</td>
       <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
       <td>The identity of the initiator of this session.</td>
+      <td>No</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Session timestamp</td>
@@ -78,6 +85,8 @@
       <td>A timestamp for liveness.  No two session initiations may have the
         same timestamp.  Timestamps older than a certain age will be ignored,
         and that age depends on the transport over which they arrive.</td>
+      <td>No</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Encryption header</td>
@@ -88,21 +97,192 @@
         512 bits.  It's hashed to generate the session key, the starting value
         for the counter for CTR mode, and the HMAC key.  In the next revision
         it will be the RSA encrypted and signed DH parameters.</td>
+      <td>With the public key of destkey</td>
+      <td>Yes</td>
     </tr>
     <tr>
-      <td>Header HMAC</td>
-      <td>headhmac</td>
+      <td>HMAC checkpoint</td>
+      <td>firsthmac</td>
       <td>16 octets</td>
-      <td>An HMAC of the following fields <span class="note">(<code>hdr.</code>
-      inidicates that it comes from the main message header and <code>||</code>
-      is the concatenation operator)</span>:<br/>
-      &lt;<code>hdr.version</code> || <code>hdr.type</code>
-        || <code>destkey</code> || <code>srckey</code> || <code>timestamp</code>
-        || <code>enchdr</code>&gt;</td>
+      <td>An encrypted HMAC of the following
+        fields <span class="note">(<code>hdr.</code>  inidicates that it comes
+        from the main message header and <code>||</code> is the concatenation
+        operator)</span>:<br/> &lt;<code>hdr.version</code>
+        || <code>hdr.type</code> || <code>destkey</code> || <code>srckey</code>
+        || <code>timestamp</code> || <code>enchdr</code>&gt;.<br/>
+
+        This is the first in a series of rolling HMACs computed over all the
+        repeated message sections that follow.</td>
+      <td>Yes</td>
+      <td>No</td>
     </tr>
     <tr class="seeother">
-      <td colspan="4">See <a href="message.html#repeated">CAKE Repeated Message
+      <td colspan="4">See <a href="#repeated">CAKE Repeated Message
           Section</a>.</td>
+      <td>See description</td>
+      <td>See description</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>It is perfectly valid to create a new session for every message.  But if
+  both sides agree it's possible to store session information and use it for
+  several messages.</p>
+
+<p>Here is what a new message that is using existing session information looks
+  like.</p>
+
+<table class="meslayout" border="1">
+  <caption><a name="oldsession">CAKE Session Continuation Message (type 1
+      messages)</a></caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td>Basic field type</td>
+      <td>Description</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="seeother">
+      <td colspan="4">See <a href="message.html">The CAKE v2 Message
+          Layout</a><br/>
+      <span class="note">The type field in this header is 0 for this kind of
+        message.</span></td>
+      <td>No</td>
+      <td>firsthmac</td>
+    </tr>
+    <tr>
+      <td>Destination key</td>
+      <td>destkey</td>
+      <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
+      <td>The identity of the intended recipient of the session initiation
+        request.</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Source key</td>
+      <td>srckey</td>
+      <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
+      <td>The identity of the initiator of this session.</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Session ID</td>
+      <td>sessionid</td>
+      <td>32-bit integer</td>
+      <td>This id is set by the entity owning the source key, each
+        (<code>destkey</code>, <code>srckey</code>, <code>sessionid</code>)
+        triple refers to a globally unique session.</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Starting byte number</td>
+      <td>startpos</td>
+      <td>64-bit integer</td>
+      <td>If this is in the middle of a previously received message, and the
+        HMAC is valid, the recipient should consider the session invalid and
+        immediately discard it and abort any communications that are using
+        it.</td>
+      <td>No</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Encrypted Header HMAC</td>
+      <td>firsthmac</td>
+      <td>16 octets</td>
+      <td>An Encrypted HMAC of the following
+        fields <span class="note">(<code>hdr.</code>  inidicates that it comes
+        from the main message header and <code>||</code> is the concatenation
+        operator)</span>:<br/> &lt;<code>hdr.version</code>
+        || <code>hdr.type</code> || <code>destkey</code> || <code>srckey</code>
+        || <code>startpos</code>&gt;<br/>
+
+        This is the first in a series of rolling HMACs computed over all the
+        repeated message sections that follow.</td>
+      <td>Yes</td>
+      <td>No</td>
+    </tr>
+    <tr class="seeother">
+      <td colspan="4">See <a href="#repeated">CAKE Repeated Message
+          Section</a>.</td>
+      <td>See description</td>
+      <td>See description</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Lastly, the meat of a session consists of 'repeated message sections'.
+  These are common to both session initiation and session continuation methods.
+  This section can be repeated an arbitrary number of times as long as the
+  limitation of <code>2<sup>64</sup> - 1</code> enrypted bytes exchanged per
+  session is not exceeded</p>
+
+<table class="meslayout" border="1">
+  <caption><a name="repeated">CAKE Repeated Message sections</a></caption>
+  <thead>
+    <tr>
+      <td>Field name</td>
+      <td>Short name</td>
+      <td>Basic field type</td>
+      <td>Description</td>
+      <td>Encrypted?</td>
+      <td>MAC</td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="seeother">
+      <td colspan="4">See either the <a href="#newsession">CAKE New Session
+          Message</a> or the <a href="#oldsession">CAKE Session Continuation
+          Message</a>.<br/>
+        <span class="note">Note that both of these end with an HMAC followed by
+          this section.</span></td>
+      <td>See description</td>
+      <td>See description</td>
+    </tr>
+    <tr>
+      <td>Section length</td>
+      <td>sectlen</td>
+      <td><a href="../basictypes.xml#count"><em>count</em></a></td>
+      <td>How many bytes (including the capability id and HMAC, but not this
+        count) in this section.</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Destination capability id</td>
+      <td>destcap</td>
+      <td><a href="../basictypes.xml#cont"><em>count</em></a></td>
+      <td>The short name of the capability this message is addressed to. 0 and
+        1 are reserved short names that always refer to the same capability.  0
+        is the session control capability, and 1 is the chaff (i.e. discard
+        this data) capability that can be used to make timing and length
+        analysis attacks harder.</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Section Data</td>
+      <td>sectdata</td>
+      <td>an integer number of octets of uninterpreted data</td>
+      <td>This is basically just raw data.  It's size is sectlen -
+        (sizeof(destcap) + sizeof(HMAC)) octets.</td>
+      <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Rolling HMAC</td>
+      <td>secthmac</td>
+      <td>16 octets</td>
+      <td>This is an hmac of &lt;<code>everything previously hmaced</code>
+      || <code>sectlen</code> || <code>destcap</code>
+      || <code>sectdata</code>&gt;.  It is basically a checkpoint in a rolling
+        HMAC computed over all the data sent so far.</td>
+      <td>Yes</td>
+      <td>No</td>
     </tr>
   </tbody>
 </table>
