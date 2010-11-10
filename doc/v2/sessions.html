@@ -12,6 +12,8 @@
 <body>
 <h1 class="title">Sessions for CAKE (v2)</h1>
 
+<h2>Brief overview</h2>
+
 <p>There are two kinds of CAKE messages involved in creating and maintaining
   sessions.  Each of these two messages may contain a myriad of sub-messages,
   and each of these sub-messages, while still bound for the same CAKE id, may
@@ -41,15 +43,22 @@
   when talked about CAKE, and they will also be used and described in the
   design of some of the 'official' protocols that run encapsulated in CAKE.</p>
 
+<h2>The messages</h2>
+
+<h3><a name="newsession">New Session Message</a></h3>
+
+<p>These occur at the beginning of each session.</p>
+
 <table class="meslayout" border="1">
-  <caption><a name="newsession">CAKE New Session Message (type 0
-      messages)</a></caption>
+  <caption>CAKE New Session Message (type 0 messages)</caption>
   <thead>
     <tr>
       <td>Field name</td>
       <td>Short name</td>
       <td>Basic field type</td>
       <td>Description</td>
+      <td>Encrypted?</td>
+      <td>MAC</td>
     </tr>
   </thead>
   <tbody>
@@ -79,12 +88,14 @@
       <td>Yes</td>
     </tr>
     <tr>
-      <td>Session timestamp</td>
-      <td>timestamp</td>
-      <td><em>timestamp datatype</em></td>
-      <td>A timestamp for liveness.  No two session initiations may have the
-        same timestamp.  Timestamps older than a certain age will be ignored,
-        and that age depends on the transport over which they arrive.</td>
+      <td>Session Serial Number</td>
+      <td>sessionserial</td>
+      <td>64-bit unsigned integer with the least significant bit set to 0</td>
+      <td><p>The tuple
+          (<code>destkey</code>, <code>srckey</code>, <code>sessionserial</code>)
+          must be unique to each session.  This field has a somewhat complex
+          explanation and is explained after the messages are
+          described.</p></td>
       <td>No</td>
       <td>Yes</td>
     </tr>
@@ -125,22 +136,23 @@
   </tbody>
 </table>
 
-<p>It is perfectly valid to create a new session for every message.  But if
-  both sides agree it's possible to store session information and use it for
-  several messages.</p>
+<h3><a name="oldsession">Session Continuation Message</a></h3>
 
-<p>Here is what a new message that is using existing session information looks
-  like.</p>
+<p>These rely on session serial numbers and the associated cryptographic
+  information being stored for some period of time.  How long this will be is
+  up to the implementation, and there are higher layer protocols that allow
+  this to be negotiated.</p>
 
 <table class="meslayout" border="1">
-  <caption><a name="oldsession">CAKE Session Continuation Message (type 1
-      messages)</a></caption>
+  <caption>CAKE Session Continuation Message (type 1 messages)</caption>
   <thead>
     <tr>
       <td>Field name</td>
       <td>Short name</td>
       <td>Basic field type</td>
       <td>Description</td>
+      <td>Encrypted?</td>
+      <td>MAC</td>
     </tr>
   </thead>
   <tbody>
@@ -170,10 +182,12 @@
       <td>Yes</td>
     </tr>
     <tr>
-      <td>Session ID</td>
-      <td>sessionid</td>
-      <td>32-bit integer</td>
-      <td>This id is set by the entity owning the source key, each
+      <td>Session Serial Number</td>
+      <td>sessionserial</td>
+      <td>64-bit integer</td>
+      <td>This is the serial number used in the session creation message.  The
+        least significant bit of this serial number may be 1 for reasons
+        explained below.  Each
         (<code>destkey</code>, <code>srckey</code>, <code>sessionid</code>)
         triple refers to a globally unique session.</td>
       <td>No</td>
@@ -215,6 +229,8 @@
   </tbody>
 </table>
 
+<h3><a name="repeated">Repeated Message Section</a></h3>
+
 <p>Lastly, the meat of a session consists of 'repeated message sections'.
   These are common to both session initiation and session continuation methods.
   This section can be repeated an arbitrary number of times as long as the
@@ -222,7 +238,7 @@
   session is not exceeded</p>
 
 <table class="meslayout" border="1">
-  <caption><a name="repeated">CAKE Repeated Message sections</a></caption>
+  <caption>CAKE Repeated Message sections</caption>
   <thead>
     <tr>
       <td>Field name</td>
@@ -286,5 +302,67 @@
     </tr>
   </tbody>
 </table>
+
+<h2>Explanations</h2>
+
+<h3>So, what's this session serial number thing?</h3>
+
+<p>Session serial numbers need to be handled carefully in the CAKE protocol.  A
+  session serial number is a unique identifier for a session between two
+  parties.  And it's also a mechanism for preventing replay attacks in which
+  someone re-sends an exact copy of an old message to an entity in the hopes of
+  tricking it into acting as if it's a message the entity has never seen
+  before.</p>
+
+<p>The problem with preventing replay attacks is minimizing the amount of state
+  that needs to be stored in order to prevent them.  A session serial number
+  allows you to prevent replay attacks by simply storing a single 64-bit number
+  associated with a particular key.  If any new session requests come in that
+  are less than or equal to that number, they are potentially replays and
+  should be discarded.</p>
+
+<p>Of course, this has the disadvantage of discarding messages that arrive
+  out-of-order.  If an entity chooses to, it may choose to store the past few
+  session serial numbers it has seen.  If a new session request then comes in
+  that is not equal to any of the stored numbers and is greater than the
+  smallest of them, it can be considered valid.  This allows out-of-order
+  delivery with a window of numbers that can slide forward over time.</p>
+
+<p>But sometimes, storage of even one number is too great a burden.  For
+  example, an entity representing an extremely popular website may be contacted
+  by millions or even billions of other entities in a single day.  This would
+  require gigabytes of memory to represent the serial numbers for all the other
+  entities it talks to.  This is clearly untenable.</p>
+
+<p>It is for this reason that entities are encouraged to publish signed
+  statements declaring at what time a serial number (or serial number, destkey
+  pair if the entity is willing to assert what entities it talks to for all the
+  world to see) is no longer valid.  This allows the information about what
+  serial numbers are too old to be stored on the network rather than requiring
+  individual servers.</p>
+
+<p>If an implementation wants to support limited out-of-order delivery at the
+  price of being slightly more complex, it may elect to store the last few
+  session serial numbers used and only reject serial numbers that are older
+  than the oldest one it knows, or equal to one its already seen.  This allows
+  limited out-of-order deliver.</p>
+
+<h3>Why this least significant bit thing in session serial numbers?</h3>
+
+<p>The least signficant bit is 0 in the session serial number for any newly
+  initiated session because whenever a session is created, a reciprocal session
+  is also created in the opposite direction.  This reciprocal session has the
+  same session number except with the least signficant bit set to one.  It also
+  shares all the same cryptographic information with the initiating session,
+  but all messages sent over it go in the opposite direction.</p>
+
+<p>For example, if
+  (<code>A</code>, <code>B</code>, <code>13479177569348982452</code>) is the
+  identify for a session, their is also a corresponding session with the
+  identifier
+  (<code>B</code>, <code>A</code>, <code>13479177569348982453</code>).</p>
+
+<p>The exact duration this reciprocal session is valid for is expected to be
+  set in the first sub-message sent as part of a session.</p>
 </body>
 </html>
