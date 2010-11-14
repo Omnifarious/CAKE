@@ -45,7 +45,7 @@
 
 <h2>The messages</h2>
 
-<h3><a name="newsession">New Session Message</a></h3>
+<h3><a id="newsession">New Session Message</a></h3>
 
 <p>These occur at the beginning of each session.</p>
 
@@ -136,7 +136,7 @@
   </tbody>
 </table>
 
-<h3><a name="oldsession">Session Continuation Message</a></h3>
+<h3><a id="oldsession">Session Continuation Message</a></h3>
 
 <p>These rely on session serial numbers and the associated cryptographic
   information being stored for some period of time.  How long this will be is
@@ -229,7 +229,7 @@
   </tbody>
 </table>
 
-<h3><a name="repeated">Repeated Message Section</a></h3>
+<h3><a id="repeated">Repeated Message Section</a></h3>
 
 <p>Lastly, the meat of a session consists of 'repeated message sections'.
   These are common to both session initiation and session continuation methods.
@@ -305,7 +305,7 @@
 
 <h2>Explanations</h2>
 
-<h3>So, what's this session serial number thing?</h3>
+<h3><a id="sess_serial">So, what's this session serial number thing?</a></h3>
 
 <p>Session serial numbers need to be handled carefully in the CAKE protocol.  A
   session serial number is a unique identifier for a session between two
