@@ -10,6 +10,20 @@ p.note {
 p.note span.note {
    font-weight: bold;
 }
+span.codeline {
+   font-size: 1.1em;
+   font-family: monspace;
+}
+span.codeline span.note {
+   font-size: 0.9em;
+   font-style: italic;
+   font-family: serif;
+   color: #004000;
+}
+span.codeline > code { /* Literals within code */
+   font-size: 1.1em;
+   color: #600000;
+}
 dl.typelist dt {
    font-style: italic;
    font-size: 1.1em;
@@ -111,4 +125,17 @@ td.value {
 }
 td.range {
    text-align: center;
+}
+table.transcript {
+   margin-left: 3em;
+   padding: 0.4em;
+   list-style-type: none;
+   border: thin solid black;
+}
+table.transcript td {
+   text-align: left;
+}
+table.transcript td.value {
+   font-family: monospace;
+   white-space: pre-wrap;
 }

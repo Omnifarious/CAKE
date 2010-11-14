@@ -59,6 +59,7 @@
       <td>Description</td>
       <td>Encrypted?</td>
       <td>MAC</td>
+      <td>Signed?</td>
     </tr>
   </thead>
   <tbody>
@@ -69,6 +70,7 @@
         message.</span></td>
       <td>No</td>
       <td>Yes</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Destination key</td>
@@ -78,6 +80,7 @@
         request.</td>
       <td>No</td>
       <td>Yes</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Source key</td>
@@ -86,17 +89,20 @@
       <td>The identity of the initiator of this session.</td>
       <td>No</td>
       <td>Yes</td>
+      <td>Yes</td>
     </tr>
     <tr>
       <td>Session Serial Number</td>
       <td>sessionserial</td>
-      <td>64-bit unsigned integer with the least significant bit set to 0</td>
+      <td>64-bit unsigned integer with the <a href="#sessionlsb">least
+          significant bit</a> set to 0</td>
       <td><p>The tuple
           (<code>destkey</code>, <code>srckey</code>, <code>sessionserial</code>)
-          must be unique to each session.  This field has a somewhat complex
-          explanation and is explained after the messages are
-          described.</p></td>
+          must be unique to each session.  This field has
+          a <a href="#sess_serial">somewhat complex explanation</a> and is
+          explained after the messages are described.</p></td>
       <td>No</td>
+      <td>Yes</td>
       <td>Yes</td>
     </tr>
     <tr>
@@ -110,6 +116,17 @@
         it will be the RSA encrypted and signed DH parameters.</td>
       <td>With the public key of destkey</td>
       <td>Yes</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Session Start signature</td>
+      <td>sesssig</td>
+      <td><a href="../basictypes.xml#vls"><em>variable length
+            string</em></a></td>
+      <td>A signature by srckey of all the signed fields.</td>
+      <td>Yes</td>
+      <td>Yes</td>
+      <td>This is the signature</td>
     </tr>
     <tr>
       <td>HMAC checkpoint</td>
@@ -120,11 +137,13 @@
         from the main message header and <code>||</code> is the concatenation
         operator)</span>:<br/> &lt;<code>hdr.version</code>
         || <code>hdr.type</code> || <code>destkey</code> || <code>srckey</code>
-        || <code>timestamp</code> || <code>enchdr</code>&gt;.<br/>
+        || <code>sessionserial</code> || <code>enchdr</code>
+        || <code>sesssig</code>&gt;.<br/>
 
         This is the first in a series of rolling HMACs computed over all the
         repeated message sections that follow.</td>
       <td>Yes</td>
+      <td>This is the MAC.</td>
       <td>No</td>
     </tr>
     <tr class="seeother">
@@ -132,6 +151,7 @@
           Section</a>.</td>
       <td>See description</td>
       <td>See description</td>
+      <td>No</td>
     </tr>
   </tbody>
 </table>
@@ -168,7 +188,7 @@
       <td>Destination key</td>
       <td>destkey</td>
       <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
-      <td>The identity of the intended recipient of the session initiation
+      <td>The identity of the intended recipient of the session continuation
         request.</td>
       <td>No</td>
       <td>Yes</td>
@@ -177,7 +197,8 @@
       <td>Source key</td>
       <td>srckey</td>
       <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
-      <td>The identity of the initiator of this session.</td>
+      <td>The identity of the initiator of the source of this session
+        continuation request.</td>
       <td>No</td>
       <td>Yes</td>
     </tr>
@@ -186,8 +207,8 @@
       <td>sessionserial</td>
       <td>64-bit integer</td>
       <td>This is the serial number used in the session creation message.  The
-        least significant bit of this serial number may be 1 for reasons
-        explained below.  Each
+        <a href="#sessionlsb">least significant bit</a> of this serial number
+        may be 1 for reasons <a href="#sessionlsb">explained below</a>.  Each
         (<code>destkey</code>, <code>srckey</code>, <code>sessionid</code>)
         triple refers to a globally unique session.</td>
       <td>No</td>
@@ -335,19 +356,24 @@
   entities it talks to.  This is clearly untenable.</p>
 
 <p>It is for this reason that entities are encouraged to publish signed
-  statements declaring at what time a serial number (or serial number, destkey
-  pair if the entity is willing to assert what entities it talks to for all the
-  world to see) is no longer valid.  This allows the information about what
-  serial numbers are too old to be stored on the network rather than requiring
-  individual servers.</p>
+  statements declaring at what time a serial number it generates is no longer
+  valid.  This allows the information about what serial numbers are too old to
+  be stored on the network rather than requiring individual servers.</p>
+
+<p>Of course, if one entity is remembering nothing about another entity, the
+  question of what a 'replay attack' even means is an interesting question.  I
+  can think of situations in which preventing these is still important, but the
+  most common scenario to me seems to be a DoS attack, and this protocol
+  provides only limited protection against these.</p>
 
 <p>If an implementation wants to support limited out-of-order delivery at the
   price of being slightly more complex, it may elect to store the last few
-  session serial numbers used and only reject serial numbers that are older
-  than the oldest one it knows, or equal to one its already seen.  This allows
-  limited out-of-order deliver.</p>
+  session serial numbers used and only reject serial numbers that are either
+  older than the oldest one it knows, or equal to one its already seen.  This
+  allows limited out-of-order delivery.</p>
 
-<h3>Why this least significant bit thing in session serial numbers?</h3>
+<h3><a id="sessionlsb">Why this least significant bit thing in session serial
+    numbers?</a></h3>
 
 <p>The least signficant bit is 0 in the session serial number for any newly
   initiated session because whenever a session is created, a reciprocal session
@@ -364,5 +390,89 @@
 
 <p>The exact duration this reciprocal session is valid for is expected to be
   set in the first sub-message sent as part of a session.</p>
+
+<h3><a id="rollinghmac">What do you mean by 'rolling HMAC'?</a></h3>
+
+<p>Whenever an HMAC is computed for a message it includes everything that was
+  MACed by the previous HMAC as well as any new elements.  But this does not
+  cross message boundaries, even if the two messages are part of the same
+  session.</p>
+
+<p>For example, Alice sends Bob a session initiation message:</p>
+
+<p><span class="note">Note that fields to which the MAC isn't applied will be
+    in italics, though in this case that isn't any of them.  </span></p>
+
+<table class="transcript">
+  <tr>
+    <td class="fldname">version</td>
+    <td class="value">2</td>
+  </tr>
+  <tr>
+    <td class="fldname">type</td>
+    <td class="value">0</td></tr>
+  <tr>
+    <td class="fldname">destkey</td>
+    <td class="value">2BS2C2HOG62754DFYSMTNMNVFCZA7YQXRPRXNIOF67LNBZNZAK3A</td>
+  </tr>
+  <tr>
+    <td class="fldname">srckey</td>
+    <td class="value">XCJQ7IFSGXJ4MEK6P4CBICW352KTWJURU4PWTZOMBLXD4YATK2ZQ</td>
+  </tr>
+  <tr>
+    <td class="fldname">sessionserial</td>
+    <td class="value">1289704186994818</td>
+  </tr>
+  <tr>
+    <td class="fldname">enchdr</td>
+    <td class="value">A bunch of random bits</td>
+  </tr>
+  <tr>
+    <td class="fldname">sessig</td>
+    <td class="value">A bunch of random bits that represent a signature</td>
+  </tr>
+</table>
+
+<p>The first HMAC is the next field.  The hash includes all of the preceding
+  fields.  So it's:<br/>
+  <br/>
+  <span class="codeline">HMAC(key <span class="note">(derived
+      from <code>enchdr</code>)</span>, <code>2</code> || <code>0</code>
+      || <code>2BS2C2HOG62754DFYSMTNMNVFCZA7YQXRPRXNIOF67LNBZNZAK3A</code>
+      || <code>XCJQ7IFSGXJ4MEK6P4CBICW352KTWJURU4PWTZOMBLXD4YATK2ZQ</code>
+      || <code>1289704186994818</code> || <code>A bunch of random bits</code>
+      || <code>A bunch of random bits that represent a
+      signature</code>)</span>.</p>
+
+<p>The next HMAC is after the first block of actual message:</p>
+
+<table class="transcript">
+  <tr>
+    <td class="fldname">sectlen</td>
+    <td class="value">129</td>
+  </tr>
+  <tr>
+    <td class="fldname">destcap</td>
+    <td class="value">0</td></tr>
+  <tr>
+    <td class="fldname">secdata</td>
+    <td class="value">I will remember session 1289704186994819 for 30 seconds or until I say I've forgotten it, whichever comes first.</td>
+  </tr>
+</table>
+
+<p>The next HMAC is the next field.  The hash includes all of the fields the
+  first HMAC included. So it's:<br/>
+  <br/>
+  <span class="codeline">HMAC(key <span class="note">(derived
+      from <code>enchdr</code>)</span>, <code>2</code> || <code>0</code>
+      || <code>2BS2C2HOG62754DFYSMTNMNVFCZA7YQXRPRXNIOF67LNBZNZAK3A</code>
+      || <code>XCJQ7IFSGXJ4MEK6P4CBICW352KTWJURU4PWTZOMBLXD4YATK2ZQ</code>
+      || <code>1289704186994818</code> || <code>A bunch of random bits</code>
+      || <code>A bunch of random bits that represent a signature</code>
+      || <code>129</code> || <code>0</code> || <code>I will remember session
+      1289704186994819 for 30 seconds or until I say I've forgotten it,
+      whichever comes first.</code>)</span>.</p>
+
+
 </body>
 </html>
