@@ -475,6 +475,58 @@
       whichever comes first.</code>)</span>.
 </p>
 
+<h3><a id="sym_encryption">And the encryption, what's going on there?</a></h3>
+
+<p>Well, there are two parts to this question, and I'm only going to explain
+  one part here.</p>
+
+<p>The part I'm not going to explain here have to do with the fields only
+  present in a <a href="#newsession">new session message</a>, in particular
+  the <code>enchdr</code> and <code>sesssig</code> fields.  These fields hold
+  information that's handled by public key cryptography, and CAKE has a couple
+  of rather unique ways of handling this kind of encryption that deserve long
+  and detailed explanations of their own.</p>
+
+<p>What I will explain is how the encryption by which all the data in the
+  session is encrypted.  The public key portion is just used to encrypt the
+  data that's then used to create the real encryption keys used by the rest of
+  the system.</p>
+
+<p>The <code>enchdr</code> field contains some random data from a
+  cryptographically secure random number generator that actually uses real
+  world entropy to generate the numbers.  This raw random data is then
+  processed by a hash algorithm to get set 512 bits of random data.</p>
+
+<p>This 512 bits is then split up into three
+  pieces, <code>key</code>, <code>IV</code>, and <code>hmac_key</code>:
+  <oL>
+    <li>256 bits that are used as the key for the AES 256 with a 128 bit block
+      size (aka '<code>key</code>')</li>
+    <li>128 bits that are used as the starting number for a series of 128-bit
+      numbers that are encrypted by AES-256 to be used in CTR mode (aka
+      '<code>IV</code>').</li>
+    <li>128 bits that are used as the key for the HMAC algorithm (aka
+      '<code>hmac_key</code>')</li>
+  </ol>
+</p>
+
+<p>As was mentioned, the basic cipher used is AES-256 with a 128-bit block size
+  in <a href="http://en.wikipedia.org/wiki/Block_cipher_modes_of_operation#Counter_.28CTR.29">CTR
+  mode</a>. The counter starts at an IV sent in the encryption header and
+  counts up from there.  Since a session may only transmit 2<sup>64</sup> bytes
+  of data the counter will have an maximum interval of
+  [<code>IV</code>, <code>IV</code> + 2<sup>60</sup>.  It is 2<sup>60</sup>
+  rather than 2<sup>64</sup> because 16 (aka 2<sup>4</sup>) bytes are encrypted
+  for each value of the counter.</p>
+
+<p>The system keeps a count of exactly how many encrypted bytes have been
+  transmitted in a given message.  Each and every encrypted byte counts,
+  including the encrypted bytes of the MACs.  A message need not end on a block
+  boundary, and so a session continuation message may pick up at the beginning
+  of a block.  When storing session data, it is advisable to store the
+  encryption key and the IV and simply add the value of the encrypted byte
+  count divided by the block size to the IV to determine which value to encrypt
+  for the upcoming xor block.</p>
 
 </body>
 </html>
