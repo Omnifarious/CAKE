@@ -504,17 +504,17 @@
   processed by a hash algorithm to get set 512 bits of random data.</p>
 
 <p>This 512 bits is then split up into three
-  pieces, <code>key</code>, <code>IV</code>, and <code>hmac_key</code>:
-  <oL>
-    <li>256 bits that are used as the key for the AES 256 with a 128 bit block
-      size (aka '<code>key</code>')</li>
-    <li>128 bits that are used as the starting number for a series of 128-bit
-      numbers that are encrypted by AES-256 to be used in CTR mode (aka
-      '<code>IV</code>').</li>
-    <li>128 bits that are used as the key for the HMAC algorithm (aka
-      '<code>hmac_key</code>')</li>
-  </ol>
-</p>
+  pieces, <code>key</code>, <code>IV</code>, and <code>hmac_key</code>:</p>
+
+<ol>
+  <li>256 bits that are used as the key for the AES 256 with a 128 bit block
+    size (aka '<code>key</code>')</li>
+  <li>128 bits that are used as the starting number for a series of 128-bit
+    numbers that are encrypted by AES-256 to be used in CTR mode (aka
+    '<code>IV</code>').</li>
+  <li>128 bits that are used as the key for the HMAC algorithm (aka
+    '<code>hmac_key</code>')</li>
+</ol>
 
 <p>As was mentioned, the basic cipher used is AES-256 with a 128-bit block size
   in <a href="http://en.wikipedia.org/wiki/Block_cipher_modes_of_operation#Counter_.28CTR.29">CTR
