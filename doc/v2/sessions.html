@@ -512,12 +512,12 @@
 
 <p>As was mentioned, the basic cipher used is AES-256 with a 128-bit block size
   in <a href="http://en.wikipedia.org/wiki/Block_cipher_modes_of_operation#Counter_.28CTR.29">CTR
-  mode</a>. The counter starts at an IV sent in the encryption header and
-  counts up from there.  Since a session may only transmit 2<sup>64</sup> bytes
-  of data the counter will have an maximum interval of
-  [<code>IV</code>, <code>IV</code> + 2<sup>60</sup>.  It is 2<sup>60</sup>
-  rather than 2<sup>64</sup> because 16 (aka 2<sup>4</sup>) bytes are encrypted
-  for each value of the counter.</p>
+  mode</a>. The counter starts at an IV sent in the encryption header in the
+  <a href="#newsession">new session message</a> and counts up from there.
+  Since a session may only transmit 2<sup>64</sup> bytes of data the counter
+  will have an maximum interval of [<code>IV</code>, <code>IV</code> +
+  2<sup>60</sup>.  It is 2<sup>60</sup> rather than 2<sup>64</sup> because 16
+  (aka 2<sup>4</sup>) bytes are encrypted for each value of the counter.</p>
 
 <p>The system keeps a count of exactly how many encrypted bytes have been
   transmitted in a given message.  Each and every encrypted byte counts,
