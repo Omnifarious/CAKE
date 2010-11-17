@@ -45,6 +45,12 @@
 
 <h2>The messages</h2>
 
+<p class="note">First, a note about the MAC column:</p>
+
+<p class="note">The <strong>Yes(D)</strong> and <strong>Yes(L)</strong> in the
+  MAC column refers to whether the MAC is of the literal (aka L) data found in
+  the message on the wire, or the decrypted (aka D) version of that data.</p>
+
 <h3><a id="newsession">New Session Message</a></h3>
 
 <p>These occur at the beginning of each session.</p>
@@ -69,7 +75,7 @@
       <span class="note">The type field in this header is 0 for this kind of
         message.</span></td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
       <td>Yes</td>
     </tr>
     <tr>
@@ -79,7 +85,7 @@
       <td>The identity of the intended recipient of the session initiation
         request.</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
       <td>Yes</td>
     </tr>
     <tr>
@@ -88,7 +94,7 @@
       <td><a href="../basictypes.xml#key_name"><em>key name</em></a></td>
       <td>The identity of the initiator of this session.</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
       <td>Yes</td>
     </tr>
     <tr>
@@ -102,7 +108,7 @@
           a <a href="#sess_serial">somewhat complex explanation</a> and is
           explained after the messages are described.</p></td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
       <td>Yes</td>
     </tr>
     <tr>
@@ -115,7 +121,7 @@
         for the counter for CTR mode, and the HMAC key.  In the next revision
         it will be the RSA encrypted and signed DH parameters.</td>
       <td>With the public key of destkey</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
       <td>Yes</td>
     </tr>
     <tr>
@@ -125,7 +131,7 @@
             string</em></a></td>
       <td>A signature by srckey of all the signed fields.</td>
       <td>Yes</td>
-      <td>Yes</td>
+      <td>Yes(D)</td>
       <td>This is the signature</td>
     </tr>
     <tr>
@@ -182,7 +188,7 @@
       <span class="note">The type field in this header is 0 for this kind of
         message.</span></td>
       <td>No</td>
-      <td>firsthmac</td>
+      <td>Yes(L)</td>
     </tr>
     <tr>
       <td>Destination key</td>
@@ -191,7 +197,7 @@
       <td>The identity of the intended recipient of the session continuation
         request.</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
     </tr>
     <tr>
       <td>Source key</td>
@@ -200,7 +206,7 @@
       <td>The identity of the initiator of the source of this session
         continuation request.</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
     </tr>
     <tr>
       <td>Session Serial Number</td>
@@ -212,7 +218,7 @@
         (<code>destkey</code>, <code>srckey</code>, <code>sessionid</code>)
         triple refers to a globally unique session.</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
     </tr>
     <tr>
       <td>Starting byte number</td>
@@ -223,7 +229,7 @@
         immediately discard it and abort any communications that are using
         it.</td>
       <td>No</td>
-      <td>Yes</td>
+      <td>Yes(L)</td>
     </tr>
     <tr>
       <td>Encrypted Header HMAC</td>
@@ -287,7 +293,7 @@
       <td>How many bytes (including the capability id and HMAC, but not this
         count) in this section.</td>
       <td>Yes</td>
-      <td>Yes</td>
+      <td>Yes(D)</td>
     </tr>
     <tr>
       <td>Destination capability id</td>
@@ -299,7 +305,7 @@
         this data) capability that can be used to make timing and length
         analysis attacks harder.</td>
       <td>Yes</td>
-      <td>Yes</td>
+      <td>Yes(D)</td>
     </tr>
     <tr>
       <td>Section Data</td>
@@ -308,7 +314,7 @@
       <td>This is basically just raw data.  It's size is sectlen -
         (sizeof(destcap) + sizeof(HMAC)) octets.</td>
       <td>Yes</td>
-      <td>Yes</td>
+      <td>Yes(D)</td>
     </tr>
     <tr>
       <td>Rolling HMAC</td>
