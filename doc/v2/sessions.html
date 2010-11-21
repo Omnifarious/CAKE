@@ -500,8 +500,11 @@
 
 <p>The <code>enchdr</code> field contains some random data from a
   cryptographically secure random number generator that actually uses real
-  world entropy to generate the numbers.  This raw random data is then
-  processed by a hash algorithm to get set 512 bits of random data.</p>
+  world entropy to generate the numbers.  The source key name and this raw
+  random data is then processed by a hash algorithm to get set 512 bits of
+  random data.  Since the source key name is used in the hash, this means
+  different values will be generated for the <a href="#sessionlsb">reciprocal
+  session</a> even though the random data is the same.</p>
 
 <p>This 512 bits is then split up into three
   pieces, <code>key</code>, <code>IV</code>, and <code>hmac_key</code>:</p>
