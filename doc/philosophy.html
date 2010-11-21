@@ -20,30 +20,32 @@
 <h3>CAKE provides identity protection.</h3>
 
 <p>The most important goal of CAKE is ensuring that it's always possible to
-know that the entitiy who's communicating with you today is the same entity
-you communicated with yesterday.</p>
+  know that the entitiy who's communicating with you today is the same entity
+  you communicated with yesterday.</p>
 
 <p>This is distinctly different from the PKI philosophy if trying to tell you
-that someone (or something) you're communicating with has a particular
-publicly recognized identity by the standards of some certificate authority
-or other traditional public authority.</p>
+  that someone (or something) you're communicating with has a particular
+  publicly recognized identity by the standards of some certificate authority
+  or other traditional public authority.</p>
 
-<p>It achieves this by using public keys as the source or destination
-addresses of messages. It also uses digital signatures for integrity
-protection, so you can also be sure the a message came from the stated source
-address.</p>
+<p>CAKE achieves its goal by using public keys as the source or destination
+  addresses of messages. It uses a MAC (the key for which is digitally signed)
+  for integrity protection, so you can also be sure the a message came from the
+  stated source address, even though the MAC (by design) does not allow you
+  prove the message's source to others.</p>
 
 <p>I've chosen to do it this way because public keys are natural identifiers
-for things you hold conversations with. Because things you hold conversations
-with have internal state that's hidden from you, you can use a public key to
-verify that they know the associated private key (an internal state that's
-hiddent from you), without finding out what that private key is.</p>
+  for things you hold conversations with. The chief reason to hold a
+  conversation with something is that it has internal state that's hidden from
+  you.  Public keys are natural identifiers because you can use a public key to
+  verify that they know the associated private key (an internal state that's
+  hiddent from you), without finding out what that private key is.</p>
 
 <p>I wrote a paper awhile ago that inspired me to do this. It's a more
-detailed, long-winded and less refined paper on why I think public keys are
-the rght kinds of names:<br />
-<a href="http://www.omnifarious.org/~hopper/technical/naming.html">Naming and
-the Internet</a></p>
+  detailed, long-winded and less refined paper on why I think public keys are
+  the rght kinds of names:<br />
+  <a href="http://www.omnifarious.org/~hopper/technical/naming.html">Naming and
+    the Internet</a></p>
 
 <h3>CAKE is encrypted and integrity protected.</h3>
 
@@ -55,31 +57,20 @@ the Internet</a></p>
   <li>Only the sender indicated in the message actually sent the message.</li>
 </ul>
 
-<p>The last goal is difficult to achieve for single-shot unicast messages as
-such messages are vulnerable to replay attacks. If you have a protocol that
-involves the exchange of several such messages, CAKE provides some protection
-in the form of 'cookies' in the message. These cookies are publicly readable
-nonces. A reply that happens within a certain timeframe is expected to
-include the senders cookie.</p>
+<h3>CAKE is no longer especially filterable.</h3>
 
-<p>I'm still thinking through cookies, so I'm not sure if the CAKE layer will
-reject messages that do not include a cookie that was recently sent to the
-message sender by the message recipient. I may decide that this should be
-left to the higher layer protocols.</p>
+<p>Originally I thought that the details of which protocols were being spoken
+  inside of CAKE messages would still be available to packet inspection at
+  higher layers.  I have since realized that this cannot be done in keeping
+  with the spirit of the rest of CAKE.</p>
 
-<h3>CAKE is filterable.</h3>
-
-<p>CAKE is also designed to be filterable by firewalls on a per-protocol
-basis.</p>
-
-<p>CAKE achieves this by leaving the source, destination, protocol, and
-cookies of a message unencrypted. These fields are integrity protected, so
-they cannot be altered. But, since they are readable by entities other than
-the recipient, they can be filtered on.</p>
-
-<p>In reality, of course, once you've let any kind of communication with the
-outside world, there is no feasible way of preventing any information
-whatsoever from being communicated. Though you can make communicating some
-things and communicating in some ways more difficult than others.</p>
+<p>Doing this requires a centrally administered global namespace for protocols,
+  which is at odds with the idea that names should be assigned in a distributed
+  and secure fashion. Additionally it is at odds with
+  implementing <a href="http://en.wikipedia.org/wiki/Capability-based_security">capability-based
+  security</a> because the existence of such a globally defined list of
+  protocols implies that all entities in the system should respond to requests
+  to speak these protocols with other entities or use an authentication based
+  scheme for denying access even though the entity knows the proper token.</p>
 </body>
 </html>
