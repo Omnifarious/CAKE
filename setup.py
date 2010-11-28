@@ -15,6 +15,8 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
+from __future__ import absolute_import
+
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
 Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
@@ -41,16 +43,24 @@ __verinfo__ = {
     }
 
 from distutils.core import setup, Extension
+from distutils import sysconfig as _sysconf
+import os.path as _osp
 
-setup(name="_pract_crypto", version="1.0",
+VERSION = "1.0"
+incdir = _osp.join(_sysconf.PREFIX, 'include')
+libdir = _osp.join(_sysconf.PREFIX, 'lib')
+setup(name="pract_crypto", version=VERSION,
       ext_modules=[Extension("rawcrypto.pract_crypto",
-                             ["GMPInteger.cpp",
-                              "RawRSAPrivate.cpp", "RawRSAPublic.cpp",
-                              "namespacedocs.cpp",
-                              "PRNG.cpp",
-                              "AES256.cpp", "AES_CTR.cpp",
-                              "gladman-aes/aescrypt.c",
-                              "gladman-aes/aeskey.c",
-                              "gladman-aes/aestab.c",
-                              "pract_crypto_boost.cpp"],
-                             libraries=["gmp", "boost_python"])])
+                             ["rawcrypto/GMPInteger.cpp",
+                              "rawcrypto/RawRSAPrivate.cpp",
+                              "rawcrypto/RawRSAPublic.cpp",
+                              "rawcrypto/namespacedocs.cpp",
+                              "rawcrypto/PRNG.cpp",
+                              "rawcrypto/AES256.cpp", "rawcrypto/AES_CTR.cpp",
+                              "rawcrypto/gladman-aes/aescrypt.c",
+                              "rawcrypto/gladman-aes/aeskey.c",
+                              "rawcrypto/gladman-aes/aestab.c",
+                              "rawcrypto/pract_crypto_boost.cpp"],
+                             libraries=["gmp", "boost_python"],
+                             include_dirs=[incdir],
+                             library_dirs=[libdir])])
