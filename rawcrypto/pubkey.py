@@ -56,7 +56,7 @@ def checkMaxBits(bits, strval):
 ##             else:
 ##                 return 1
 
-class AsymmetricKey:
+class AsymmetricKey(object):
     pass
 
 class PublicKey(AsymmetricKey):

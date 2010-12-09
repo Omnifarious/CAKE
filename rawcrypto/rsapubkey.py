@@ -40,16 +40,17 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-import pubkey
-from pract_crypto import RawRSAPrivate as _RawRSAPrivate
-from pract_crypto import RawRSAPublic as _RawRSAPublic
-from pract_crypto import PRNG as _PRNG
+from . import pubkey
+from .pract_crypto import RawRSAPrivate as _RawRSAPrivate
+from .pract_crypto import RawRSAPublic as _RawRSAPublic
+from .pract_crypto import PRNG as _PRNG
 from longconvert import packcount as _packcount
 from longconvert import unpackcount as _unpackcount
 
 class PublicKey(pubkey.PublicKey):
     keytype = 0L
     def __init__(self, n):
+        super(PublicKey, self).__init__()
         self._rsa = _RawRSAPublic(n)
         usablekeybits = self._rsa.keybits - 1
         self.maxmsgdatabits = usablekeybits
@@ -62,12 +63,12 @@ class PublicKey(pubkey.PublicKey):
     def serialize(self):
         n = self._rsa.n
         return _packcount(len(n)) + n
+    @staticmethod
     def deserialize(keydat):
         (lenn, keydat) = _unpackcount(keydat)
         if lenn > len(keydat):
             raise TypeError("Bad length string given for deserialization")
         return PublicKey(keydat[0:lenn])
-    deserialize = staticmethod(deserialize)
 
 class PrivateKey(pubkey.PrivateKey):
     keytype = 2L
@@ -86,7 +87,7 @@ class PrivateKey(pubkey.PrivateKey):
         return self._rsa.createSignature(msgdata)
     def _decryptData(self, data):
         return self._rsa.decryptData(data)
-
+    @staticmethod
     def deserialize(keydat):
         (lenp, keydat) = _unpackcount(keydat)
         if lenp >= len(keydat):
@@ -96,7 +97,6 @@ class PrivateKey(pubkey.PrivateKey):
         if lenq > len(keydat):
             raise TypeError("Bad length string given for deserialization")
         return PrivateKey(p, keydat[0:lenq])
-    deserialize = staticmethod(deserialize)
 
     def newRandomKey(prng):
         """newRandomKey(rawcrypto.pract_crypto.PRNG) -> rawcrypto.rsapubkey.PrivateKey

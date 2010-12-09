@@ -92,7 +92,7 @@ KeyName(AsymmetricKey) -> The name of the AsymmetricKey passed in."""
     __slots__ = ('_name', '__weakref__')
 
     def __init__(self, nameorkey):
-        super(KeyName, self).__init__(self)
+        super(KeyName, self).__init__()
         if isinstance(nameorkey, KeyName):
             self._name = nameorkey._name
         elif isinstance(nameorkey, str):
