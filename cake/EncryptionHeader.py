@@ -40,8 +40,8 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-import cake.db as _db
-from cake.keystuff import asKeyName as _asKeyName
+import .db as _db
+from .keystuff import asKeyName as _asKeyName
 
 class EncryptionHeader(object):
     __copyright__ = __copyright__
