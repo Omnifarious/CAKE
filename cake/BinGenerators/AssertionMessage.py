@@ -15,7 +15,7 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
+from __future__ import absolute_import
 
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
@@ -42,10 +42,10 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from BinGenerator import BinGenerator
-from Message import Message
-from cake.AssertionMessage import AssertionMessage as _AssertionMessageType
-import cake.AdapterLib as _adlib
+from .BinGenerator import BinGenerator
+from .Message import Message
+from ..AssertionMessage import AssertionMessage as _AssertionMessageType
+from .. import AdapterLib as _adlib
 import struct as _struct
 
 class AssertionMessage(Message):

@@ -15,7 +15,7 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
+from __future__ import absolute_import
 
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
@@ -47,12 +47,12 @@ from cake.BinGenerators import Generate as _generate
 Generator = _generate
 
 def test():
-    from cake.UnicastMessage import UnicastMessage
+    from .UnicastMessage import UnicastMessage
     import cake._testkeys as testkeys
-    from cake.keystuff import KeyName
-    from cake.Parser import Parser
-    from cake.errors import VerificationError
-    from cake.errors import SignatureError
+    from .keystuff import KeyName
+    from .Parser import Parser
+    from .errors import VerificationError
+    from .errors import SignatureError
     m = UnicastMessage(0, testkeys.privkeyname, testkeys.pubkeyname,
                        '123456')
     teststr = "This is just a short little ditty."
@@ -81,8 +81,8 @@ def test():
     except SignatureError, e:
         p = Parser()
     # Finish UnicastMessage
-    from cake.KeyAssertion import KeyAssertion
-    from cake.AssertionMessage import AssertionMessage
+    from .KeyAssertion import KeyAssertion
+    from .AssertionMessage import AssertionMessage
     import time
     now = long(time.time() * 1000L)
     ka = KeyAssertion(now + (30L * 366 * 24 * 60 * 60 * 1000), testkeys.pubkey)

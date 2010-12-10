@@ -44,7 +44,7 @@ from BinGenerator import BinGenerator
 from cake.Message import Message as _MessageType
 import cake.AdapterLib as _adlib
 from struct import pack as _spack
-from longconvert import packcount as _packc
+from ..types.longconvert import packcount as _packc
 
 class Message(BinGenerator):
     __slots__ = ('_msg')

@@ -41,7 +41,7 @@ __verinfo__ = {
     }
 
 import errors as _errors
-import longconvert as _longconvert
+from .types import longconvert as _longconvert
 import cake.db as _db
 from cake.keystuff import asKeyName as _asKeyName
 

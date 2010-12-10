@@ -15,6 +15,9 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
+# Make sure we get the real Python types module later on.
+from __future__ import absolute_import
+
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
 Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
@@ -39,6 +42,7 @@ __verinfo__ = {
     'URL': '$URL$',
     'Id': '$Id$'
     }
+
 
 class AdapterLib(object):
     __slots__ = ('lib')

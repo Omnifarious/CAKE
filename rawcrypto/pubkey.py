@@ -82,9 +82,6 @@ class PublicKey(AsymmetricKey):
             raise TypeError('data must be less than %d bits' \
                             % maxencbits)
         return self._encryptData(data)
-    def serialize(self):
-        raise NotImplementedError(self.__class__.__name__,
-                                  'PublicKey.serialize')
     def _checkSignature(self, msgdata, sigdata):
         raise NotImplementedError(self.__class__.__name__,
                                   'PublicKey._checkSignature')
@@ -109,9 +106,6 @@ class PrivateKey(AsymmetricKey):
             raise TypeError('data must be less than %d bits' \
                             % maxdecbits)
         return self._decryptData(data)
-    def serialize(self):
-        raise NotImplementedError(self.__class__.__name__,
-                                  'PrivateKey.serialize')
     def publicKey(self):
         raise NotImplementedError(self.__class__.__name__,
                                   'PrivateKey.publicKey')

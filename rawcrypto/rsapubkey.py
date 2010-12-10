@@ -44,11 +44,8 @@ from . import pubkey
 from .pract_crypto import RawRSAPrivate as _RawRSAPrivate
 from .pract_crypto import RawRSAPublic as _RawRSAPublic
 from .pract_crypto import PRNG as _PRNG
-from longconvert import packcount as _packcount
-from longconvert import unpackcount as _unpackcount
 
 class PublicKey(pubkey.PublicKey):
-    keytype = 0L
     def __init__(self, n):
         super(PublicKey, self).__init__()
         self._rsa = _RawRSAPublic(n)
@@ -60,44 +57,25 @@ class PublicKey(pubkey.PublicKey):
         return msgdata == self._rsa.decryptSignature(sigdata)
     def _encryptData(self, data):
         return self._rsa.encryptData(data)
-    def serialize(self):
-        n = self._rsa.n
-        return _packcount(len(n)) + n
-    @staticmethod
-    def deserialize(keydat):
-        (lenn, keydat) = _unpackcount(keydat)
-        if lenn > len(keydat):
-            raise TypeError("Bad length string given for deserialization")
-        return PublicKey(keydat[0:lenn])
+    def getN(self):
+        return self._rsa.n
 
 class PrivateKey(pubkey.PrivateKey):
-    keytype = 2L
     def __init__(self, p, q):
         self._rsa = _RawRSAPrivate(p, q)
         usablekeybits = self._rsa.keybits - 1
         self.maxmsgdatabits = usablekeybits
         self.maxdecryptbits = usablekeybits
-    def serialize(self):
-        p = self._rsa.p
-        q = self._rsa.q
-        return ''.join((_packcount(len(p)), p, _packcount(len(q)), q))
+    def getP(self):
+        return self._rsa.p
+    def getQ(self):
+        return self._rsa.q
     def publicKey(self):
         return PublicKey(self._rsa.newPublic().n)
     def _createSignature(self, msgdata):
         return self._rsa.createSignature(msgdata)
     def _decryptData(self, data):
         return self._rsa.decryptData(data)
-    @staticmethod
-    def deserialize(keydat):
-        (lenp, keydat) = _unpackcount(keydat)
-        if lenp >= len(keydat):
-            raise TypeError("Bad length string given for deserialization")
-        p = keydat[0:lenp]
-        (lenq, keydat) = _unpackcount(keydat[lenp:])
-        if lenq > len(keydat):
-            raise TypeError("Bad length string given for deserialization")
-        return PrivateKey(p, keydat[0:lenq])
-
     def newRandomKey(prng):
         """newRandomKey(rawcrypto.pract_crypto.PRNG) -> rawcrypto.rsapubkey.PrivateKey
 

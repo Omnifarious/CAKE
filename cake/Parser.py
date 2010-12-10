@@ -15,7 +15,7 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
+from __future__ import absolute_import
 
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
@@ -42,12 +42,12 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from longconvert import unpackcount as _unpackcount
-from longconvert import unpackcount_off as _unpackcount_off
-from longconvert import unpackl as _unpackl
+from .types.longconvert import unpackcount as _unpackcount
+from .types.longconvert import unpackcount_off as _unpackcount_off
+from .types.longconvert import unpackl as _unpackl
 from struct import unpack as _unpack
-import errors as _errors
-import db as _db
+from . import errors as _errors
+from . import db as _db
 
 class LengthError(TypeError):
     def __init__(self, length, needed):

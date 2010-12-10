@@ -15,7 +15,7 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
+from __future__ import absolute_import
 
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
@@ -42,10 +42,10 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-import cake.CAKENIPMessage as _cnp
-from BinGenerator import BinGenerator
-import cake.AdapterLib as _adlib
-import longconvert as _lc
+from .. import CAKENIPMessage as _cnp
+from .BinGenerator import BinGenerator
+import ..AdapterLib as _adlib
+from ..types import longconvert as _lc
 
 class CAKENIPRequest(BinGenerator):
     __slots__ = ('request', '__weakref__')

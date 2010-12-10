@@ -49,26 +49,59 @@ import rawcrypto.pubkey as _pubkey
 from rawcrypto import shad_256 as _shad_256
 from rawcrypto import rsapubkey as _rsapubkey
 import rawcrypto.pubkey as _pubkey
-from longconvert import packcount as _packcount
-from longconvert import unpackcount as _unpackcount
+from .types.longconvert import packcount as _packcount
+from .types.longconvert import unpackcount as _unpackcount
 from rfc3548 import b2a_base32 as _b2a32
 from rfc3548 import a2b_base32 as _a2b32
+
+def serializeRSAPub(pub):
+    n = pub.getN()
+    return _packcount(len(n)) + n
+
+def deserializeRSAPub(keydata):
+    (lenn, keydata) = _unpackcount(keydata)
+    if lenn > len(keydata):
+        raise ValueError("Bad length string given for deserializing RSA "
+                         "public key.")
+    return _rsapubkey.PublicKey(keydata[:lenn])
+
+def serializeRSAPriv(priv):
+    p = priv.getP()
+    q = priv.getQ()
+    return ''.join((_packcount(len(p)), p, _packcount(len(q)), q))
+
+def deserializeRSAPriv(keydata):
+    (lenp, keydata) = _unpackcount(keydata)
+    if lenp >= len(keydata):
+        raise ValueError("Bad length string given for deserializing RSA "
+                         "private key.")
+    p = keydata[:lenp]
+    (lenq, keydata) = _unpackcount(keydata[lenp:])
+    if lenq > len(keydata):
+        raise ValueError("Bad length string given for deserializing RSA "
+                         "private key.")
+    q = keydata[:lenq]
+    return _rsapubkey.PrivateKey(p, q)
+
+_codecs = [(0, _rsapubkey.PublicKey, serializeRSAPub, deserializeRSAPub),
+           (2, _rsapubkey.PrivateKey, serializeRSAPriv, deserializeRSAPriv)]
+
+_codecs_by_type = dict((x[1], x) for x in _codecs)
+
+_codecs_by_typeval = dict((x[0], x) for x in _codecs)
 
 def serializeKey(key):
     """serializeKey(AsymmetricKey) -> a string containing a representation
                                of the key."""
-    return _packcount(key.keytype) + key.serialize()
+    (typeval, junk, serialize, junk) = _codecs_by_type[type(key)]
+    return _packcount(typeval) + serialize(key)
 
-def deserializeKey(keydat):
-    """deserializeKey(string) -> an AsymmetricKey created from the previously
+def deserializeKey(keydata):
+    """deserializeKey(bytestring) -> an AsymmetricKey created from the previously
                           serialized representation."""
-    (keytype, keydat) = _unpackcount(keydat)
-    if keytype == 0:
-        return _rsapubkey.PublicKey.deserialize(keydat)
-    elif keytype == 2:
-        return _rsapubkey.PrivateKey.deserialize(keydat)
-    else:
-        raise TypeError("Unknown key type 0x%x" % keytype)
+    (keytype, keydata) = _unpackcount(keydata)
+    (junk, junk, junk, deserialize) = _codecs_by_typeval[keytype]
+    return deserialize(keydata)
 
 def asKeyName(obj):
     """asKeyName(obj) -> KeyName(obj) or obj if obj is already a KeyName"""

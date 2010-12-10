@@ -46,7 +46,7 @@ from Assertion import Assertion
 import cake.AdapterLib as _adlib
 import struct as _struct
 from cake.keystuff import serializeKey as _serializeKey
-import longconvert as _longconvert
+from ..types import longconvert as _longconvert
 
 class KeyAssertion(Assertion):
     def __init__(self, assertion):

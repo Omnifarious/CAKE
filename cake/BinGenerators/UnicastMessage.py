@@ -15,7 +15,7 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
+from __future__ import absolute_import
 
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
@@ -42,12 +42,12 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from BinGenerator import BinGenerator
-from Message import Message
-from cake.UnicastMessage import UnicastMessage as _UnicastMessageType
-import cake.AdapterLib as _adlib
+from .BinGenerator import BinGenerator
+from .Message import Message
+from ..UnicastMessage import UnicastMessage as _UnicastMessageType
+from .. import AdapterLib as _adlib
 import struct as _struct
-import longconvert as _longconvert
+from ..types import longconvert as _longconvert
 
 class UnicastMessage(Message):
     __slots__ = ('_gen')
@@ -80,7 +80,7 @@ class UnicastMessage(Message):
         hasher.update(outdata)
         return outdata
     def _gen_next_enc(self):
-        from cake.EncryptionHeader import EncryptionHeader
+        from ..EncryptionHeader import EncryptionHeader
         import hmac
         from rawcrypto import shad_256
         from cStringIO import StringIO

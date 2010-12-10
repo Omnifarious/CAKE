@@ -15,7 +15,7 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
-from __future__ import generators
+from __future__ import absolute_import
 
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
@@ -101,7 +101,7 @@ def lookForCake(imap):
 def extractCake(msgstr):
     import email.Parser
     import rfc3548
-    import cake.nonsession
+    from . import nonsession
     decrypt = cake.nonsession.deconstructFullMessage
     parser = email.Parser.Parser()
     msg = parser.parsestr(msgstr)

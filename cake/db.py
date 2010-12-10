@@ -40,7 +40,7 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-import longconvert
+from .types import longconvert
 import cake.keystuff as keystuff
 import rawcrypto.pubkey as _pubkey
 import os
@@ -185,7 +185,7 @@ def addAssert(asrt, asrtmsg = None):
     from AssertionMessage import AssertionMessage as asrt_t
     from rawcrypto import sha2_256
     from rfc3548 import b2a_base32 as b2a_32
-    from longconvert import packl
+    from .types.longconvert import packl
     if not isinstance(asrt, asrt_t):
         raise TypeError("asrt must be of type %r" % asrt_t)
     if not asrtmsg:
@@ -232,7 +232,7 @@ import re
 asrtfile_re = re.compile('^[a-zA-Z0-9]*\.asrt$')
 
 def fetchAsserts(cnr):
-    from longconvert import packl
+    from .types.longconvert import packl
     import os
     import os.path
     isfile = os.path.isfile

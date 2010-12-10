@@ -44,7 +44,7 @@ from cake.LocationAssertion import LocationAssertion as _LocationAssertionType
 from BinGenerator import BinGenerator
 from Assertion import Assertion
 import cake.AdapterLib as _adlib
-import longconvert as _longconvert
+from ..types import longconvert as _longconvert
 
 class LocationAssertion(Assertion):
     def __init__(self, assertion):
