@@ -15,6 +15,11 @@
 # this program; if not, write to the Free Software Foundation, Inc., 59 Temple
 # Place, Suite 330, Boston, MA 02111-1307 USA
 
+try:
+    intern
+except NameError:
+    from sys import intern
+
 __copyright__ = intern(
     """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
 Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
