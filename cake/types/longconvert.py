@@ -156,6 +156,8 @@ def unpackl(bytestr):
     >>> unpackl(b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00') == 1329227995784915872903807060280344576
     True
     """
+    if isinstance(bytestr, memoryview):
+        bytestr = bytestr.tobytes()
     return int(_PyLong_FromByteArray(bytestr, len(bytestr), 0, 0))
 
 _tobyte = (chr if bytes is str else lambda x: bytes((x,)))
@@ -209,9 +211,7 @@ def packcount(count):
                              "represent!")
         return tobyte(255) + tobyte(countlen) + s
 
-_tobyteval = (ord if bytes is str else lambda x: x)
-
-def unpackcount_off(s, off = 0):
+def unpackcount(s, off = 0):
     """unpackcount(a byte string, offset in string of something
     created by packcount) -> (count value, offset of byte after count)
 
@@ -219,93 +219,74 @@ def unpackcount_off(s, off = 0):
     explanation.  A ValueError exception will be thrown for strings
     that don't start with a valid count value.
 
-    >>> unpackcount_off(b'     ' + packcount(0), 5) == (0, 6)
+    >>> unpackcount(b'     ' + packcount(0) + b'f', 5) == (0, b'f')
     True
-    >>> unpackcount_off(b'     ' + packcount(0)[:-1], 5)
+    >>> unpackcount(b'     ' + packcount(0)[:-1], 5)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount_off(b'    ' + packcount(222), 4) == (222, 5)
+    >>> unpackcount(b'    ' + packcount(222), 4) == (222, b'')
     True
-    >>> unpackcount_off(b'    ' + packcount(222)[:-1], 4)
+    >>> unpackcount(b'    ' + packcount(222)[:-1], 4)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount_off(b'   ' + packcount(223), 3) == (223, 5)
+    >>> unpackcount(b'   ' + packcount(223), 3) == (223, b'')
     True
-    >>> unpackcount_off(b'   ' + packcount(223)[:-1], 3)
+    >>> unpackcount(b'   ' + packcount(223)[:-1], 3)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount_off(b'  ' + packcount(222 + 8192), 2) == (222 + 8192, 4)
+    >>> unpackcount(b'  ' + packcount(222 + 8192), 2) == (222 + 8192, b'')
     True
-    >>> unpackcount_off(b'  ' + packcount(222 + 8192)[:-1], 2)
+    >>> unpackcount(b'  ' + packcount(222 + 8192)[:-1], 2)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount_off(b'  ' + packcount(223 + 8192), 2) == (223 + 8192, 6)
+    >>> unpackcount(b'  ' + packcount(223 + 8192) + b'fr', 2) == (223 + 8192, b'fr')
     True
-    >>> unpackcount_off(b'  ' + packcount(223 + 8192)[:-1], 2)
+    >>> unpackcount(b'  ' + packcount(223 + 8192)[:-1], 2)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount_off(b'  ' + packcount(2**4080-1), 2) == (2**4080 - 1, 514)
+    >>> unpackcount(b'  ' + packcount(2**4080-1), 2) == (2**4080 - 1, b'')
     True
-    >>> unpackcount_off(b'  ' + packcount(2**4080-1)[:-1], 2)
+    >>> unpackcount(b'  ' + packcount(2**4080-1)[:-1], 2)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount_off(b'  ' + _tobyte(255) + _tobyte(0), 2)
+    >>> unpackcount(b'  ' + _tobyte(255) + _tobyte(0), 2)
     Traceback (most recent call last):
       ...
     ValueError: The passed in string isn't a valid count!"""
-    tobyteval = _tobyteval
+    if not isinstance(s, memoryview):
+        s = memoryview(s)
+    if off != 0:
+        s = s[off:]
     try:
-        fc = tobyteval(s[off])
+        fc = ord(s[0])
         if fc < 223:
             # One byte count
-            return (fc, off + 1)
+            return (fc, s[1:])
         elif fc < (223 + 32):
             # Two byte count
             upper_5bits = fc - 223
-            lower_8bits = tobyteval(s[off + 1])
+            lower_8bits = ord(s[1])
             count = ((upper_5bits << 8) | lower_8bits) + 223
-            return (count, off + 2)
+            return (count, s[2:])
         else:
             # Variable length count, length in second octet
-            length = tobyteval(s[off + 1]) * 2
+            length = ord(s[1]) * 2
             if length <= 0:
                 raise ValueError("The passed in string isn't a valid count!")
-            # Skip past length of count itself
-            off += 2
             # Force IndexError if bytestring not long enough
-            count = s[off + length - 1]
+            count = s[1 + length]
             # Use the unpackl function to turn the octet string into a number
-            count = unpackl(s[off:(off + length)])
+            count = unpackl(s[2:(2 + length)])
             # If count fits into an int, turn it into an int
             if count < 2**31:
                 count = int(count)
-            return (count, off + length)
-    except IndexError:
+            return (count, s[(2 + length):])
+    except IndexError as e:
         raise ValueError("The passed in string is too short and not a valid "
                          "count.")
-
-def unpackcount(s):
-    """unpackcount(a string beginning with something created by
-    packcount) -> a tuple the tuple is (count, remainder of s).
-
-    See the documentation for packcount for a little more of an
-    explanation.  A ValueError exception will be thrown for strings
-    that don't start with a valid count value.
-
-    >>> unpackcount(b'\x05joe') == (5, b'joe')
-    True
-    >>> unpackcount(b'')
-    Traceback (most recent call last):
-      ...
-    ValueError: The passed in string is too short and not a valid count.
-    >>> unpackcount(b'\x01') == (1, b'')
-    True
-    """
-    (count, newoff) = unpackcount_off(s, 0)
-    return (count, s[newoff:])
