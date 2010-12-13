@@ -53,14 +53,23 @@ class NotEnoughDataError(ParseError):
 
     The dataneeded property gives a count of how many more bytes are
     needed before there is a chance (not a guarantee) that the parse
-    will succeed."""
+    will succeed.
 
-    def __init__(self, dataneeded, *args):
+    Also may contain a 'memo' that can be fed back into the parser to
+    recover parsing state."""
+
+    def __init__(self, dataneeded, memo=None, *args):
         super(NotEnoughDataError, self).__init__(*args)
-        self._dataneeded = howmuchneeded
+        self._dataneeded = int(dataneeded)
+        self._memo = memo
 
     @property
     def dataneeded(self):
         """How many more bytes of data are required before a parsing
         attempt may succeed."""
         return self._dataneeded
+    @property
+    def memo(self):
+        """An opaque object that contains information to allow the
+        parsing state to continue from where it left off."""
+        return self._memo
