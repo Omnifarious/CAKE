@@ -1,19 +1,21 @@
-# CAKE - Key Addressed Crypto Encapsulation reference protocol implementation
-# Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+# This file is part of BirthdayCAKE - Key Addressed Crypto
+# Encapsulation reference protocol implementation
 #
-# This program is free software; you can redistribute it and/or modify it under
-# the terms of the GNU General Public License as published by the Free Software
-# Foundation; either version 2 of the License, or (at your option) any later
-# version.
+# Copyright 2003-2010  Eric M. Hopper  <hopper@omnifarious.org>
 #
-# This program is distributed in the hope that it will be useful, but WITHOUT
-# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
-# FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
-# details.
+# BirthdayCAKE is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.  BirthdayCAKE is distributed in the
+# hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+# the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+# PURPOSE.  See the GNU General Public License for more details.
 #
-# You should have received a copy of the GNU General Public License along with
-# this program; if not, write to the Free Software Foundation, Inc., 59 Temple
-# Place, Suite 330, Boston, MA 02111-1307 USA
+# You should have received a copy of the GNU General Public License
+# along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.
+
+# Handle names in import statements the way they were meant to be.
+from __future__ import absolute_import
 
 """This module provides a set of classes for various secure hash
 functions.  It brings all the secure hash functions together 'under
@@ -41,22 +43,27 @@ Class member functions:
 You can look in 'hashdict' in this module for a dictionary of hash
 function names and the corresponding classes."""
 
+try:
+    intern
+except NameError:
+    from sys import intern
+
 __copyright__ = intern(
-    """CAKE - Key Addressed Crypto Encapsulation sample protocol implementation
-Copyright (C) 2003  Eric M. Hopper  <hopper@omnifarious.org>
+    """This file is part of BirthdayCAKE - Key Addressed Crypto
+Encapsulation reference protocol implementation
 
-This program is free software; you can redistribute it and/or modify it under
-the terms of the GNU General Public License as published by the Free Software
-Foundation; either version 2 of the License, or (at your option) any later
-version.
+Copyright 2003-2010  Eric M. Hopper  <hopper@omnifarious.org>
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+BirthdayCAKE is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.  BirthdayCAKE is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE.  See the GNU General Public License for more details.
 
-You should have received a copy of the GNU General Public License along with
-this program; if not, write to the Free Software Foundation, Inc., 59 Temple
-Place, Suite 330, Boston, MA 02111-1307 USA""")
+You should have received a copy of the GNU General Public License
+along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.""")
 
 __version__ = '$Rev$'[6:-2]
 __date__ = '$Date$'[7:-2]

@@ -6,13 +6,21 @@
 # BirthdayCAKE is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.  Foobar is distributed in the
+# (at your option) any later version.  BirthdayCAKE is distributed in the
 # hope that it will be useful, but WITHOUT ANY WARRANTY; without even
 # the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 # PURPOSE.  See the GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License
-# along with Foobar.  If not, see <http://www.gnu.org/licenses/>.
+# along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.
+
+# Handle names in import statements the way they were meant to be.
+from __future__ import absolute_import
+
+try:
+    intern
+except NameError:
+    from sys import intern
 
 __copyright__ = intern(
     """This file is part of BirthdayCAKE - Key Addressed Crypto
@@ -23,13 +31,13 @@ Copyright 2003-2010  Eric M. Hopper  <hopper@omnifarious.org>
 BirthdayCAKE is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.  Foobar is distributed in the
+(at your option) any later version.  BirthdayCAKE is distributed in the
 hope that it will be useful, but WITHOUT ANY WARRANTY; without even
 the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
 PURPOSE.  See the GNU General Public License for more details.
 
 You should have received a copy of the GNU General Public License
-along with Foobar.  If not, see <http://www.gnu.org/licenses/>.""")
+along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.""")
 
 __version__ = '$Rev$'
 __date__ = '$Date$'
@@ -39,10 +47,10 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from cake.LocationAssertion import LocationAssertion as _LocationAssertionType
-from BinGenerator import BinGenerator
-from Assertion import Assertion
-import cake.AdapterLib as _adlib
+from ..LocationAssertion import LocationAssertion as _LocationAssertionType
+from .BinGenerator import BinGenerator
+from .Assertion import Assertion
+from .. import AdapterLib as _adlib
 from ..types import longconvert as _longconvert
 
 class LocationAssertion(Assertion):
