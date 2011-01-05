@@ -76,6 +76,7 @@ __verinfo__ = {
 from struct import pack as _pack
 from struct import unpack as _unpack
 import ctypes as _ctypes
+from .errors import ParseError, NotEnoughDataError
 
 _PyLong_AsByteArray = _ctypes.pythonapi._PyLong_AsByteArray
 _PyLong_AsByteArray.argtypes = [_ctypes.py_object,
@@ -177,6 +178,10 @@ def packcount(count):
     count itself is variable size.  This means that the count cannot
     realistically include itself in the message length.
 
+    >>> packcount(-1) == b'\\x00'
+    Traceback (most recent call last):
+      ...
+    ValueError: A count cannot be negative!
     >>> packcount(0) == b'\\x00'
     True
     >>> packcount(222) == b'\\xde'
@@ -214,7 +219,7 @@ def packcount(count):
                              "represent!")
         return tobyte(255) + tobyte(countlen) + s
 
-def unpackcount(s, off = 0):
+def unpackcount(s, off=0):
     """unpackcount(a byte string, offset in string of something
     created by packcount) -> (count value, offset of byte after count)
 
@@ -227,61 +232,69 @@ def unpackcount(s, off = 0):
     >>> unpackcount(b'     ' + packcount(0)[:-1], 5)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string is too short and not a valid count.
+    NotEnoughDataError: 1 bytes needed - The passed in string is too short and not a valid count.
     >>> unpackcount(b'    ' + packcount(222), 4) == (222, b'')
     True
     >>> unpackcount(b'    ' + packcount(222)[:-1], 4)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string is too short and not a valid count.
+    NotEnoughDataError: 1 bytes needed - The passed in string is too short and not a valid count.
     >>> unpackcount(b'   ' + packcount(223), 3) == (223, b'')
     True
     >>> unpackcount(b'   ' + packcount(223)[:-1], 3)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string is too short and not a valid count.
+    NotEnoughDataError: 1 bytes needed - The passed in string is too short and not a valid count.
     >>> unpackcount(b'  ' + packcount(222 + 8192), 2) == (222 + 8192, b'')
     True
     >>> unpackcount(b'  ' + packcount(222 + 8192)[:-1], 2)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string is too short and not a valid count.
+    NotEnoughDataError: 1 bytes needed - The passed in string is too short and not a valid count.
     >>> unpackcount(b'  ' + packcount(223 + 8192) + b'fr', 2) == (223 + 8192, b'fr')
     True
     >>> unpackcount(b'  ' + packcount(223 + 8192)[:-1], 2)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string is too short and not a valid count.
+    NotEnoughDataError: 1 bytes needed - The passed in string is too short and not a valid count.
     >>> unpackcount(b'  ' + packcount(2**4080-1), 2) == (2**4080 - 1, b'')
     True
     >>> unpackcount(b'  ' + packcount(2**4080-1)[:-1], 2)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string is too short and not a valid count.
+    NotEnoughDataError: 1 bytes needed - The passed in string is too short and not a valid count.
+    >>> unpackcount(b'  ' + packcount(2**4080-1)[:-2], 2)
+    Traceback (most recent call last):
+      ...
+    NotEnoughDataError: 2 bytes needed - The passed in string is too short and not a valid count.
     >>> unpackcount(b'  ' + _tobyte(255) + _tobyte(0), 2)
     Traceback (most recent call last):
       ...
-    ValueError: The passed in string isn't a valid count!"""
+    ParseError: The passed in string isn't a valid count!"""
     if not isinstance(s, memoryview):
         s = memoryview(s)
     if off != 0:
         s = s[off:]
+    needed = 1
     try:
         fc = ord(s[0])
         if fc < 223:
             # One byte count
             return (fc, s[1:])
         elif fc < (223 + 32):
+            needed = 2
             # Two byte count
             upper_5bits = fc - 223
             lower_8bits = ord(s[1])
             count = ((upper_5bits << 8) | lower_8bits) + 223
             return (count, s[2:])
         else:
+            needed = 2
             # Variable length count, length in second octet
             length = ord(s[1]) * 2
             if length <= 0:
-                raise ValueError("The passed in string isn't a valid count!")
+                raise ParseError("The passed in string isn't a valid count!")
+            needed = 2 + length
             # Force IndexError if bytestring not long enough
             count = s[1 + length]
             # Use the unpackl function to turn the octet string into a number
@@ -291,5 +304,5 @@ def unpackcount(s, off = 0):
                 count = int(count)
             return (count, s[(2 + length):])
     except IndexError as e:
-        raise ValueError("The passed in string is too short and not a valid "
-                         "count.")
+        raise NotEnoughDataError(needed - len(s), "The passed in string is too "
+                                 "short and not a valid count.")
