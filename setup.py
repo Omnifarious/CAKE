@@ -51,10 +51,10 @@ from distutils.core import setup, Extension
 from distutils import sysconfig as _sysconf
 import os.path as _osp
 
-VERSION = "1.0"
+VERSION = "0.1"
 incdir = _osp.join(_sysconf.PREFIX, 'include')
 libdir = _osp.join(_sysconf.PREFIX, 'lib')
-setup(name="pract_crypto", version=VERSION,
+setup(name="BirthdayCAKE", version=VERSION,
       ext_modules=[Extension("rawcrypto.pract_crypto",
                              ["rawcrypto/GMPInteger.cpp",
                               "rawcrypto/RawRSAPrivate.cpp",
