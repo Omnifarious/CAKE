@@ -54,7 +54,44 @@ import os.path as _osp
 VERSION = "0.1"
 incdir = _osp.join(_sysconf.PREFIX, 'include')
 libdir = _osp.join(_sysconf.PREFIX, 'lib')
+long_desc = """
+BirthdayCAKE is the Python reference implementation of the CAKE
+protocol.
+
+The CAKE protocol is intended as a general purpose protocol that fits
+somewhere in the presentation, session and/or transport layers of the
+OSI model.
+
+All messages in the CAKE protocol are addressed to 'capabilities'
+owned by public keys.  All messages are also encrypted to the
+destination public key and integrity protected..
+
+For a more complete description of the protocol as well as information
+on the motiviation for creating it, visit http://www.cakem.net/
+"""
+
 setup(name="BirthdayCAKE", version=VERSION,
+      author="Eric Hopper",
+      author_email="hopper@omnifarious.org",
+      url="http://www.cakem.net/",
+      license="GPLv3+",
+      description="The Python reference implementation of the CAKE protocol.",
+      long_description=long_desc,
+      classifiers=[
+        "License :: OSI Approved :: GNU General Public License (GPL)",
+        "Development Status :: 2 - Pre-Alpha",
+        "Intended Audience :: Developers",
+        "Operating System :: MacOS :: MacOS X",
+        "Operating System :: POSIX :: Linux",
+        "Programming Language :: C++",
+        "Programming Language :: C",
+        "Programming Language :: Python",
+        "Topic :: Internet",
+        "Topic :: Software Development :: Libraries",
+        "Topic :: Security :: Cryptography",
+        "Topic :: System :: Networking"],
+      packages=['cake', 'cake.types', 'cake.BinGenerators', 'rawcrypto'],
+      py_modules=['cakeutils', 'imapssl', 'rfc3548'],
       ext_modules=[Extension("rawcrypto.pract_crypto",
                              ["rawcrypto/GMPInteger.cpp",
                               "rawcrypto/RawRSAPrivate.cpp",
