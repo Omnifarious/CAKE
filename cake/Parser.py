@@ -48,7 +48,6 @@ __verinfo__ = {
     }
 
 from .types.longconvert import unpackcount as _unpackcount
-from .types.longconvert import unpackcount_off as _unpackcount_off
 from .types.longconvert import unpackl as _unpackl
 from struct import unpack as _unpack
 from . import errors as _errors

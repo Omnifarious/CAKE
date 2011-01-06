@@ -52,7 +52,7 @@ from .sechashes import sha2_256
 class InfiniteString:
     __slots__ = ('hash', 'entropy', 'count', 'uncondensed')
     def __init__(self):
-        self.hash = sha2_256.new()
+        self.hash = sha2_256()
         self.entropy = []
         self.count = 0
         self.uncondensed = 0
@@ -96,7 +96,7 @@ def addEntropy(source, counter, entropy):
 def entropyEstimate():
     return min(_total_entropy / _numpools, len(_entropy_pools[0]))
 
-def getSeed(size = sha2_256.digestsize):
+def getSeed(size = sha2_256().digestsize):
     global _pool_counter
     global _total_entropy
     curcount = _pool_counter

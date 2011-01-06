@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.
-,
+
 # Handle names in import statements the way they were meant to be.
 from __future__ import absolute_import
 

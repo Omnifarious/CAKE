@@ -94,3 +94,6 @@ class NotEnoughDataError(ParseError):
         """An opaque object that contains information to allow the
         parsing state to continue from where it left off."""
         return self._memo
+    @memo.setter
+    def setmemo(self, memo):
+        self._memo = memo

@@ -47,7 +47,7 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from .. import KeyAssertion as _KeyAssertionType
+from ..KeyAssertion import KeyAssertion as _KeyAssertionType
 from .BinGenerator import BinGenerator
 from .Assertion import Assertion
 from .. import AdapterLib as _adlib

@@ -49,7 +49,7 @@ __verinfo__ = {
 
 from .. import CAKENIPMessage as _cnp
 from .BinGenerator import BinGenerator
-import ..AdapterLib as _adlib
+from .. import AdapterLib as _adlib
 from ..types import longconvert as _lc
 
 class CAKENIPRequest(BinGenerator):

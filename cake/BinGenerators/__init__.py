@@ -49,15 +49,6 @@ __verinfo__ = {
 
 from .. import AdapterLib as _adlib
 
-from . import BinGenerator
-from . import Assertion
-from . import KeyAssertion
-from . import Message
-from . import AssertionMessage
-from . import UnicastMessage
-from . import CAKENIPMessage
-from . import LocationAssertion
-from . import MailMessage
-
 def Generate(ob):
+    from . import BinGenerator
     return _adlib.getAdapter(BinGenerator.BinGenerator, ob)

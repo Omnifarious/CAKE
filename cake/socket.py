@@ -56,8 +56,8 @@ full range of CAKE message types.  But, of course, the underlying CAKE
 engine will have to support them first.  :-)
 """
 
-import db as _db
-import keystuff as _ks
+from . import db as _db
+from . import keystuff as _ks
 try:
     from collections import deque as _deque
 except ImportError, e:
