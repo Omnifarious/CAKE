@@ -47,7 +47,7 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from distutils.core import setup, Extension
+from setuptools import setup, Extension
 from distutils import sysconfig as _sysconf
 import os.path as _osp
 
@@ -90,6 +90,8 @@ setup(name="BirthdayCAKE", version=VERSION,
         "Topic :: Software Development :: Libraries",
         "Topic :: Security :: Cryptography",
         "Topic :: System :: Networking"],
+      setup_requires=['Python >=2.7, <3.0'],
+      namespace_packages=['cake'],
       packages=['cake', 'cake.types', 'cake.BinGenerators', 'rawcrypto'],
       py_modules=['cakeutils', 'imapssl', 'rfc3548'],
       ext_modules=[Extension("rawcrypto.pract_crypto",
@@ -104,5 +106,5 @@ setup(name="BirthdayCAKE", version=VERSION,
                               "rawcrypto/gladman-aes/aestab.c",
                               "rawcrypto/pract_crypto_boost.cpp"],
                              libraries=["gmp", "boost_python"],
-                             include_dirs=[incdir],
+                             include_dirs=[incdir, 'rawcrypto'],
                              library_dirs=[libdir])])
