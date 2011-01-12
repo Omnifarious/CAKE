@@ -120,7 +120,42 @@ class Count(Serializeable):
 
 class SmallInt(Serializeable):
     """This class is for integers that are 8, 16, 32, or 64 bits long.
-    They may be signed or unsigned.  No other sizes are supported."""
+    They may be signed or unsigned.  No other sizes are supported.
+
+    >>> s = SmallInt(2, True, 5)
+    Traceback (most recent call last):
+        ...
+    ValueError: size is 2, must be 8, 16, 32 or 64
+    >>> s = SmallInt(8, True, 5)
+    >>> list(s) == [b'\\x05']
+    True
+    >>> s = SmallInt(8, True, -5)
+    >>> list(s) == [b'\\xfb']
+    True
+    >>> s = SmallInt(8, True, 128)
+    Traceback (most recent call last):
+        ...
+    ValueError: 128 is out of range for an signed 8 bit integer
+    >>> s = SmallInt(8, False, 128)
+    >>> list(s) == [b'\\x80']
+    True
+    >>> s = SmallInt(64, False, 2**64-1)
+    >>> list(s) == [b'\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff']
+    True
+    >>> s = SmallInt(64, True, -2**63)
+    >>> list(s) == [b'\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00']
+    True
+    >>> s = SmallInt(16, True, -257)
+    >>> list(s) == [b'\\xfe\\xff']
+    True
+    >>> s = SmallInt(16, False, -257)
+    Traceback (most recent call last):
+        ...
+    ValueError: -257 is out of range for an unsigned 16 bit integer
+    >>> s = SmallInt(32, True, -257)
+    >>> list(s) == [b'\xff\xff\\xfe\\xff']
+    True
+    """
 
     _formats = dict((
             ((8, True),   '>b'),
