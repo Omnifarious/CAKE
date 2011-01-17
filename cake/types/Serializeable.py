@@ -66,7 +66,7 @@ class Serializeable(object):
         return iter(())
 
     @staticmethod
-    def from_memoryview(self, memview, memo=None):
+    def from_memoryview(memview, memo=None):
         """Can also take a 'bytes', but will convert it to a
         memoryview.  This function will return a tuple of the new
         object, and a memorview of all the bytes not consumed in
@@ -101,7 +101,31 @@ class CompoundSerializable(Serializeable):
 
 class Count(Serializeable):
     """This class is for positive integers that can be represented as
-    a count."""
+    a count.
+
+    >>> c = Count(-1)
+    Traceback (most recent call last):
+        ...
+    ValueError: Invalid count -1.
+    >>> c = Count(0)
+    >>> list(c) == [b'\\x00']
+    True
+    >>> c = Count(2**4080) #doctest: +ELLIPSIS
+    Traceback (most recent call last):
+        ...
+    ValueError: Invalid count ...
+    >>> c = Count(223)
+    >>> list(c) == [b'\\xdf\\x00']
+    True
+    >>> c = Count(26346)
+    >>> list(c) == [b'\\xff\\x01\\x66\\xea']
+    True
+    >>> (c, b) = Count.from_memoryview(b'\\xff\\x01\\x66\\xeaj')
+    >>> c.count
+    26346
+    >>> b.tobytes() == b'j'
+    True
+    """
 
     def __init__(self, count):
         super(Count, self).__init__()
@@ -111,10 +135,14 @@ class Count(Serializeable):
         self._count = count
 
     def __iter__(self):
-        return (x for x in (packcount(self._count),))
+        return (x for x in (_packcount(self._count),))
+
+    @property
+    def count(self):
+        return self._count
 
     @staticmethod
-    def from_memoryview(self, memview, memo=None):
+    def from_memoryview(memview, memo=None):
         result = _unpackcount(memview, memo)
         return (Count(result[0]), result[1])
 
