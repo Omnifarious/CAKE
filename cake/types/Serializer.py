@@ -151,7 +151,8 @@ class CompoundNumbered(Serializer):
             bytesused = 0
         for c in classes:
             if len(memview) <= 0:
-                raise _NotEnoughDataError(1, memo=(processed, bytesused, None))
+                raise _NotEnoughDataError(1, memo=(processed, bytesused,
+                                                   submemo))
             curbytes = len(memview)
             try:
                 res, memview = c.deserialize(memview, submemo)
