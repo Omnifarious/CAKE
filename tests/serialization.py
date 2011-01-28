@@ -101,10 +101,10 @@ class SerializerTestMixin(object):
             result = serializer.serialize(v)
             result = memoryview(result)
             for l in range(1, len(result)):
-                try:
+                with self.assertRaises(cakeerrors.NotEnoughDataError) as e:
                     serializer.deserialize(result[:l])
-                except cakeerrors.NotEnoughDataError as e:
-                    self.assertLessEqual(e.dataneeded, len(result) - l)
+                e = e.exception
+                self.assertLessEqual(e.dataneeded, len(result) - l)
 
     def test_long_bytestrings_onebyte(self):
         serializer = self._serializer
@@ -127,16 +127,12 @@ class SerializerTestMixin(object):
     def _memotest_parts(self, serializer, value, byteval, parts, infomsg):
         memo = None
         for part in parts:
-            exceptOccurred = False
-            try:
+            with self.assertRaises(cakeerrors.NotEnoughDataError) as e:
                 newv, remaining = serializer.deserialize(byteval[0:part],
                                                          memo=memo)
-            except cakeerrors.NotEnoughDataError as e:
-                exceptOccurred = True
-                memo = e.memo
-                self.assertLessEqual(e.dataneeded, len(byteval) - part,
-                                     msg=infomsg)
-            self.assertTrue(exceptOccurred, msg=infomsg)
+            e = e.exception
+            memo = e.memo
+            self.assertLessEqual(e.dataneeded, len(byteval) - part, msg=infomsg)
         if memo is not None:
             newv, remaining = serializer.deserialize(byteval,
                                                      memo=memo)
