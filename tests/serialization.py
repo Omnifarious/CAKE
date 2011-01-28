@@ -272,3 +272,9 @@ class TestCompoundNumberedNested(unittest.TestCase, SerializerTestMixin):
         self._values = ((1, (2**64, 255, 0, -2**31), 2),
                         (223, (222, 0, 223, 2**31 - 1), 2),
                         (223 + 8192, (223 + 8192, 127, 222 + 8192, 50), 2))
+
+class TestCountDelimitedByteString(unittest.TestCase, SerializerTestMixin):
+    def setUp(self):
+        self._serializer = Serializer.CountDelimitedByteString()
+        self._badvalues = (5, (2,3))
+        self._values = (b'', b'George', b'Zeitgeist')

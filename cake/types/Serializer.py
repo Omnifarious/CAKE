@@ -287,3 +287,22 @@ class CompoundNumbered(Serializer):
             processed.append(res)
             bytesused += (curbytes - len(memview))
         return tuple(processed), memview
+
+class CountDelimitedByteString(Serializer):
+    """Serializer for a sequence of bytes prefixed by a count of the
+    number of bytes in the sequence."""
+    def __init__(self):
+        super(CountDelimitedByteString, self).__init__()
+
+    def serialize_iter(self, val):
+        if not isinstance(val, (bytes, memoryview)):
+            raise ValueError("val must be of type bytes or memoryview")
+        yield _packcount(len(val))
+        yield val if not isinstance(val, memoryview) else val.tobytes()
+
+    def _deserialize(self, memview, memo=None):
+        count, memview = _unpackcount(memview)
+        if len(memview) < count:
+            raise _NotEnoughDataError(count - len(memview))
+        else:
+            return memview[:count].tobytes(), memview[count:]
