@@ -255,3 +255,20 @@ class TestCompoundNumbered(unittest.TestCase, SerializerTestMixin):
         self._values = ((2**64, 255, 0, -2**31),
                         (222, 0, 223, 2**31 - 1),
                         (223 + 8192, 127, 222 + 8192, 50))
+
+class TestCompoundNumberedNested(unittest.TestCase, SerializerTestMixin):
+    def setUp(self):
+        self._serializer = Serializer.CompoundNumbered(
+            Serializer.Count(),
+            Serializer.CompoundNumbered(
+                Serializer.Count(), Serializer.SmallInt(8, False),
+                Serializer.Count(), Serializer.SmallInt(32, True)
+                ),
+            Serializer.SmallInt(64, False))
+        self._badvalues = ((1, (5, 2, 3), 2), (1, (-5, 2, 3, -10), 2),
+                           (1, (5, -2, 3, -10), 2), (1, (5, 2, -3, -10), 2),
+                           (1, (5, 2, 3, 2**32), 2), (5, 2, 3, -10),
+                           (-1, (5, 2, 3, -10), 2), (1, (5, 2, 3, -10), -2))
+        self._values = ((1, (2**64, 255, 0, -2**31), 2),
+                        (223, (222, 0, 223, 2**31 - 1), 2),
+                        (223 + 8192, (223 + 8192, 127, 222 + 8192, 50), 2))
