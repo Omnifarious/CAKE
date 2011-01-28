@@ -117,54 +117,6 @@ class Serializer(object):
         _deserialize."""
         raise NotImplentedError("This is an abstract class.")
 
-class CompoundNumbered(Serializer):
-    """This class is for Serializers that serialize tuples of objects
-    by calling out to sub-serializers to serialize those objects."""
-    def __init__(self, *classes):
-        super(CompoundNumbered, self).__init__()
-        if not all((isinstance(c, Serializer) for c in classes)):
-            raise TypeError("All arguments to %r.__init__ must be derived "
-                            "from %r" % (type(self), Serializer))
-        self._classes = classes
-
-    def serialize_iter(self, val):
-        val = tuple(val)
-        if len(val) != len(self._classes):
-            raise ValueError("Number of values to serialize (%d) must equal "
-                             "number of types given in constructor (%d)." % \
-                                 (len(val), len(self._classes)))
-        ch = _itertools.chain
-        iz = _itertools.izip
-        return ch(*(c.serialize_iter(v) for c, v in iz(self._classes, val)))
-
-    def _deserialize(self, memview, memo=None):
-        if memo != None:
-            processed = memo[0]
-            classes = self._classes[len(processed):]
-            bytesused = memo[1]
-            submemo = memo[2]
-            memview = memview[bytesused:]
-        else:
-            classes = self._classes
-            processed = []
-            submemo = None
-            bytesused = 0
-        for c in classes:
-            if len(memview) <= 0:
-                raise _NotEnoughDataError(1, memo=(processed, bytesused,
-                                                   submemo))
-            curbytes = len(memview)
-            try:
-                res, memview = c.deserialize(memview, submemo)
-                submemo = None
-            except _NotEnoughDataError as e:
-                raise _NotEnoughDataError(e.dataneeded, memo=(processed,
-                                                              bytesused,
-                                                              e.memo))
-            processed.append(res)
-            bytesused += (curbytes - len(memview))
-        return tuple(processed), memview
-
 class Count(Serializer):
     """This class is for positive integers that can be represented as
     a count.
@@ -286,3 +238,52 @@ class SmallInt(Serializer):
                 return result, remaining
             except _struct.error as err:
                 raise ParseErrror(err)
+
+
+class CompoundNumbered(Serializer):
+    """This class is for Serializers that serialize tuples of objects
+    by calling out to sub-serializers to serialize those objects."""
+    def __init__(self, *classes):
+        super(CompoundNumbered, self).__init__()
+        if not all((isinstance(c, Serializer) for c in classes)):
+            raise TypeError("All arguments to %r.__init__ must be derived "
+                            "from %r" % (type(self), Serializer))
+        self._classes = classes
+
+    def serialize_iter(self, val):
+        val = tuple(val)
+        if len(val) != len(self._classes):
+            raise ValueError("Number of values to serialize (%d) must equal "
+                             "number of types given in constructor (%d)." % \
+                                 (len(val), len(self._classes)))
+        ch = _itertools.chain
+        iz = _itertools.izip
+        return ch(*(c.serialize_iter(v) for c, v in iz(self._classes, val)))
+
+    def _deserialize(self, memview, memo=None):
+        if memo != None:
+            processed = memo[0]
+            classes = self._classes[len(processed):]
+            bytesused = memo[1]
+            submemo = memo[2]
+            memview = memview[bytesused:]
+        else:
+            classes = self._classes
+            processed = []
+            submemo = None
+            bytesused = 0
+        for c in classes:
+            if len(memview) <= 0:
+                raise _NotEnoughDataError(1, memo=(processed, bytesused,
+                                                   submemo))
+            curbytes = len(memview)
+            try:
+                res, memview = c.deserialize(memview, submemo)
+                submemo = None
+            except _NotEnoughDataError as e:
+                raise _NotEnoughDataError(e.dataneeded, memo=(processed,
+                                                              bytesused,
+                                                              e.memo))
+            processed.append(res)
+            bytesused += (curbytes - len(memview))
+        return tuple(processed), memview
