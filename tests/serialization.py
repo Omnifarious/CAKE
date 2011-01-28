@@ -51,6 +51,8 @@ import cake.types.Serializer as Serializer
 import cake.types.errors as cakeerrors
 import unittest
 import struct
+import time
+import random
 
 def _genshortfuzzlist():
     for fuzz in range(0, 256):
@@ -122,6 +124,56 @@ class SerializerTestMixin(object):
                 self.assertEqual(v, newv)
                 self.assertEqual(fuzzbytes, memoryview(remaining).tobytes())
 
+    def _memotest_parts(self, serializer, value, byteval, parts, infomsg):
+        memo = None
+        for part in parts:
+            exceptOccurred = False
+            try:
+                newv, remaining = serializer.deserialize(byteval[0:part],
+                                                         memo=memo)
+            except cakeerrors.NotEnoughDataError as e:
+                exceptOccurred = True
+                memo = e.memo
+                self.assertLessEqual(e.dataneeded, len(byteval) - part,
+                                     msg=infomsg)
+            self.assertTrue(exceptOccurred, msg=infomsg)
+        if memo is not None:
+            newv, remaining = serializer.deserialize(byteval,
+                                                     memo=memo)
+            self.assertEqual(newv, value, msg=infomsg)
+            self.assertEqual(len(remaining), 0, msg=infomsg)
+
+    def test_deserialize_memo_part2(self):
+        serializer = self._serializer
+        randseed = int(time.time() * 1000000)
+        randgen = random.Random(randseed)
+        self.longMessage = True
+        for v in self._values:
+            result = serializer.serialize(v)
+            if len(result) <= 1:
+                continue
+            for tries in range(0, min(len(result) - 1, 5)):
+                part = randgen.randint(1, len(result) - 1)
+                infomsg = 'seed == %r, v == %r, part == %r' % (randseed, v, part)
+                self._memotest_parts(serializer, v, result, (part,), infomsg)
+
+    def test_deserialize_memo_part3(self):
+        serializer = self._serializer
+        randseed = int(time.time() * 1000000)
+        randgen = random.Random(randseed)
+        self.longMessage = True
+        for v in self._values:
+            result = serializer.serialize(v)
+            if len(result) <= 2:
+                continue
+            for tries in range(0, min(len(result) - 2, 5)):
+                part1 = part2 = randgen.randint(1, len(result) - 1)
+                if tries != 0:
+                    part2 = randgen.randint(1, len(result) - 1)
+                infomsg = 'seed == %r, v == %r, part1 == %r, part2 == %r' % \
+                    (randseed, v, part1, part2)
+                self._memotest_parts(serializer, v, result,
+                                     (part1, part2), infomsg)
 
 class TestSmallIntS8(unittest.TestCase, SerializerTestMixin):
     def setUp(self):
