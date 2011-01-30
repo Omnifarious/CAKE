@@ -49,6 +49,8 @@ __verinfo__ = {
 
 from .longconvert import packcount as _packcount
 from .longconvert import unpackcount as _unpackcount
+from .longconvert import packl as _packl
+from .longconvert import unpackl as _unpackl
 from .errors import NotEnoughDataError as _NotEnoughDataError
 import struct as _struct
 import itertools as _itertools
@@ -306,3 +308,50 @@ class CountDelimitedByteString(Serializer):
             raise _NotEnoughDataError(count - len(memview))
         else:
             return memview[:count].tobytes(), memview[count:]
+
+class LargeUnsignedInteger(Serializer):
+    """Serializer for positive numbers that are very large.  It can
+    also, of course, represent very small numbers, but if you are
+    confident your number will remain within the range of one of the
+    type supported by SmallInt, you should use it instead."""
+    def __init__(self):
+        super(LargeUnsignedInteger, self).__init__()
+        self._myserializer = CountDelimitedByteString()
+
+    def serialize_iter(self, val):
+        if not isinstance(val, (int, long)):
+            raise TypeError("val must be a long or an int")
+        elif val < 0:
+            raise ValueError("val must be >= 0")
+        bytestr = _packl(val)
+        return self._myserializer.serialize_iter(bytestr)
+
+    def _deserialize(self, memview, memo=None):
+        bytestr, remaining = self._myserializer.deserialize(memview, memo)
+        return _unpackl(bytestr), remaining
+
+class FixedLengthByteString(Serializer):
+    """Serializer for byte strings that are always a particular number
+    of bytes."""
+    def __init__(self, length):
+        super(FixedLengthByteString, self).__init__()
+        if not isinstance(length, (int, long)):
+            raise TypeError("length must be an integer.")
+        self._length = length
+
+    def serialize(self, val):
+        if not isinstance(val, (bytes, memoryview)):
+            raise TypeError("Can only serialize bytes or memoryview objects")
+        mylen = self._length
+        vallen = len(val)
+        if vallen != mylen:
+            raise ValueError("val is %d bytes long and must be %d bytes" % \
+                                 (vallen, mylen))
+        return val if isinstance(val, bytes) else val.tobytes()
+
+    def _deserialize(self, val, memo=None):
+        mylen = self._length
+        vallen = len(val)
+        if vallen < mylen:
+            raise _NotEnoughDataError(mylen - vallen)
+        return val[:mylen].tobytes(), val[mylen:]

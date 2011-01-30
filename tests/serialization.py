@@ -278,3 +278,15 @@ class TestCountDelimitedByteString(unittest.TestCase, SerializerTestMixin):
         self._serializer = Serializer.CountDelimitedByteString()
         self._badvalues = (5, (2,3))
         self._values = (b'', b'George', b'Zeitgeist')
+
+class TestLargeUnsignedInteger(unittest.TestCase, SerializerTestMixin):
+    def setUp(self):
+        self._serializer = Serializer.LargeUnsignedInteger()
+        self._badvalues = (-3, (2,3), b'fred')
+        self._values = (0, 255, 2**4080, 2**4081-1)
+
+class TestFixedLengthByteString(unittest.TestCase, SerializerTestMixin):
+    def setUp(self):
+        self._serializer = Serializer.FixedLengthByteString(13)
+        self._badvalues = (b'x'*12, b'x'*14, 5)
+        self._values = (b'x'*13, b'0123456789abc')
