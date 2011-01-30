@@ -265,7 +265,22 @@ class BigUInt(Serializer):
     """Serializer for positive numbers that are very large.  It can
     also, of course, represent very small numbers, but if you are
     confident your number will remain within the range of one of the
-    type supported by SmallInt, you should use it instead."""
+    type supported by SmallInt, you should use it instead.
+
+    >>> s = BigUInt()
+    >>> b = s.serialize(2**4081-1) # Too big for a count
+    >>> b == (b'\\xe0\\x20\\x01' + b'\\xff'*510)
+    True
+    >>> v, r = s.deserialize(b)
+    >>> v == 2**4081-1
+    True
+    >>> len(r) == 0
+    True
+    >>> s.serialize(-5)
+    Traceback (most recent call last):
+        ...
+    ValueError: val must be >= 0
+    """
     def __init__(self):
         super(BigUInt, self).__init__()
         self._myserializer = CountDelimitedByteString()
