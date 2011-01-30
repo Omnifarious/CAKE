@@ -312,7 +312,28 @@ class FixedLengthByteString(Serializer):
 
 class CompoundNumbered(Serializer):
     """This class is for Serializers that serialize tuples of objects
-    by calling out to sub-serializers to serialize those objects."""
+    by calling out to sub-serializers to serialize those objects. The
+    index into the tuple identifies the sub-object in question (hence
+    Numbered).
+
+    >>> s = CompoundNumbered(SmallInt(8, True), CountDelimitedByteString(),\
+                             FixedLengthByteString(16),\
+                             CompoundNumbered(BigUInt(),\
+                                              SmallInt(16, False)))
+    >>> b = s.serialize((5, b'fred', b'x'*16, (572365, 65535)))
+    >>> b == b'\\x05\\x04' + b'fredxxxxxxxxxxxxxxxx' +\
+             b'\\x03\\x08\\xbb\\xcd\\xff\\xff'
+    True
+    >>> s.serialize((5, b'fred', b'x'*16, (-5, 65536)))
+    Traceback (most recent call last):
+        ...
+    ValueError: val must be >= 0
+    >>> v, r = s.deserialize(b)
+    >>> v == (5, b'fred', b'x'*16, (572365, 65535))
+    True
+    >>> len(r) == 0
+    True
+    """
     def __init__(self, *classes):
         super(CompoundNumbered, self).__init__()
         if not all((isinstance(c, Serializer) for c in classes)):
