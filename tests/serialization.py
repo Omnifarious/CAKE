@@ -279,9 +279,9 @@ class TestCountDelimitedByteString(unittest.TestCase, SerializerTestMixin):
         self._badvalues = (5, (2,3))
         self._values = (b'', b'George', b'Zeitgeist')
 
-class TestLargeUnsignedInteger(unittest.TestCase, SerializerTestMixin):
+class TestBigUInt(unittest.TestCase, SerializerTestMixin):
     def setUp(self):
-        self._serializer = Serializer.LargeUnsignedInteger()
+        self._serializer = Serializer.BigUInt()
         self._badvalues = (-3, (2,3), b'fred')
         self._values = (0, 255, 2**4080, 2**4081-1)
 

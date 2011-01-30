@@ -309,13 +309,13 @@ class CountDelimitedByteString(Serializer):
         else:
             return memview[:count].tobytes(), memview[count:]
 
-class LargeUnsignedInteger(Serializer):
+class BigUInt(Serializer):
     """Serializer for positive numbers that are very large.  It can
     also, of course, represent very small numbers, but if you are
     confident your number will remain within the range of one of the
     type supported by SmallInt, you should use it instead."""
     def __init__(self):
-        super(LargeUnsignedInteger, self).__init__()
+        super(BigUInt, self).__init__()
         self._myserializer = CountDelimitedByteString()
 
     def serialize_iter(self, val):
