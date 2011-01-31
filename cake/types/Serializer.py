@@ -249,7 +249,25 @@ class SmallInt(Serializer):
 
 class CountDelimitedByteString(Serializer):
     """Serializer for a sequence of bytes prefixed by a count of the
-    number of bytes in the sequence."""
+    number of bytes in the sequence.
+
+    >>> s = CountDelimitedByteString()
+    >>> b = s.serialize(b'fred was here')
+    >>> b == b'\\x0dfred was here'
+    True
+    >>> b = s.serialize(b'fred was here' + b'x'*1279)
+    >>> b == (b'\\xe3\\x2d' + b'fred was here' + b'x'*1279)
+    True
+    >>> v, r = s.deserialize(b)
+    >>> v == b'fred was here' + b'x'*1279
+    True
+    >>> len(r)
+    0
+    >>> s.serialize(-5)
+    Traceback (most recent call last):
+        ...
+    TypeError: val must be of type bytes or memoryview
+    """
     def __init__(self):
         super(CountDelimitedByteString, self).__init__()
 
