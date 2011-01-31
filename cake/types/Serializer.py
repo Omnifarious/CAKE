@@ -71,6 +71,10 @@ class Serializer(object):
     def __init__(self):
         super(Serializer, self).__init__()
 
+    # Default implementations of both serialize and serialize_iter so
+    # derived classes can implement whichever one they is most
+    # convenient and the other will have a default implentation in
+    # terms of the implmented one.
     def serialize(self, val):
         """x.serialize(value) -> b'serialized value'
 
@@ -82,6 +86,7 @@ class Serializer(object):
             raise NotImplentedError("This is an abstract class.")
         return b''.join(x for x in self.serialize_iter(val))
 
+    # See comment for serialize
     def serialize_iter(self, val):
         """x.serialize_iter(value) -> an iterator over the bytes
         sequences making p the seralized version of value."""
