@@ -255,7 +255,7 @@ class CountDelimitedByteString(Serializer):
 
     def serialize_iter(self, val):
         if not isinstance(val, (bytes, memoryview)):
-            raise ValueError("val must be of type bytes or memoryview")
+            raise TypeError("val must be of type bytes or memoryview")
         yield _packcount(len(val))
         yield val if not isinstance(val, memoryview) else val.tobytes()
 
