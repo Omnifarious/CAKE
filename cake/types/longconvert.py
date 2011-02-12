@@ -113,10 +113,10 @@ def packl(lnum, padmultiple=0):
         return b'\0' * padmultiple
     elif lnum < 0:
         raise ValueError("Can only convert non-negative numbers.")
-    s = hex(lnum).encode('ascii')[2:]
-    s = s.rstrip(b'L')
+    s = hex(lnum)[2:]
+    s = s.rstrip('L')
     if len(s) & 1:
-        s = b'0' + s
+        s = '0' + s
     s = _unhexlify(s)
     if (padmultiple != 1) and (padmultiple != 0):
         filled_so_far = len(s) % padmultiple
