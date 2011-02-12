@@ -75,25 +75,9 @@ __verinfo__ = {
 
 from struct import pack as _pack
 from struct import unpack as _unpack
-import ctypes as _ctypes
+from binascii import hexlify as _hexlify
+from binascii import unhexlify as _unhexlify
 from .errors import ParseError, NotEnoughDataError
-
-_PyLong_AsByteArray = _ctypes.pythonapi._PyLong_AsByteArray
-_PyLong_AsByteArray.argtypes = [_ctypes.py_object,
-                                _ctypes.c_char_p,
-                                _ctypes.c_size_t,
-                                _ctypes.c_int,
-                                _ctypes.c_int]
-_PyLong_FromByteArray = _ctypes.pythonapi._PyLong_FromByteArray
-_PyLong_FromByteArray.argtypes = [_ctypes.c_char_p,
-                                  _ctypes.c_size_t,
-                                  _ctypes.c_int,
-                                  _ctypes.c_int]
-_PyLong_FromByteArray.restype = _ctypes.py_object
-try:
-    long(5)
-except NameError:
-    long = int
 
 def packl(lnum, padmultiple=0):
     """Packs the lnum (which must be convertable to a long) into a
@@ -123,15 +107,17 @@ def packl(lnum, padmultiple=0):
     >>> packl(-1) #doctest: +IGNORE_EXCEPTION_DETAIL
     Traceback (most recent call last):
       ...
-    OverflowError: can't convert negative long to unsigned
+    ValueError: Can only convert non-negative numbers.
     """
-    def packl_ctypes(lnum):
-        a = _ctypes.create_string_buffer(lnum.bit_length() // 8 + 1)
-        _PyLong_AsByteArray(lnum, a, len(a), 0, 0)
-        return a.raw
     if lnum == 0:
         return b'\0' * padmultiple
-    s = packl_ctypes(long(lnum)).lstrip(b'\0')
+    elif lnum < 0:
+        raise ValueError("Can only convert non-negative numbers.")
+    s = hex(lnum).encode('ascii')[2:]
+    s = s.rstrip(b'L')
+    if len(s) & 1:
+        s = b'0' + s
+    s = _unhexlify(s)
     if (padmultiple != 1) and (padmultiple != 0):
         filled_so_far = len(s) % padmultiple
         if filled_so_far != 0:
@@ -160,9 +146,7 @@ def unpackl(bytestr, memo=None):
     >>> unpackl(b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00') == 1329227995784915872903807060280344576
     True
     """
-    if isinstance(bytestr, memoryview):
-        bytestr = bytestr.tobytes()
-    return int(_PyLong_FromByteArray(bytestr, len(bytestr), 0, 0))
+    return int(_hexlify(bytestr), 16) if len(bytestr) > 0 else 0
 
 _tobyte = (chr if bytes is str else lambda x: bytes((x,)))
 
