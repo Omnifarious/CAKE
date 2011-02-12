@@ -2,5 +2,5 @@ syntax:glob
 *.py[co]
 
 syntax:re
-^rawcrypto/pract_crypto\.so$
+^rawcrypto/[^/]*pract_crypto[^/]*\.so$
 ^build$
