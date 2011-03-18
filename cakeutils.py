@@ -48,6 +48,15 @@ __verinfo__ = {
     }
 
 def fullname(o):
+    """fullname(o) -> string
+
+    Returns the fully qualified name for an object that has both a
+    __module__ and __name__ attribute.
+
+    >>> fullname(fullname)
+    'cakeutils.fullname'
+    """
+
     try:
         mn = o.__module__
         cn = o.__name__
