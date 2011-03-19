@@ -255,8 +255,6 @@ def unpackcount(s, off=0, memo=None):
     Traceback (most recent call last):
       ...
     ParseError: The passed in string isn't a valid count!"""
-    if not isinstance(s, memoryview):
-        s = memoryview(s)
     if off != 0:
         s = s[off:]
     needed = 1
