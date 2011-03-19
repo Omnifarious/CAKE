@@ -287,15 +287,6 @@
       <td>See description</td>
     </tr>
     <tr>
-      <td>Section length</td>
-      <td>sectlen</td>
-      <td><a href="../basictypes.xml#count"><em>count</em></a></td>
-      <td>How many bytes (including the capability id and HMAC, but not this
-        count) in this section.</td>
-      <td>Yes</td>
-      <td>Yes(D)</td>
-    </tr>
-    <tr>
       <td>Destination capability id</td>
       <td>destcap</td>
       <td><a href="../basictypes.xml#cont"><em>count</em></a></td>
@@ -308,11 +299,22 @@
       <td>Yes(D)</td>
     </tr>
     <tr>
+      <td>Message data</td>
+      <td>msgdata</td>
+      <td><a href="../basictypes.xml#vls"><em>variable length
+            string</em></a></td>
+      <td>How many bytes are destined for this capability id.</td>
+      <td>Yes</td>
+      <td>Yes(D)</td>
+    </tr>
+    <tr>
       <td>Section Data</td>
       <td>sectdata</td>
       <td>an integer number of octets of uninterpreted data</td>
-      <td>This is basically just raw data.  It's size is sectlen -
-        (sizeof(destcap) + sizeof(HMAC)) octets.</td>
+      <td>The raw data destined for the given capability. There is a default
+        limit of 128k on the size of this, but it can be negotiated higher if
+        the destination agrees. The destination may even publish public
+        assertions that the limit is higher if it chooses.</td>
       <td>Yes</td>
       <td>Yes(D)</td>
     </tr>
@@ -323,7 +325,8 @@
       <td>This is an hmac of &lt;<code>everything previously hmaced</code>
       || <code>sectlen</code> || <code>destcap</code>
       || <code>sectdata</code>&gt;.  It is basically a checkpoint in a rolling
-        HMAC computed over all the data sent so far.</td>
+        HMAC computed over all the data sent so far as part of the overall
+        message (the header + all the repeated message sections).</td>
       <td>Yes</td>
       <td>This is the MAC</td>
     </tr>
