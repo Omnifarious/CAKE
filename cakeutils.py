@@ -47,6 +47,8 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
+import array as _array
+
 def fullname(o):
     """fullname(o) -> string
 
@@ -63,3 +65,55 @@ def fullname(o):
         return mn + '.' + cn
     except:
         raise TypeError("Passed in type doesn't have a name.")
+
+class file_as_bytestr(object):
+    """Allow a file-like object that simply implements read to be
+    treated as a byte array of limited (but undefined) size.
+    Implements __getitem__ and __getslice__, each expecting an integer
+    argument."""
+
+    def __init__(self, fobj, maxbytes=(16 * 1024 * 1024)):
+        self._fobj = fobj
+        self._maxbytes = maxbytes
+        self._buf = _array.array('b')
+
+    def __getitem__(self, idx):
+        if isinstance(idx, slice):
+            return self._doslice(idx)
+        if idx >= self._maxbytes:
+            raise IndexError("index is out of range")
+        self._readto(idx + 1)
+        return self._buf[idx:idx+1].tostring()
+
+    def _doslice(self, sliceparms):
+        start, end, step = sliceparms.start, sliceparms.stop, sliceparms.step
+        if step is not None:
+            raise NotImplentedError("stepping is not implemented.")
+        if start is None:
+            start = 0;
+        if start < 0:
+            raise IndexError("Negative indexing is unsupported.")
+        if end is None:
+            if start == 0:
+                return self
+            if start > self._maxbytes:
+                raise IndexError("start of slice is out of range.")
+            self._readto(start - 1)
+            retval = file_as_bytestr(self._fobj, self._maxbytes)
+            retval._buf = self._buf[start:]
+            return retval
+        elif end < 0:
+            raise IndexError("Negative indexing is unsupported.")
+        elif end > self._maxbytes:
+                raise IndexError("end of slice is out of range")
+        else:
+            self._readto(end)
+            return self._buf[start:end].tostring()
+
+    def _readto(self, idx_past_end):
+        buf = self._buf
+        while len(buf) < idx_past_end:
+            readval = self._fobj.read(idx_past_end - len(buf))
+            if len(readval) <= 0:
+                raise IndexError("Trying to index past the end of the file.")
+            buf.fromstring(readval)
