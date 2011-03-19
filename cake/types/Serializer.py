@@ -54,6 +54,11 @@ from .longconvert import unpackl as _unpackl
 from .errors import NotEnoughDataError as _NotEnoughDataError
 from cakeutils import file_as_bytestr as _file_as_bytestr
 import struct as _struct
+# For doctests
+try:
+    from StringIO import StringIO as _asfile
+except ImportError as e:
+    from io import BytesIO as _asfile
 
 try:
     long
@@ -126,8 +131,7 @@ class Count(Serializer):
     """This class is for positive integers that can be represented as
     a count.
 
-    >>> from StringIO import StringIO as asfile
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> c = Count()
     >>> c.serialize(testctx, -1)
     Traceback (most recent call last):
@@ -136,7 +140,7 @@ class Count(Serializer):
     >>> c.serialize(testctx, 0)
     >>> testctx.getvalue() == b'\\x00'
     True
-    >>> testctx.truncate(0)
+    >>> testctx = _asfile()
     >>> c.serialize(testctx, 2**4080)
     Traceback (most recent call last):
         ...
@@ -144,11 +148,11 @@ class Count(Serializer):
     >>> c.serialize(testctx, 223)
     >>> testctx.getvalue() == b'\\xdf\\x00'
     True
-    >>> testctx.truncate(0)
+    >>> testctx = _asfile()
     >>> c.serialize(testctx, 26346)
     >>> testctx.getvalue() == b'\\xff\\x01\\x66\\xea'
     True
-    >>> testctx = asfile(b'\\xff\\x01\\x66\\xeaj')
+    >>> testctx = _asfile(b'\\xff\\x01\\x66\\xeaj')
     >>> v = c.deserialize(testctx)
     >>> v
     26346
@@ -176,39 +180,38 @@ class SmallInt(Serializer):
         ...
     ValueError: size is 2, must be 8, 16, 32 or 64
     >>> s = SmallInt(8, True)
-    >>> from StringIO import StringIO as asfile
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s.serialize(testctx, 5)
     >>> b = testctx.getvalue()
     >>> b == b'\\x05'
     True
-    >>> testctx = asfile(b)
+    >>> testctx = _asfile(b)
     >>> o = s.deserialize(testctx)
     >>> o = (o, testctx.read())
     >>> o == (5, b'')
     True
-    >>> testctx = asfile(b + b'z')
+    >>> testctx = _asfile(b + b'z')
     >>> o = s.deserialize(testctx)
     >>> o = (o, testctx.read())
     >>> o == (5, b'z')
     True
     >>> s = SmallInt(8, True)
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s.serialize(testctx, -5)
     >>> testctx.getvalue() == b'\\xfb'
     True
-    >>> testctx.truncate(0)
+    >>> testctx = _asfile()
     >>> s = SmallInt(8, True)
     >>> s = s.serialize(testctx, 128)
     Traceback (most recent call last):
         ...
     ValueError: 128 is out of range for an signed 8 bit integer
-    >>> testctx.truncate(0) # Undefined what is written before an exception.
+    >>> testctx = _asfile()
     >>> s = SmallInt(64, False)
     >>> s.serialize(testctx, 2**64-1)
     >>> testctx.getvalue() == b'\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff'
     True
-    >>> testctx.truncate(0)
+    >>> testctx = _asfile()
     >>> s = SmallInt(64, True)
     >>> s.serialize(testctx, -2**63)
     >>> testctx.getvalue() == b'\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00'
@@ -262,23 +265,22 @@ class CountDelimitedByteString(Serializer):
     """Serializer for a sequence of bytes prefixed by a count of the
     number of bytes in the sequence.
 
-    >>> from StringIO import StringIO as asfile
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s = CountDelimitedByteString()
     >>> s.serialize(testctx, b'fred was here')
     >>> testctx.getvalue() == b'\\x0dfred was here'
     True
-    >>> testctx.truncate(0)
+    >>> testctx = _asfile()
     >>> s.serialize(testctx, b'fred was here' + b'x'*1279)
     >>> testctx.getvalue() == (b'\\xe3\\x2d' + b'fred was here' + b'x'*1279)
     True
-    >>> testctx = asfile(testctx.getvalue())
+    >>> testctx = _asfile(testctx.getvalue())
     >>> v = s.deserialize(testctx)
     >>> v == b'fred was here' + b'x'*1279
     True
     >>> len(testctx.read())
     0
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s.serialize(testctx, -5)
     Traceback (most recent call last):
         ...
@@ -304,19 +306,18 @@ class BigUInt(Serializer):
     confident your number will remain within the range of one of the
     type supported by SmallInt, you should use it instead.
 
-    >>> from StringIO import StringIO as asfile
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s = BigUInt()
     >>> s.serialize(testctx, 2**4081-1) # Too big for a count
     >>> testctx.getvalue() == (b'\\xe0\\x20\\x01' + b'\\xff'*510)
     True
-    >>> testctx = asfile(testctx.getvalue())
+    >>> testctx = _asfile(testctx.getvalue())
     >>> v = s.deserialize(testctx)
     >>> v == 2**4081-1
     True
     >>> len(testctx.read())
     0
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s.serialize(testctx, -5)
     Traceback (most recent call last):
         ...
@@ -376,8 +377,7 @@ class CompoundNumbered(Serializer):
     index into the tuple identifies the sub-object in question (hence
     Numbered).
 
-    >>> from StringIO import StringIO as asfile
-    >>> testctx = asfile()
+    >>> testctx = _asfile()
     >>> s = CompoundNumbered(SmallInt(8, True), CountDelimitedByteString(),\
                              FixedLengthByteString(16),\
                              CompoundNumbered(BigUInt(),\
@@ -387,12 +387,12 @@ class CompoundNumbered(Serializer):
     >>> b == b'\\x05\\x04' + b'fredxxxxxxxxxxxxxxxx' +\
              b'\\x03\\x08\\xbb\\xcd\\xff\\xff'
     True
-    >>> testctx.truncate(0)
+    >>> testctx = _asfile()
     >>> s.serialize(testctx, (5, b'fred', b'x'*16, (-5, 65536)))
     Traceback (most recent call last):
         ...
     ValueError: val must be >= 0
-    >>> testctx = asfile(b)
+    >>> testctx = _asfile(b)
     >>> v = s.deserialize(testctx)
     >>> v == (5, b'fred', b'x'*16, (572365, 65535))
     True

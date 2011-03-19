@@ -259,7 +259,9 @@ def unpackcount(s, off=0, memo=None):
         s = s[off:]
     needed = 1
     try:
-        fc = ord(s[0])
+        fc = s[0]
+        if isinstance(fc, bytes):
+            fc = ord(fc)
         if fc < 223:
             # One byte count
             return (fc, s[1:])
@@ -267,13 +269,18 @@ def unpackcount(s, off=0, memo=None):
             needed = 2
             # Two byte count
             upper_5bits = fc - 223
-            lower_8bits = ord(s[1])
+            lower_8bits = s[1]
+            if isinstance(lower_8bits, bytes):
+                lower_8bits = ord(lower_8bits)
             count = ((upper_5bits << 8) | lower_8bits) + 223
             return (count, s[2:])
         else:
             needed = 2
             # Variable length count, length in second octet
-            length = ord(s[1]) * 2
+            length = s[1]
+            if isinstance(length, bytes):
+                length = ord(length)
+            length *= 2
             if length <= 0:
                 raise ParseError("The passed in string isn't a valid count!")
             needed = 2 + length
