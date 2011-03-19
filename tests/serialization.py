@@ -62,6 +62,34 @@ def _genlongfuzzlist():
     for fuzz in range(0, 65536):
         yield struct.pack('H', fuzz)
 
+class ReadExhaustedError(RuntimeError):
+    pass
+
+class TestContext(Serializer.Context):
+    def __init__(self, testcase):
+        self._buf = []
+        self._testcase = testcase
+
+    def write(self, data):
+        self._testcase.assertIsInstance(data, bytes)
+        self._buf.append(data)
+
+    def doneSerializing(self):
+        self._buf = memoryview(b''.join(self._buf))
+
+    def read(self, size):
+        if size > len(self._buf):
+            raise ReadExhaustedError()
+        ret = self._buf[:size].tobytes()
+        self._buf = self._buf[size:]
+        return ret
+
+    def bytesRemaining(self):
+        return self._buf.tobytes()
+
+    def reset(self):
+        self._buf = []
+
 class SerializerTestMixin(object):
     shortfuzzlist = tuple(_genshortfuzzlist())
     longfuzzlist = tuple(_genlongfuzzlist())
@@ -72,104 +100,72 @@ class SerializerTestMixin(object):
 
     def test_serialize_deserialize(self):
         serializer = self._serializer
+        context = TestContext(self)
         for v in self._values:
-            result = serializer.serialize(v)
-            self.assertIsInstance(result, bytes)
-            newv, remaining = serializer.deserialize(result)
+            serializer.serialize(context, v)
+            context.doneSerializing()
+            newv = serializer.deserialize(context)
             self.assertEqual(v, newv)
-            self.assertEqual(len(remaining), 0)
-            newv, remaining = serializer.deserialize(memoryview(result))
-            self.assertEqual(v, newv)
-            self.assertEqual(len(remaining), 0)
-
-    def test_serialize_serialize_iter(self):
-        serializer = self._serializer
-        for v in self._values:
-            result1 = serializer.serialize(v)
-            result2 = b''.join(serializer.serialize_iter(v))
-            self.assertEqual(result1, result2)
+            self.assertEqual(len(context.bytesRemaining()), 0)
+            context.reset()
 
     def test_bad_values(self):
         serializer = self._serializer
+        context = TestContext(self)
         for v in self._badvalues:
             with self.assertRaises((ValueError, TypeError)):
-                serializer.serialize(v)
+                serializer.serialize(context, v)
+            context.reset()
 
     def test_short_bytestrings(self):
         serializer = self._serializer
+        context = TestContext(self)
         for v in self._values:
-            result = serializer.serialize(v)
-            result = memoryview(result)
+            context.reset()
+            serializer.serialize(context, v)
+            context.doneSerializing()
+            result = context.bytesRemaining()
             for l in range(1, len(result)):
-                with self.assertRaises(cakeerrors.NotEnoughDataError) as e:
-                    serializer.deserialize(result[:l])
-                e = e.exception
-                self.assertLessEqual(e.dataneeded, len(result) - l)
+                context.reset()
+                context.write(result[:l])
+                context.doneSerializing()
+                with self.assertRaises(ReadExhaustedError):
+                    serializer.deserialize(context)
 
     def test_long_bytestrings_onebyte(self):
         serializer = self._serializer
+        context = TestContext(self)
         for v in self._values:
-            result = serializer.serialize(v)
+            context.reset()
+            serializer.serialize(context, v)
+            context.doneSerializing()
+            result = context.bytesRemaining()
             for fuzzbytes in self.shortfuzzlist:
-                newv, remaining = serializer.deserialize(result + fuzzbytes)
+                context.reset()
+                context.write(result)
+                context.write(fuzzbytes)
+                context.doneSerializing()
+                newv = serializer.deserialize(context)
                 self.assertEqual(v, newv)
-                self.assertEqual(fuzzbytes, memoryview(remaining).tobytes())
+                self.assertEqual(fuzzbytes, context.bytesRemaining())
 
     def test_long_bytestrings_twobyte(self):
         serializer = self._serializer
+        context = TestContext(self)
         for v in self._values:
-            result = serializer.serialize(v)
+            context.reset()
+            serializer.serialize(context, v)
+            context.doneSerializing()
+            result = context.bytesRemaining()
             for fuzzbytes in self.longfuzzlist:
-                newv, remaining = serializer.deserialize(result + fuzzbytes)
+                context.reset()
+                context.write(result)
+                context.write(fuzzbytes)
+                context.doneSerializing()
+                newv = serializer.deserialize(context)
                 self.assertEqual(v, newv)
-                self.assertEqual(fuzzbytes, memoryview(remaining).tobytes())
+                self.assertEqual(fuzzbytes, context.bytesRemaining())
 
-    def _memotest_parts(self, serializer, value, byteval, parts, infomsg):
-        memo = None
-        for part in parts:
-            with self.assertRaises(cakeerrors.NotEnoughDataError) as e:
-                newv, remaining = serializer.deserialize(byteval[0:part],
-                                                         memo=memo)
-            e = e.exception
-            memo = e.memo
-            self.assertLessEqual(e.dataneeded, len(byteval) - part, msg=infomsg)
-        if memo is not None:
-            newv, remaining = serializer.deserialize(byteval,
-                                                     memo=memo)
-            self.assertEqual(newv, value, msg=infomsg)
-            self.assertEqual(len(remaining), 0, msg=infomsg)
-
-    def test_deserialize_memo_part2(self):
-        serializer = self._serializer
-        randseed = int(time.time() * 1000000)
-        randgen = random.Random(randseed)
-        self.longMessage = True
-        for v in self._values:
-            result = serializer.serialize(v)
-            if len(result) <= 1:
-                continue
-            for tries in range(0, min(len(result) - 1, 5)):
-                part = randgen.randint(1, len(result) - 1)
-                infomsg = 'seed == %r, v == %r, part == %r' % (randseed, v, part)
-                self._memotest_parts(serializer, v, result, (part,), infomsg)
-
-    def test_deserialize_memo_part3(self):
-        serializer = self._serializer
-        randseed = int(time.time() * 1000000)
-        randgen = random.Random(randseed)
-        self.longMessage = True
-        for v in self._values:
-            result = serializer.serialize(v)
-            if len(result) <= 2:
-                continue
-            for tries in range(0, min(len(result) - 2, 5)):
-                part1 = part2 = randgen.randint(1, len(result) - 1)
-                if tries != 0:
-                    part2 = randgen.randint(1, len(result) - 1)
-                infomsg = 'seed == %r, v == %r, part1 == %r, part2 == %r' % \
-                    (randseed, v, part1, part2)
-                self._memotest_parts(serializer, v, result,
-                                     (part1, part2), infomsg)
 
 class TestSmallIntS8(unittest.TestCase, SerializerTestMixin):
     def setUp(self):
