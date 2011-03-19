@@ -52,114 +52,120 @@ from .longconvert import unpackcount as _unpackcount
 from .longconvert import packl as _packl
 from .longconvert import unpackl as _unpackl
 from .errors import NotEnoughDataError as _NotEnoughDataError
+from cakeutils import file_as_bytestr as _file_as_bytestr
 import struct as _struct
-import itertools as _itertools
 
 try:
     long
 except NameError:
     long = int
 
+class Context(object):
+    """This represents anciliary data and methods needed for
+    serialization or deserialization. At a minimum this will be the
+    ability to read (for deserialization) or write (for serialization)
+    bytes. It may also include the ability to update or compute a
+    rolling checksum or hash, or set up encryption.
+
+    Reads or writes will block until either the requested size is read
+    or written, or there is an error condition that generates an
+    exception.
+
+    Contexts passed into the various serialzer derived classes do not
+    need to be derived from this class. This class is merely
+    documentation for the expected interface. The serialization
+    function is guaranteed to not call write, and the deserialization
+    function will not call read."""
+
+    def read(self, size):
+        """Does the same as file.read, but the size is required since
+        there is no EOF concept here. Will always read exactly size
+        bytes or throw an exception."""
+        raise NotImplementedError()
+
+    def write(self, buf):
+        """Does the same as file.write. buf must be an instance of
+        `bytes` or have a `tobytes` method."""
+        raise NotImplementedError()
+
 class Serializer(object):
     """This is class is an abstract base class.  Derived classes, when
     instantiated, create objects that can serialize other objects of a
     particular type to a sequence of bytes, or alternately deserialize
-    a sequence of bytes into an object of a particular type."""
+    a sequence of bytes into an object of a particular type.
+
+    Some classes may require a context object that implements an
+    interface in excess of the standard 'read', 'write' interface in
+    order to do their work.
+
+    Since context objects have no concept of end-of-file, all types
+    being read must be self-delimiting. No relying on end-of-file to
+    decide when the data for your type ends."""
 
     __slots__ = ('__weakref__',)
 
     def __init__(self):
         super(Serializer, self).__init__()
 
-    # Default implementations of both serialize and serialize_iter so
-    # derived classes can implement whichever one they is most
-    # convenient and the other will have a default implentation in
-    # terms of the implmented one.
-    def serialize(self, val):
-        """x.serialize(value) -> b'serialized value'
+    def serialize(self, context, val):
+        """x.serialize(context, value) -> None
 
-        This is implemented in terms of serialize_iter by default.
+        Call the context.write method until all the bytes of the
+        serialized representation of val have been written."""
+        raise NotImplentedError("This is an abstract class.")
 
-        It is suggested that derived classes only implement serialize
-        or serialize_iter and implement one in terms of the other."""
-        if self.__class__ is Serializer:
-            raise NotImplentedError("This is an abstract class.")
-        return b''.join(x for x in self.serialize_iter(val))
+    def deserialize(self, context):
+        """x.deserialize(context) -> value of the appropriate type
 
-    # See comment for serialize
-    def serialize_iter(self, val):
-        """x.serialize_iter(value) -> an iterator over the bytes
-        sequences making p the seralized version of value."""
-        if self.__class__ is Serializer:
-            raise NotImplentedError("This is an abstract class.")
-        return iter((self.serialize(val),))
-
-    def deserialize(self, data, memo=None):
-        """x.deserialize(data, [memo]) ->
-        (value of the appropriate type, memoryview(remaining_data))
-
-        data must be of type 'bytes', or 'memoryview'.  The memo must
-        be a value extracted from a previous NotEnoughDataError.
-
-        It is undefined what happens if you use memo and do not pass
-        the same data (plus some possible extra data on the end) into
-        deserialize that you originally passed in when you got the
-        NotEnoughDataError you extracted the memo from.
-
-        May raise a ParseError if there is a problem with the data.
-        If the failure was because the parser ran out of data before
-        parsing was finished, this is required to be a
-        NotEnoughDataError."""
-        return self._deserialize(data if not isinstance(data, bytes) \
-                                     else memoryview(data),
-                                 memo)
-
-    def _deserialize(self, memview, memo=None):
-        """x._deserialize(memoryview) ->
-        (value of the appropriate type, memoryview(remaining_data))
-
-        Exactly like deserialize, except a memoryview object is
-        required.  deserialize is implemented in terms of
-        _deserialize.  Derived classes are expected to override
-        _deserialize."""
+        Call the context.read method to fetch any bytes needed to
+        deserialize. Do not fetch more bytes than are needed. There is
+        no interface for putting them back."""
         raise NotImplentedError("This is an abstract class.")
 
 class Count(Serializer):
     """This class is for positive integers that can be represented as
     a count.
 
+    >>> from StringIO import StringIO as asfile
+    >>> testctx = asfile()
     >>> c = Count()
-    >>> c.serialize(-1)
+    >>> c.serialize(testctx, -1)
     Traceback (most recent call last):
         ...
     ValueError: A count cannot be negative!
-    >>> c.serialize(0) == b'\\x00'
+    >>> c.serialize(testctx, 0)
+    >>> testctx.getvalue() == b'\\x00'
     True
-    >>> c.serialize(2**4080)
+    >>> testctx.truncate(0)
+    >>> c.serialize(testctx, 2**4080)
     Traceback (most recent call last):
         ...
     ValueError: A count must take fewer than 4080 bits to represent!
-    >>> c.serialize(223) == b'\\xdf\\x00'
+    >>> c.serialize(testctx, 223)
+    >>> testctx.getvalue() == b'\\xdf\\x00'
     True
-    >>> c.serialize(26346) == b'\\xff\\x01\\x66\\xea'
+    >>> testctx.truncate(0)
+    >>> c.serialize(testctx, 26346)
+    >>> testctx.getvalue() == b'\\xff\\x01\\x66\\xea'
     True
-    >>> v, b = c.deserialize(b'\\xff\\x01\\x66\\xeaj')
+    >>> testctx = asfile(b'\\xff\\x01\\x66\\xeaj')
+    >>> v = c.deserialize(testctx)
     >>> v
     26346
-    >>> b.tobytes() == b'j'
+    >>> testctx.read() == b'j'
     True
     """
 
     def __init__(self):
         super(Count, self).__init__()
 
-    def serialize(self, value):
+    def serialize(self, context, value):
         if not isinstance(value, (int, long)):
             raise TypeError("%r must be an int or long" % (value,))
-        return _packcount(value)
+        context.write(_packcount(value))
 
-    def _deserialize(self, memview, memo=None):
-        return _unpackcount(memview, memo)
+    def deserialize(self, context):
+        return _unpackcount(_file_as_bytestr(context))[0]
 
 class SmallInt(Serializer):
     """This class is for integers that are 8, 16, 32, or 64 bits long.
@@ -170,33 +176,42 @@ class SmallInt(Serializer):
         ...
     ValueError: size is 2, must be 8, 16, 32 or 64
     >>> s = SmallInt(8, True)
-    >>> b = list(s.serialize_iter(5))
-    >>> b == [b'\\x05']
+    >>> from StringIO import StringIO as asfile
+    >>> testctx = asfile()
+    >>> s.serialize(testctx, 5)
+    >>> b = testctx.getvalue()
+    >>> b == b'\\x05'
     True
-    >>> o = s.deserialize(b''.join(b))
-    >>> o = (o[0], o[1].tobytes())
+    >>> testctx = asfile(b)
+    >>> o = s.deserialize(testctx)
+    >>> o = (o, testctx.read())
     >>> o == (5, b'')
     True
-    >>> o = s.deserialize(b''.join(b) + b'z')
-    >>> o = (o[0], o[1].tobytes())
+    >>> testctx = asfile(b + b'z')
+    >>> o = s.deserialize(testctx)
+    >>> o = (o, testctx.read())
     >>> o == (5, b'z')
     True
     >>> s = SmallInt(8, True)
-    >>> b = s.serialize(-5)
-    >>> b == b'\\xfb'
+    >>> testctx = asfile()
+    >>> s.serialize(testctx, -5)
+    >>> testctx.getvalue() == b'\\xfb'
     True
+    >>> testctx.truncate(0)
     >>> s = SmallInt(8, True)
-    >>> s = s.serialize(128)
+    >>> s = s.serialize(testctx, 128)
     Traceback (most recent call last):
         ...
     ValueError: 128 is out of range for an signed 8 bit integer
+    >>> testctx.truncate(0) # Undefined what is written before an exception.
     >>> s = SmallInt(64, False)
-    >>> b = s.serialize(2**64-1)
-    >>> b == b'\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff'
+    >>> s.serialize(testctx, 2**64-1)
+    >>> testctx.getvalue() == b'\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff'
     True
+    >>> testctx.truncate(0)
     >>> s = SmallInt(64, True)
-    >>> b = s.serialize(-2**63)
-    >>> b == b'\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00'
+    >>> s.serialize(testctx, -2**63)
+    >>> testctx.getvalue() == b'\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00'
     True
     """
 
@@ -217,10 +232,11 @@ class SmallInt(Serializer):
         if size not in (8, 16, 32, 64):
             raise ValueError("size is %d, must be 8, 16, 32 or 64" % (size,))
         self._size = size
-        self._signed = bool(signed)
+        signed = bool(signed)
+        self._signed = signed
         self._format = self._formats[(size, signed)]
 
-    def serialize(self, value):
+    def serialize(self, context, value):
         if not isinstance(value, (int, long)):
             raise TypeError("%r must be an int or long" % (value,))
         value = int(value)
@@ -231,58 +247,56 @@ class SmallInt(Serializer):
                              "integer" % (value,
                                           ("un" if not self._signed else ""),
                                           self._size))
-        return ret
+        context.write(ret)
 
-    def _deserialize(self, memview, memo=None):
-        numbytes = self._size // 8
-        if len(memview) < numbytes:
-            raise _NotEnoughDataError((self._size // 8) - len(memview))
-        else:
-            data = memview[0:numbytes].tobytes()
-            remaining = memview[numbytes:]
-            try:
-                result = _struct.unpack(self._format, data)[0]
-                return result, remaining
-            except _struct.error as err:
-                raise ParseErrror(err)
+    def deserialize(self, context):
+        data = context.read(self._size // 8)
+        try:
+            result = _struct.unpack(self._format, data)[0]
+            return result
+        except _struct.error as err:
+            raise ParseErrror(err)
 
 
 class CountDelimitedByteString(Serializer):
     """Serializer for a sequence of bytes prefixed by a count of the
     number of bytes in the sequence.
 
+    >>> from StringIO import StringIO as asfile
+    >>> testctx = asfile()
     >>> s = CountDelimitedByteString()
-    >>> b = s.serialize(b'fred was here')
-    >>> b == b'\\x0dfred was here'
+    >>> s.serialize(testctx, b'fred was here')
+    >>> testctx.getvalue() == b'\\x0dfred was here'
     True
-    >>> b = s.serialize(b'fred was here' + b'x'*1279)
-    >>> b == (b'\\xe3\\x2d' + b'fred was here' + b'x'*1279)
+    >>> testctx.truncate(0)
+    >>> s.serialize(testctx, b'fred was here' + b'x'*1279)
+    >>> testctx.getvalue() == (b'\\xe3\\x2d' + b'fred was here' + b'x'*1279)
     True
-    >>> v, r = s.deserialize(b)
+    >>> testctx = asfile(testctx.getvalue())
+    >>> v = s.deserialize(testctx)
     >>> v == b'fred was here' + b'x'*1279
     True
-    >>> len(r)
+    >>> len(testctx.read())
     0
-    >>> s.serialize(-5)
+    >>> testctx = asfile()
+    >>> s.serialize(testctx, -5)
     Traceback (most recent call last):
         ...
-    TypeError: val must be of type bytes or memoryview
+    TypeError: value to serialize must be of type bytes
     """
     def __init__(self):
         super(CountDelimitedByteString, self).__init__()
 
-    def serialize_iter(self, val):
-        if not isinstance(val, (bytes, memoryview)):
-            raise TypeError("val must be of type bytes or memoryview")
-        yield _packcount(len(val))
-        yield val if not isinstance(val, memoryview) else val.tobytes()
+    def serialize(self, context, val):
+        if not isinstance(val, bytes):
+            raise TypeError("value to serialize must be of type bytes")
+        context.write(_packcount(len(val)))
+        context.write(val)
 
-    def _deserialize(self, memview, memo=None):
-        count, memview = _unpackcount(memview)
-        if len(memview) < count:
-            raise _NotEnoughDataError(count - len(memview))
-        else:
-            return memview[:count].tobytes(), memview[count:]
+    def deserialize(self, context):
+        count = _unpackcount(_file_as_bytestr(context))[0]
+        return context.read(count)
+
 
 class BigUInt(Serializer):
     """Serializer for positive numbers that are very large.  It can
@@ -290,16 +304,20 @@ class BigUInt(Serializer):
     confident your number will remain within the range of one of the
     type supported by SmallInt, you should use it instead.
 
+    >>> from StringIO import StringIO as asfile
+    >>> testctx = asfile()
     >>> s = BigUInt()
-    >>> b = s.serialize(2**4081-1) # Too big for a count
-    >>> b == (b'\\xe0\\x20\\x01' + b'\\xff'*510)
+    >>> s.serialize(testctx, 2**4081-1) # Too big for a count
+    >>> testctx.getvalue() == (b'\\xe0\\x20\\x01' + b'\\xff'*510)
     True
-    >>> v, r = s.deserialize(b)
+    >>> testctx = asfile(testctx.getvalue())
+    >>> v = s.deserialize(testctx)
     >>> v == 2**4081-1
     True
-    >>> len(r) == 0
-    True
-    >>> s.serialize(-5)
+    >>> len(testctx.read())
+    0
+    >>> testctx = asfile()
+    >>> s.serialize(testctx, -5)
     Traceback (most recent call last):
         ...
     ValueError: val must be >= 0
@@ -308,17 +326,17 @@ class BigUInt(Serializer):
         super(BigUInt, self).__init__()
         self._myserializer = CountDelimitedByteString()
 
-    def serialize_iter(self, val):
+    def serialize(self, context, val):
         if not isinstance(val, (int, long)):
             raise TypeError("val must be a long or an int")
         elif val < 0:
             raise ValueError("val must be >= 0")
         bytestr = _packl(val)
-        return self._myserializer.serialize_iter(bytestr)
+        self._myserializer.serialize(context, bytestr)
 
-    def _deserialize(self, memview, memo=None):
-        bytestr, remaining = self._myserializer.deserialize(memview, memo)
-        return _unpackl(bytestr), remaining
+    def deserialize(self, context):
+        bytestr = self._myserializer.deserialize(context)
+        return _unpackl(bytestr)
 
 
 class FixedLengthByteString(Serializer):
@@ -328,24 +346,28 @@ class FixedLengthByteString(Serializer):
         super(FixedLengthByteString, self).__init__()
         if not isinstance(length, (int, long)):
             raise TypeError("length must be an integer.")
+        if length <= 0:
+            raise ValueError("length must be greater than 0.")
         self._length = length
 
-    def serialize(self, val):
-        if not isinstance(val, (bytes, memoryview)):
-            raise TypeError("Can only serialize bytes or memoryview objects")
+    def serialize(self, context, val):
+        if not isinstance(val, bytes):
+            raise TypeError("Can only serialize objects of type bytes")
         mylen = self._length
         vallen = len(val)
         if vallen != mylen:
             raise ValueError("val is %d bytes long and must be %d bytes" % \
                                  (vallen, mylen))
-        return val if isinstance(val, bytes) else val.tobytes()
+        context.write(val)
 
-    def _deserialize(self, val, memo=None):
+    def deserialize(self, context):
         mylen = self._length
-        vallen = len(val)
-        if vallen < mylen:
-            raise _NotEnoughDataError(mylen - vallen)
-        return val[:mylen].tobytes(), val[mylen:]
+        return context.read(mylen)
+
+class KeyName(FixedLengthByteString):
+    """Serializer for key names, which are 32 byte bytestrings."""
+    def __init__(self):
+        super(KeyName, self).__init__(16)
 
 
 class CompoundNumbered(Serializer):
@@ -354,22 +376,27 @@ class CompoundNumbered(Serializer):
     index into the tuple identifies the sub-object in question (hence
     Numbered).
 
+    >>> from StringIO import StringIO as asfile
+    >>> testctx = asfile()
     >>> s = CompoundNumbered(SmallInt(8, True), CountDelimitedByteString(),\
                              FixedLengthByteString(16),\
                              CompoundNumbered(BigUInt(),\
                                               SmallInt(16, False)))
-    >>> b = s.serialize((5, b'fred', b'x'*16, (572365, 65535)))
+    >>> s.serialize(testctx, (5, b'fred', b'x'*16, (572365, 65535)))
+    >>> b = testctx.getvalue()
     >>> b == b'\\x05\\x04' + b'fredxxxxxxxxxxxxxxxx' +\
              b'\\x03\\x08\\xbb\\xcd\\xff\\xff'
     True
-    >>> s.serialize((5, b'fred', b'x'*16, (-5, 65536)))
+    >>> testctx.truncate(0)
+    >>> s.serialize(testctx, (5, b'fred', b'x'*16, (-5, 65536)))
     Traceback (most recent call last):
         ...
     ValueError: val must be >= 0
-    >>> v, r = s.deserialize(b)
+    >>> testctx = asfile(b)
+    >>> v = s.deserialize(testctx)
     >>> v == (5, b'fred', b'x'*16, (572365, 65535))
     True
-    >>> len(r) == 0
+    >>> len(testctx.read()) == 0
     True
     """
     def __init__(self, *classes):
@@ -379,40 +406,14 @@ class CompoundNumbered(Serializer):
                             "from %r" % (type(self), Serializer))
         self._classes = classes
 
-    def serialize_iter(self, val):
+    def serialize(self, context, val):
         val = tuple(val)
         if len(val) != len(self._classes):
             raise ValueError("Number of values to serialize (%d) must equal "
                              "number of types given in constructor (%d)." % \
                                  (len(val), len(self._classes)))
-        ch = _itertools.chain
-        iz = _itertools.izip
-        return ch(*(c.serialize_iter(v) for c, v in iz(self._classes, val)))
+        for clazz, subv in zip(self._classes, val):
+            clazz.serialize(context, subv)
 
-    def _deserialize(self, memview, memo=None):
-        if memo != None:
-            processed = memo[0]
-            classes = self._classes[len(processed):]
-            bytesused = memo[1]
-            submemo = memo[2]
-            memview = memview[bytesused:]
-        else:
-            classes = self._classes
-            processed = []
-            submemo = None
-            bytesused = 0
-        for c in classes:
-            if len(memview) <= 0:
-                raise _NotEnoughDataError(1, memo=(processed, bytesused,
-                                                   submemo))
-            curbytes = len(memview)
-            try:
-                res, memview = c.deserialize(memview, submemo)
-                submemo = None
-            except _NotEnoughDataError as e:
-                raise _NotEnoughDataError(e.dataneeded, memo=(processed,
-                                                              bytesused,
-                                                              e.memo))
-            processed.append(res)
-            bytesused += (curbytes - len(memview))
-        return tuple(processed), memview
+    def deserialize(self, context):
+        return tuple(clazz.deserialize(context) for clazz in self._classes)
