@@ -54,19 +54,14 @@ from . import Serializer as _serial
 cake_version = _serial.Count()
 
 # Version 2 CAKE message header
-cake_hdr_v2 = _serial.CompoundNumbered(
-    _serial.Count(), # Version
-    _serial.Count() # Type
+cake_hdr_v2 = _serial.Count() # Type
 )
 
-# A repeat of the fields from the header
-#cake_newsess_v2 = _serial.CompoundNumbered(
-#    _serial.Count(), # Version
-#    _serial.Count(), # Type
-#    _serial.KeyName(), # Destination key
-#    _serial.KeyName(), # Source key
-#    _serial.SmallInt(64, False), # Session serial #
-#    _serial.CountDelimitedByteString(), # Encryption header
-#    _serial.CountDelimitedByteString(), # Signature.
-#    _serial.FixedLengthByteString(32) # Header HMAC
-#)
+cake_newsess_v2 = _serial.CompoundNumbered(
+_serial.KeyName(), # Destination key
+_serial.KeyName(), # Source key
+_serial.SmallInt(64, False), # Session serial #
+_serial.CountDelimitedByteString(), # Encryption header
+_serial.CountDelimitedByteString(), # Signature.
+_serial.FixedLengthByteString(32) # Header HMAC
+)
