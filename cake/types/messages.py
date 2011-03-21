@@ -55,7 +55,6 @@ cake_version = _serial.Count()
 
 # Version 2 CAKE message header
 cake_hdr_v2 = _serial.Count() # Type
-)
 
 cake_newsess_v2 = _serial.CompoundNumbered(
 _serial.KeyName(), # Destination key
