@@ -39,9 +39,9 @@ PURPOSE.  See the GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.""")
 
-__version__ = '$Rev$'
-__date__ = '$Date$'
-__author__ = '$Author$'
+__version__ = '$Rev$'[6:-2]
+__date__ = '$Date$'[7:-2]
+__author__ = '$AuthorEmail$'[14:-2]
 __verinfo__ = {
     'URL': '$URL$',
     'Id': '$Id$'

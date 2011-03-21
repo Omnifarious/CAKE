@@ -67,7 +67,7 @@ along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.""")
 
 __version__ = '$Rev$'[6:-2]
 __date__ = '$Date$'[7:-2]
-__author__ = '$Author$'[9:-2]
+__author__ = '$AuthorEmail$'[14:-2]
 __verinfo__ = {
     'URL': '$URL$',
     'Id': '$Id$'
