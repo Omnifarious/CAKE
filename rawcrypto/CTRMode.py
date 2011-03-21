@@ -49,48 +49,94 @@ __verinfo__ = {
 
 from .pract_crypto import AES_CTR as _AES_CTR
 
-class CTRModeAES:
-    __slots__ = ('aesctr', 'buf', 'counter')
+class CTRModeAES(object):
+    """This class is for encrypting things using AES CTR mode.
 
-    def __init__(self, key = None, ctrbase = None):
-        self.aesctr = _AES_CTR()
-        self.buf = ''
-        if key:
+    For a good discussion of CTR mode, see this link to Wikipedia:
+
+    http://en.wikipedia.org/wiki/Block_cipher_modes_of_operation#Counter_.28CTR.29
+
+    The 'key' parameter is 256 bits (32 bytes) long, and is used as
+    the key for the AES block cipher. The ctrbase parameter is 128
+    bits (16 bytes) long.  It is used as the 'nonce' (according to the
+    wikipedia description).
+
+    For each value of the counter a 16 byte block is produced. The
+    counter is added to the nonce, and the result is encrypted to
+    provide a keystream of blocks that are xored with the data to be
+    encrypted.
+
+    This class can handle seeking the counter to any particular byte
+    position. It automatically translates byte position to block
+    number.
+
+    >>> a = CTRModeAES(b'Fred' + b'x' * 28, b'bouncy' + b'\\0' * 10)
+    >>> int(a.getByteNumber())
+    0
+    >>> s = a.encryptBytes(b'A 33 byte long message for tests.')
+    >>> len(s)
+    33
+    >>> s == b'/\\xbe\\xbf\\xb5Y\\xb7j\\xa3\\xde}m\\x81,|\\x1c\\x19`\\xf2\\x19\\xe5i*\\xba\\xcb\\xd5MA(\\xdc\\xfa\\xd4\\xc3\\x07'
+    True
+    >>> int(a.getByteNumber())
+    33
+    >>> a.setByteNumber(0)
+    >>> a.encryptBytes(s) == b'A 33 byte long message for tests.'
+    True
+    >>> int(a.getByteNumber())
+    33
+    >>> a.setByteNumber(1)
+    >>> a.encryptBytes(s[1:]) == b' 33 byte long message for tests.'
+    True
+    >>> a.setByteNumber(16)
+    >>> a.encryptBytes(s[16:]) == b'essage for tests.'
+    True
+    >>> a.setByteNumber(19)
+    >>> a.encryptBytes(s[19:]) == b'age for tests.'
+    True
+    """
+
+    __slots__ = ('_aesctr', '_buf', '_counter')
+
+    def __init__(self, key=None, ctrbase=None):
+        self._aesctr = _AES_CTR()
+        self._buf = b''
+        if key is not None:
             self.setKey(key, ctrbase)
 
     def setKey(self, key, ctrbase):
-        self.aesctr.setKey(key)
-        self.aesctr.setCounterInitial(ctrbase)
-        self.counter = 0L
+        self._aesctr.setKey(key)
+        self._aesctr.setCounterInitial(ctrbase)
+        self._counter = 0L
         self._setAESCounter()
 
     def _setAESCounter(self):
-        blocknum = self.counter >> 4
-        self.aesctr.counter_upper = (blocknum >> 64) & 0xffffffffffffffffL
-        self.aesctr.counter_lower = blocknum & 0xffffffffffffffffL
-        bytenum = self.counter & 0x0f
-        self.buf = self.aesctr.getBlocks(32)[bytenum:]
+        blocknum = self._counter >> 4
+        self._aesctr.counter_upper = (blocknum >> 64) & 0xffffffffffffffffL
+        self._aesctr.counter_lower = blocknum & 0xffffffffffffffffL
+        bytenum = self._counter & 0x0f
+        self._buf = self._aesctr.getBlocks(32)[bytenum:]
 
     def getByteNumber(self):
-        return self.counter
+        return self._counter
 
     def setByteNumber(self, ctrval):
         assert ctrval < (1L << 132)
-        self.counter = ctrval
+        self._counter = ctrval
         self._setAESCounter()
 
     def encryptBytes(self, bytes):
         blen = len(bytes)
         if blen <= 0:
             return ''
-        buf = self.buf
+        buf = self._buf
         if (blen + 16) > len(buf):
             newbytes = 512 + (blen - len(buf))
-            buf += self.aesctr.getBlocks(newbytes // 16)
+            buf += self._aesctr.getBlocks(newbytes // 16)
         assert len(buf) >= blen
         code = buf[0:blen]
-        self.buf = buf[blen:]
-        self.counter += blen
+        self._buf = buf[blen:]
+        self._counter += blen
         return ''.join(map(lambda x, y: chr(ord(x) ^ ord(y)), bytes, code))
 
     def decryptBytes(self, bytes):
