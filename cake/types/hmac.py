@@ -54,28 +54,26 @@ from .Serializer import FixedLengthByteString as _FixedLengthByteString
 from .errors import ParseError as _ParseError
 from hmac import HMAC as _HMAC
 
-class HMACer(object):
-    """A Wart is a class that attaches itself to a context to provide
-    information used by specialized Serializer objects.
-
-    In this case the wart holds the information necessary to compute
-    and verify HMACs over a subset of message fields.
+class DelayedKeyHMAC(object):
+    """This computes an HMAC according to the algorithm in the
+    standard python HMAC module. But it doesn't require the key to be
+    immediately known. It will buffer up data until the key is known.
 
     >>> from hashlib import sha256 as sha2_256
     >>> from binascii import hexlify
-    >>> hasher = HMACer(sha2_256)
-    >>> hasher.add_to_hash(b'Fred')
-    >>> hexlify(hasher.compute_mac())
+    >>> hasher = DelayedKeyHMAC(sha2_256)
+    >>> hasher.update(b'Fred')
+    >>> hexlify(hasher.digest())
     Traceback (most recent call last):
         ...
     RuntimeError: The digest was asked for, but the key has not been set
     >>> hasher.set_key(b'Secret')
-    >>> mac = hexlify(hasher.compute_mac())
+    >>> mac = hexlify(hasher.digest())
     >>> mac == b'0c40961c6b8576c1a27de6eb9782e8820d009f3d1c104b608682fc022c704808'
     True
-    >>> hasher = HMACer(sha2_256, key=b'Secret')
-    >>> hasher.add_to_hash(b'Fred')
-    >>> mac == hexlify(hasher.compute_mac())
+    >>> hasher = DelayedKeyHMAC(sha2_256, key=b'Secret')
+    >>> hasher.update(b'Fred')
+    >>> mac == hexlify(hasher.digest())
     True
     >>> hasher.set_key(b'A different secret')
     Traceback (most recent call last):
@@ -83,14 +81,14 @@ class HMACer(object):
     RuntimeError: Rekeying an already running MAC is not allowed.
     """
     def __init__(self, hash_algorithm, key=None):
-        super(HMACer, self).__init__()
+        super(DelayedKeyHMAC, self).__init__()
         self._hash_algorithm = hash_algorithm
         if key is None:
             self._hashedstuff = []
         else:
             self._hashedstuff = _HMAC(key, digestmod=hash_algorithm)
 
-    def add_to_hash(self, data):
+    def update(self, data):
         if not isinstance(data, bytes):
             raise TypeError("I only hash bytes")
         if isinstance(self._hashedstuff, _HMAC):
@@ -98,7 +96,7 @@ class HMACer(object):
         else:
             self._hashedstuff.append(data)
 
-    def compute_mac(self):
+    def digest(self):
         if not isinstance(self._hashedstuff, _HMAC):
             raise RuntimeError("The digest was asked for, but the key has not "
                                "been set")
@@ -121,18 +119,18 @@ class HashContext(_Context):
     >>> from hashlib import sha256 as sha2_256
     >>> from binascii import hexlify
     >>> testctx = _StringContext()
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> macctx = HashContext(testctx, 'msg_mac')
     >>> macctx.write(b'Fred')
-    >>> mac = hexlify(testctx['msg_mac'].compute_mac())
+    >>> mac = hexlify(testctx['msg_mac'].digest())
     >>> mac == b'0c40961c6b8576c1a27de6eb9782e8820d009f3d1c104b608682fc022c704808'
     True
     >>> testctx = _StringContext(b'Fred') # Get brand new ones.
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> macctx = HashContext(testctx, 'msg_mac')
     >>> macctx.read(4) == b'Fred'
     True
-    >>> hexlify(testctx['msg_mac'].compute_mac()) == mac
+    >>> hexlify(testctx['msg_mac'].digest()) == mac
     True
     """
     def __init__(self, parentctx, mac_name):
@@ -144,12 +142,12 @@ class HashContext(_Context):
 
     def read(self, size):
         buf = self._parentctx.read(size)
-        self._hasher.add_to_hash(buf)
+        self._hasher.update(buf)
         return buf
 
     def write(self, buf):
         self._parentctx.write(buf)
-        self._hasher.add_to_hash(buf)
+        self._hasher.update(buf)
 
 class Hashed(_Serializer):
     """This conforms to the Serializer interface, but is more of a
@@ -166,18 +164,18 @@ class Hashed(_Serializer):
     >>> from binascii import hexlify
     >>> from .Serializer import CountDelimitedByteString
     >>> testctx = _StringContext()
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> testtype = Hashed('msg_mac', CountDelimitedByteString())
     >>> testtype.serialize(testctx, b'Fred')
     >>> serialized_data = testctx.getvalue()
-    >>> mac = hexlify(testctx['msg_mac'].compute_mac())
+    >>> mac = hexlify(testctx['msg_mac'].digest())
     >>> mac == b'39690fc8adee0f43774b19d5bb9039c241cbf0aa6088861c891878665717b41c'
     True
     >>> testctx = _StringContext(serialized_data) # Start with brand new ones.
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> testtype.deserialize(testctx) == b'Fred'
     True
-    >>> hexlify(testctx['msg_mac'].compute_mac()) == mac
+    >>> hexlify(testctx['msg_mac'].digest()) == mac
     True
     """
     def __init__(self, hash_name, field):
@@ -205,20 +203,20 @@ class MACVerifier(_FixedLengthByteString):
     >>> testtype = CompoundNumbered(\
                        Hashed('msg_mac', CountDelimitedByteString()),\
                        MACVerifier('msg_mac', 16))
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> testtype.serialize(testctx, (b'Fred', None))
     >>> serialized_data = testctx.getvalue()
     >>> mac = hexlify(serialized_data[-16:])
     >>> mac == b'39690fc8adee0f43774b19d5bb9039c2'
     True
     >>> testctx = _StringContext(serialized_data) # Start with brand new ones.
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> testtype.deserialize(testctx) == (b'Fred', None)
     True
     >>> # Fiddle bytes in message to make MAC verification fail
     >>> serialized_data = serialized_data[0] + b'G' + serialized_data[2:]
     >>> testctx = _StringContext(serialized_data) # Start with brand new ones.
-    >>> testctx['msg_mac'] = HMACer(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
     >>> testtype.deserialize(testctx) == (b'Fred', None)
     Traceback (most recent call last):
         ...
@@ -232,7 +230,7 @@ class MACVerifier(_FixedLengthByteString):
         if val is not None:
             raise ValueError("MACVerifier.serialize requires that val be None")
         length = self._length
-        val = context[self._mac_name].compute_mac()[:length]
+        val = context[self._mac_name].digest()[:length]
         if len(val) < length:
             raise RuntimeError("A MAC was chosen that produces less than "
                                "%u bytes." % (length,))
@@ -240,7 +238,7 @@ class MACVerifier(_FixedLengthByteString):
 
     def deserialize(self, context):
         length = self._length
-        val = context[self._mac_name].compute_mac()[:length]
+        val = context[self._mac_name].digest()[:length]
         if len(val) < length:
             raise RuntimeError("A MAC was chosen that produces less than "
                                "%u bytes." % (length,))
