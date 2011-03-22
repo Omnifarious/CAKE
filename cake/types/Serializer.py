@@ -51,8 +51,9 @@ from .longconvert import packcount as _packcount
 from .longconvert import unpackcount as _unpackcount
 from .longconvert import packl as _packl
 from .longconvert import unpackl as _unpackl
-from .errors import NotEnoughDataError as _NotEnoughDataError
+from .errors import ParseError as _ParseError
 from cakeutils import file_as_bytestr as _file_as_bytestr
+from cakeutils import fullname as _fullname
 import struct as _struct
 # For doctests
 try:
@@ -65,7 +66,7 @@ try:
 except NameError:
     long = int
 
-class Context(object):
+class Context(dict):
     """This represents anciliary data and methods needed for
     serialization or deserialization. At a minimum this will be the
     ability to read (for deserialization) or write (for serialization)
@@ -80,7 +81,13 @@ class Context(object):
     need to be derived from this class. This class is merely
     documentation for the expected interface. The serialization
     function is guaranteed to not call write, and the deserialization
-    function will not call read."""
+    function will not call read.
+
+    Contexts also support the 'dict' interface. This allows you to add
+    arbitrary data to a context for use by fields."""
+
+    def __init__(self, *args, **kargs):
+        super(Context, self).__init__(*args, **kargs)
 
     def read(self, size):
         """Does the same as file.read, but the size is required since
@@ -92,6 +99,47 @@ class Context(object):
         """Does the same as file.write. buf must be an instance of
         `bytes` or have a `tobytes` method."""
         raise NotImplementedError()
+
+    def __repr__(self):
+        return '<%s %s>' % (_fullname(type(self)),
+                            super(Context, self).__repr__())
+
+class ReadExhaustedError(RuntimeError):
+    """Reading from a context has resulted in exhausting the all of
+    the data, even data that may not have arrived yet. This means
+    parsing has failed and its probably the message may have come to a
+    premature end."""
+    pass
+
+class StringContext(Context):
+    """This context simply creates or consumes a string. All data
+    that's given to the write call goes into the string. All data that
+    comes from the read call comes from the string."""
+
+    def __init__(self, bytestr=None):
+        super(StringContext, self).__init__()
+        self.reset_string(bytestr)
+
+    def read(self, size):
+        ret = self._stringio.read(size)
+        if len(ret) < size:
+            raise ReadExhaustedError()
+        return ret
+
+    def write(self, buf):
+        self._stringio.write(buf)
+
+    def read_remaining(self):
+        return self._stringio.read()
+
+    def getvalue(self):
+        """Retrieve the current value of any string being built."""
+        return self._stringio.getvalue()
+
+    def reset_string(self, newstr=None):
+        """Reset the string being built to empty or being read from to
+        the given value."""
+        self._stringio = (_asfile(newstr) if newstr is not None else _asfile())
 
 class Serializer(object):
     """This is class is an abstract base class.  Derived classes, when
@@ -131,32 +179,34 @@ class Count(Serializer):
     """This class is for positive integers that can be represented as
     a count.
 
-    >>> testctx = _asfile()
+    >>> testctx = StringContext()
     >>> c = Count()
     >>> c.serialize(testctx, -1)
     Traceback (most recent call last):
         ...
     ValueError: A count cannot be negative!
+    >>> testctx.reset_string()
     >>> c.serialize(testctx, 0)
     >>> testctx.getvalue() == b'\\x00'
     True
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> c.serialize(testctx, 2**4080)
     Traceback (most recent call last):
         ...
     ValueError: A count must take fewer than 4080 bits to represent!
+    >>> testctx.reset_string()
     >>> c.serialize(testctx, 223)
     >>> testctx.getvalue() == b'\\xdf\\x00'
     True
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> c.serialize(testctx, 26346)
     >>> testctx.getvalue() == b'\\xff\\x01\\x66\\xea'
     True
-    >>> testctx = _asfile(b'\\xff\\x01\\x66\\xeaj')
+    >>> testctx.reset_string(b'\\xff\\x01\\x66\\xeaj')
     >>> v = c.deserialize(testctx)
     >>> v
     26346
-    >>> testctx.read() == b'j'
+    >>> testctx.read_remaining() == b'j'
     True
     """
 
@@ -180,38 +230,38 @@ class SmallInt(Serializer):
         ...
     ValueError: size is 2, must be 8, 16, 32 or 64
     >>> s = SmallInt(8, True)
-    >>> testctx = _asfile()
+    >>> testctx = StringContext()
     >>> s.serialize(testctx, 5)
     >>> b = testctx.getvalue()
     >>> b == b'\\x05'
     True
-    >>> testctx = _asfile(b)
+    >>> testctx.reset_string(b)
     >>> o = s.deserialize(testctx)
-    >>> o = (o, testctx.read())
+    >>> o = (o, testctx.read_remaining())
     >>> o == (5, b'')
     True
-    >>> testctx = _asfile(b + b'z')
+    >>> testctx.reset_string(b + b'z')
     >>> o = s.deserialize(testctx)
-    >>> o = (o, testctx.read())
+    >>> o = (o, testctx.read_remaining())
     >>> o == (5, b'z')
     True
     >>> s = SmallInt(8, True)
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s.serialize(testctx, -5)
     >>> testctx.getvalue() == b'\\xfb'
     True
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s = SmallInt(8, True)
     >>> s = s.serialize(testctx, 128)
     Traceback (most recent call last):
         ...
     ValueError: 128 is out of range for an signed 8 bit integer
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s = SmallInt(64, False)
     >>> s.serialize(testctx, 2**64-1)
     >>> testctx.getvalue() == b'\\xff\\xff\\xff\\xff\\xff\\xff\\xff\\xff'
     True
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s = SmallInt(64, True)
     >>> s.serialize(testctx, -2**63)
     >>> testctx.getvalue() == b'\\x80\\x00\\x00\\x00\\x00\\x00\\x00\\x00'
@@ -258,29 +308,29 @@ class SmallInt(Serializer):
             result = _struct.unpack(self._format, data)[0]
             return result
         except _struct.error as err:
-            raise ParseErrror(err)
+            raise _ParseError(err)
 
 
 class CountDelimitedByteString(Serializer):
     """Serializer for a sequence of bytes prefixed by a count of the
     number of bytes in the sequence.
 
-    >>> testctx = _asfile()
+    >>> testctx = StringContext()
     >>> s = CountDelimitedByteString()
     >>> s.serialize(testctx, b'fred was here')
     >>> testctx.getvalue() == b'\\x0dfred was here'
     True
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s.serialize(testctx, b'fred was here' + b'x'*1279)
     >>> testctx.getvalue() == (b'\\xe3\\x2d' + b'fred was here' + b'x'*1279)
     True
-    >>> testctx = _asfile(testctx.getvalue())
+    >>> testctx.reset_string(testctx.getvalue())
     >>> v = s.deserialize(testctx)
     >>> v == b'fred was here' + b'x'*1279
     True
-    >>> len(testctx.read())
+    >>> len(testctx.read_remaining())
     0
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s.serialize(testctx, -5)
     Traceback (most recent call last):
         ...
@@ -306,18 +356,18 @@ class BigUInt(Serializer):
     confident your number will remain within the range of one of the
     type supported by SmallInt, you should use it instead.
 
-    >>> testctx = _asfile()
+    >>> testctx = StringContext()
     >>> s = BigUInt()
     >>> s.serialize(testctx, 2**4081-1) # Too big for a count
     >>> testctx.getvalue() == (b'\\xe0\\x20\\x01' + b'\\xff'*510)
     True
-    >>> testctx = _asfile(testctx.getvalue())
+    >>> testctx.reset_string(testctx.getvalue())
     >>> v = s.deserialize(testctx)
     >>> v == 2**4081-1
     True
-    >>> len(testctx.read())
+    >>> len(testctx.read_remaining())
     0
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s.serialize(testctx, -5)
     Traceback (most recent call last):
         ...
@@ -377,7 +427,7 @@ class CompoundNumbered(Serializer):
     index into the tuple identifies the sub-object in question (hence
     Numbered).
 
-    >>> testctx = _asfile()
+    >>> testctx = StringContext()
     >>> s = CompoundNumbered(SmallInt(8, True), CountDelimitedByteString(),\
                              FixedLengthByteString(16),\
                              CompoundNumbered(BigUInt(),\
@@ -387,16 +437,16 @@ class CompoundNumbered(Serializer):
     >>> b == b'\\x05\\x04' + b'fredxxxxxxxxxxxxxxxx' +\
              b'\\x03\\x08\\xbb\\xcd\\xff\\xff'
     True
-    >>> testctx = _asfile()
+    >>> testctx.reset_string()
     >>> s.serialize(testctx, (5, b'fred', b'x'*16, (-5, 65536)))
     Traceback (most recent call last):
         ...
     ValueError: val must be >= 0
-    >>> testctx = _asfile(b)
+    >>> testctx.reset_string(b)
     >>> v = s.deserialize(testctx)
     >>> v == (5, b'fred', b'x'*16, (572365, 65535))
     True
-    >>> len(testctx.read()) == 0
+    >>> len(testctx.read_remaining()) == 0
     True
     """
     def __init__(self, *classes):

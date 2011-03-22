@@ -62,9 +62,6 @@ def _genlongfuzzlist():
     for fuzz in range(0, 65536):
         yield struct.pack('H', fuzz)
 
-class ReadExhaustedError(RuntimeError):
-    pass
-
 class TestContext(Serializer.Context):
     def __init__(self, testcase):
         self._buf = []
@@ -79,7 +76,7 @@ class TestContext(Serializer.Context):
 
     def read(self, size):
         if size > len(self._buf):
-            raise ReadExhaustedError()
+            raise Serializer.ReadExhaustedError()
         ret = self._buf[:size].tobytes()
         self._buf = self._buf[size:]
         return ret
@@ -129,7 +126,7 @@ class SerializerTestMixin(object):
                 context.reset()
                 context.write(result[:l])
                 context.doneSerializing()
-                with self.assertRaises(ReadExhaustedError):
+                with self.assertRaises(Serializer.ReadExhaustedError):
                     serializer.deserialize(context)
 
     def test_long_bytestrings_onebyte(self):

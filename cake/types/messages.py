@@ -52,18 +52,19 @@ from . import hmac as _hmac
 
 # All CAKE messages of any version begin with a version number.  After
 # determining the version number, parsing is started over.
-cake_version = _hmac.MACed(_serial.Count())
+cake_version = _hmac.Hashed('msg_mac', _serial.Count())
 
 # Version 2 CAKE message header
-cake_hdr_v2 = _hmac.MACed(_serial.Count()) # Type
+cake_hdr_v2 = _hmac.Hashed('msg_mac', _serial.Count()) # Type
 
 cake_newsess_v2 = _serial.CompoundNumbered(
-    _hmac.MACed(_serial.CompoundNumbered(
+    _hmac.Hashed('msg_mac',
+                 _serial.CompoundNumbered(
             _serial.KeyName(), # Destination key
             _serial.KeyName(), # Source key
             _serial.SmallInt(64, False), # Session serial #
             _serial.CountDelimitedByteString(), # Encryption header
             _serial.CountDelimitedByteString(), # Signature.
             )),
-    _hmac.MACVerifier(16) # Header HMAC
+    _hmac.MACVerifier('msg_mac', 16) # Header HMAC
 )
