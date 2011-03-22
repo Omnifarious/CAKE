@@ -189,6 +189,9 @@ class Hashed(_Serializer):
     def deserialize(self, context):
         return self._field.deserialize(HashContext(context, self._hash_name))
 
+class MACVerifyError(_ParseError):
+    """The parse failed because a MAC failed to verify."""
+
 class MACVerifier(_FixedLengthByteString):
     """This is a field that verifies a MAC.  It expects None for the
     value, and returns None when deserialized.  On serialization, the
@@ -220,7 +223,7 @@ class MACVerifier(_FixedLengthByteString):
     >>> testtype.deserialize(testctx) == (b'Fred', None)
     Traceback (most recent call last):
         ...
-    ParseError: computed MAC does not match MAC in message
+    MACVerifyError: computed MAC does not match MAC in message
     """
     def __init__(self, mac_name, size):
         super(MACVerifier, self).__init__(size)
@@ -243,5 +246,5 @@ class MACVerifier(_FixedLengthByteString):
             raise RuntimeError("A MAC was chosen that produces less than "
                                "%u bytes." % (length,))
         if val != super(MACVerifier, self).deserialize(context):
-            raise _ParseError("computed MAC does not match MAC in message")
+            raise MACVerifyError("computed MAC does not match MAC in message")
         return None
