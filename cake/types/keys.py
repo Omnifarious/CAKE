@@ -1,0 +1,113 @@
+# This file is part of BirthdayCAKE - Key Addressed Crypto
+# Encapsulation reference protocol implementation
+#
+# Copyright 2003-2010  Eric M. Hopper  <hopper@omnifarious.org>
+#
+# BirthdayCAKE is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.  BirthdayCAKE is distributed in the
+# hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+# the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+# PURPOSE.  See the GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.
+
+# Handle names in import statements the way they were meant to be.
+from __future__ import absolute_import
+
+try:
+    intern
+except NameError:
+    from sys import intern
+
+__copyright__ = intern(
+    """This file is part of BirthdayCAKE - Key Addressed Crypto
+Encapsulation reference protocol implementation
+
+Copyright 2003-2010  Eric M. Hopper  <hopper@omnifarious.org>
+
+BirthdayCAKE is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.  BirthdayCAKE is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with BirthdayCAKE.  If not, see <http://www.gnu.org/licenses/>.""")
+
+__version__ = '$Rev$'[6:-2]
+__date__ = '$Date$'[7:-2]
+__author__ = '$AuthorEmail$'[14:-2]
+__verinfo__ = {
+    'URL': '$URL$',
+    'Id': '$Id$'
+    }
+
+from .Serializer import Serializer as _Serializer
+from .Serializer import Count as _Count
+from .Serializer import BigUInt as _BigUInt
+from .Serializer import CountDelimitedByteString as _CountDelimitedByteString
+from .Serializer import CompoundNumbered as _CompoundNumbered
+from rawcrypto import rsapubkey as _rsapubkey
+from .longconvert import packl as _packl
+from .longconvert import unpackl as _unpackl
+
+class RSAPublicKey(_Serializer):
+    def __init__(self):
+        self._subserializer = _BigUInt()
+
+    def serialize(self, context, val):
+        if not isinstance(val, _rsapubkey.PublicKey):
+            raise TypeError("val must be an RSA public key.")
+        val = _unpackl(val.getN())
+        self._subserializer.serialize(context, val)
+
+    def deserialize(self, context):
+        val = self._subserializer.deserialize(context)
+        return _rsapubkey.PublicKey(_packl(val))
+
+class RSAPrivateKey(_Serializer):
+    def __init__(self):
+        self._subserializer = _CompoundNumbered(_BigUInt(), _BigUInt())
+
+    def serialize(self, context, val):
+        if not isinstance(val, _rsapubkey.PrivateKey):
+            raise TypeError("val must be an RSA private key.")
+        p = _unpackl(val.getP())
+        q = _unpackl(val.getQ())
+        self._subserializer.serialize(context, (p, q))
+
+    def deserialize(self, context):
+        (p, q) = self._subserializer.deserialize(context)
+        return _rsapubkey.PrivateKey(_packl(p), _packl(q))
+
+class AsymmetricKey(_Serializer):
+    typemap = {
+        0: RSAPublicKey(),
+        2: RSAPrivateKey(),
+        _rsapubkey.PublicKey: (0, RSAPublicKey()),
+        _rsapubkey.PrivateKey: (2, RSAPrivateKey())
+        }
+    def __init__(self):
+        super(AsymmetricKey, self).__init__()
+        self._count = _Count()
+
+    def serialize(self, context, val):
+        key_metadata = self.typemap.get(type(val), None)
+        if (key_metadata is None) or isinstance(key_metadata, _Serializer):
+            raise TypeError('val must be one of these types %r' % (
+                    tuple(x[0] for x in self.typemap.iteritems() \
+                              if not isinstance(x[1], _Serializer))
+                    ))
+        self._count.serialize(context, key_metadata[0])
+        key_metadata[1].serialize(context, val)
+
+    def deserialize(self, context):
+        key_typenum = int(self._count.deserialize(context))
+        if key_typenum not in self.typemap:
+            raise ParseError("Unknown key type %u" % (key_typenum,))
+        return self.typemap[key_typenum].deserialize(context)
