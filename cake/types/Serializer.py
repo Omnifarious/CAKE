@@ -141,6 +141,30 @@ class StringContext(Context):
         the given value."""
         self._stringio = (_asfile(newstr) if newstr is not None else _asfile())
 
+class FileContext(Context):
+    """This context reads or writes to a Python file object."""
+
+    def __init__(self, fobj):
+        super(FileContext, self).__init__()
+        self._fobj = fobj
+
+    def read(self, size):
+        if size == 0:
+            return b''
+        ret = []
+        bytesread = 0
+        fobj = self._fobj
+        while bytesread < size:
+            buf = fobj.read(size)
+            if len(buf) <= 0:
+                raise ReadExhaustedError()
+            bytesread += len(buf)
+            ret.append(buf)
+        return (ret[0] if (len(ret) <= 1) else b''.join(ret))
+
+    def write(self, buf):
+        self._fobj.write(buf)
+
 class Serializer(object):
     """This is class is an abstract base class.  Derived classes, when
     instantiated, create objects that can serialize other objects of a
