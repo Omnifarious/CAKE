@@ -57,6 +57,26 @@ from .longconvert import packl as _packl
 from .longconvert import unpackl as _unpackl
 
 class RSAPublicKey(_Serializer):
+    """Serializer for RSA Public keys (without the initial key-type tag).
+
+    >>> from .Serializer import StringContext
+    >>> p = 8679674003678980093811783605658741576714759579344721919766816350503
+    >>> q = 11270071460018861035866900466948790979368502491394809813394904834967
+    >>> privkey = _rsapubkey.PrivateKey(_packl(p), _packl(q))
+    >>> pubkey = privkey.publicKey()
+    >>> ctx = StringContext()
+    >>> serializer = RSAPublicKey()
+    >>> serializer.serialize(ctx, pubkey)
+    >>> ctx.getvalue()[1:] == pubkey.getN() # Making sure the private bits\
+                                            # didn't get in somehow.
+    True
+    >>> ctx.reset_string(ctx.getvalue())
+    >>> newkey = serializer.deserialize(ctx)
+    >>> len(ctx.read_remaining())
+    0
+    >>> newkey.getN() == pubkey.getN()
+    True
+    """
     def __init__(self):
         self._subserializer = _BigUInt()
 
@@ -71,6 +91,24 @@ class RSAPublicKey(_Serializer):
         return _rsapubkey.PublicKey(_packl(val))
 
 class RSAPrivateKey(_Serializer):
+    """Serializer for RSA Public keys (without the initial key-type tag).
+
+    >>> from .Serializer import StringContext
+    >>> p = 8679674003678980093811783605658741576714759579344721919766816350503
+    >>> q = 11270071460018861035866900466948790979368502491394809813394904834967
+    >>> privkey = _rsapubkey.PrivateKey(_packl(p), _packl(q))
+    >>> ctx = StringContext()
+    >>> serializer = RSAPrivateKey()
+    >>> serializer.serialize(ctx, privkey)
+    >>> ctx.reset_string(ctx.getvalue())
+    >>> newkey = serializer.deserialize(ctx)
+    >>> len(ctx.read_remaining())
+    0
+    >>> newkey.getP() == privkey.getP()
+    True
+    >>> newkey.getQ() == privkey.getQ()
+    True
+    """
     def __init__(self):
         self._subserializer = _CompoundNumbered(_BigUInt(), _BigUInt())
 
@@ -86,6 +124,12 @@ class RSAPrivateKey(_Serializer):
         return _rsapubkey.PrivateKey(_packl(p), _packl(q))
 
 class AsymmetricKey(_Serializer):
+    """Serialize or deserialize any sort of asymmetric key and prefix
+    the key with a type tag so we know which sort of key it is.
+
+    Only RSA public and private keys are handled at this time. New
+    keys can be added by patching the typemap class data member."""
+
     typemap = {
         0: RSAPublicKey(),
         2: RSAPrivateKey(),
