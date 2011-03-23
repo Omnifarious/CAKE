@@ -47,6 +47,33 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
+__doc__ = """
+This module implements various cryptographic primitives that need to
+have a significant part written in C or C++ for speed reasons.
+
+It is called rawcrypto because the access is relatively 'raw'. For
+example, there is an implementation of RSA public key algorithm in
+here. Most libraries wrap this algorithm in a lot of other code
+because it is very easy to use in ways that are extremely insecure and
+will reveal your private key.
+
+This library does not wrap it at all. It is the responsibility of the
+person using the algorithm to know its limitations and foibles and
+work around them appropriately.
+
+Algorithms implemented here include RSA, AES, the Fortuna random
+number generator described by Bruce Schneier and Neils Ferguson in
+Practical (not Applied) Cryptography. Also there is an implementation
+of AES CTR mode in here as well.
+
+There used to be implementations of the SHA2 family of hash functions,
+but since Python now includes these in the hashlib module, I've
+removed them. But I have kept wrappers that implement 'd' versions of
+various hash functions that defend against length extension attacks by
+feeding the output of the hash function back into itself as a final
+step in computing the hash.
+"""
+
 from .pubkey import PublicKey
 from .pubkey import PrivateKey
 from .rsapubkey import PublicKey as RSAPublicKey
