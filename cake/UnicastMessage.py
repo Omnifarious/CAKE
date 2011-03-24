@@ -49,7 +49,7 @@ __verinfo__ = {
 
 from .Message import Message as _Message
 from .UnicastBody import UnicastBody as _Body
-from .keystuff import asKeyName as _asKeyName
+from .keystuff import KeyName as _KeyName
 from struct import pack as _pack
 
 class UnicastMessage(_Message):
@@ -79,9 +79,9 @@ method.\n""" % (_Body, _Body)
             raise TypeError("msg must be of type str, or %s." % repr(_Body))
         self._msg = msg
     def setSource(self, srcname):
-        self._srcname = _asKeyName(srcname)
+        self._srcname = _KeyName(srcname)
     def setDest(self, destname):
-        self._destname = _asKeyName(destname)
+        self._destname = _KeyName(destname)
     def _checkCookie(self, cookie, name):
         usage = "%s must be a 6 character string, "\
                 "or a positive integer < 2**48" % name

@@ -49,7 +49,7 @@ __verinfo__ = {
 
 from .AssertionMessage import AssertionMessage as _AssertionMessage
 from .UnicastBody import UnicastBody as _UnicastBody
-from .keystuff import asKeyName as _asKeyName
+from .keystuff import KeyName as _KeyName
 
 # The key  (key)
 # The key's location  (key)
@@ -71,7 +71,7 @@ class CAKENIPRequest(object):
         self.relevantkeys = relevantkeys
 
     def setKeyname(self, keyname):
-        self._keyname = _asKeyName(keyname)
+        self._keyname = _KeyName(keyname)
     def setByKey(self, bykey):
         self._reqtype = (bykey and True) or False
     def setMaxResponseSize(self, maxresponsesize):
@@ -96,7 +96,7 @@ class CAKENIPRequest(object):
             iter(relevantkeys)
         except TypeError, e:
             raise TypeError('relevantkeys must be an iterable sequence of keynames.')
-        relevantkeys = tuple(map(_asKeyName, relevantkeys))
+        relevantkeys = tuple(map(_KeyName, relevantkeys))
         self._relevantkeys = relevantkeys
     maxresponsesize = property(lambda x: x._maxresponsesize, setMaxResponseSize,
                                None,

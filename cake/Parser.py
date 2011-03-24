@@ -49,6 +49,7 @@ __verinfo__ = {
 
 from .types.longconvert import unpackcount as _unpackcount
 from .types.longconvert import unpackl as _unpackl
+from .types import keys as _keys
 from struct import unpack as _unpack
 from . import errors as _errors
 from . import db as _db
@@ -145,7 +146,7 @@ class Parser(object):
             raise LengthError(len(s), 9)
         dropdead = _unpack(">Q", buffer(s, 0, 8))[0]
         s = buffer(s, 8)
-        key = _db.deserializeKey(str(s))
+        key = _keys.bytes_as_key(bytes(s))
         return KeyAssertion(dropdead, key)
     def _parseLocationAssertion(self, s):
         from cake.LocationAssertion import LocationAssertion

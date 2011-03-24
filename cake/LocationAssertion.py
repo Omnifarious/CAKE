@@ -50,7 +50,7 @@ __verinfo__ = {
 from rawcrypto import PublicKey as _PublicKey
 from rawcrypto import PrivateKey as _PrivateKey
 from .Assertion import Assertion as _Assertion
-from .keystuff import asKeyName as _asKeyName
+from .keystuff import KeyName as _KeyName
 from urlparse import urlparse as _urlparse
 
 class LocationAssertion(_Assertion):
@@ -76,7 +76,7 @@ class LocationAssertion(_Assertion):
         self._url = url
 
     def setKeyname(self, keyname):
-        self._keyname = _asKeyName(keyname)
+        self._keyname = _KeyName(keyname)
 
     def getKeyNamesAbout(self):
         return (self._keyname,)

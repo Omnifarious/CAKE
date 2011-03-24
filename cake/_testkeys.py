@@ -65,18 +65,18 @@ __verinfo__ = {
     }
 
 from . import db as _db
-from . import keystuff as _ks
+from .types import keys as _keys
+from .keystuff import KeyName as _KeyName
+import rfc3548 as _rfc3548
 
-privkey = _ks.deserializeKey(
-    '\x021\x01^\x96+!A\xb4r\xc7FE7\xad\xb46\xe8M)\xc9\xc3\xabbA\x83>\x87\xda'\
-    '\x1d\xbc{V:\x98j\xff\x0c\x17)*N\xc8\x0cw\xd4\x9c\xd8>\xb6\x8b1\x01c\xe8'\
-    '\xa2/\xe5L\xe1\x13$T\xb3\xa73Hn\xca\x92\xc7\xbc\xdc7\xc2\x88\xd0\xf8q'\
-    '\x81\xdbW\x9d\xb7\xf8\xeb\x8e\x81\xb8\xef\xfb]\xfeF\x84N\xed\xedAw\x07'
-    )
-privkeyname = _ks.KeyName(privkey)
+privkey = _keys.bytes_as_key(_rfc3548.a2b_base64(
+        'AjEBXpYrIUG0csdGRTettDboTSnJw6tiQYM+h9odvHtWOphq/wwXKSpOyAx31JzYPraL'
+        'MQFj6KIv5UzhEyRUs6czSG7Kkse83DfCiND4cYHbV523+OuOgbjv+13+RoRO7e1Bdwc='
+    ))
+privkeyname = _KeyName(privkey)
 _db.addKeyOnlyToCache(privkey)
 privkey = _db.privateKey(privkeyname)
 pubkey = _db.publicKey(privkeyname)
 pubkeyname = privkeyname
 
-assert privkeyname == _ks.KeyName(pubkey)
+assert privkeyname == _KeyName(pubkey)

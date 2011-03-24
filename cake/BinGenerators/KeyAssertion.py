@@ -52,8 +52,8 @@ from .BinGenerator import BinGenerator
 from .Assertion import Assertion
 from .. import AdapterLib as _adlib
 import struct as _struct
-from ..keystuff import serializeKey as _serializeKey
 from ..types import longconvert as _longconvert
+from ..types import keys as _keys
 
 class KeyAssertion(Assertion):
     def __init__(self, assertion):
@@ -67,7 +67,7 @@ class KeyAssertion(Assertion):
         if not assertion:
             raise StopIteration()
         dropdeadstr = _struct.pack('>Q', assertion.dropdead)
-        serkey = _serializeKey(assertion.key)
+        serkey = _keys.key_to_bytes(assertion.key)
         return ''.join((_longconvert.packcount(len(dropdeadstr) + len(serkey)),
                         dropdeadstr, serkey))
 

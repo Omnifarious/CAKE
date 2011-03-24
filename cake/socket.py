@@ -88,7 +88,7 @@ class _expiretask(object):
 class socket(object):
     debug = 0
     def __init__(self, bindaddr, bindport):
-        self.keyname = _ks.asKeyName(bindaddr)
+        self.keyname = _ks.KeyName(bindaddr)
         self.port = long(bindport)
         self.mykey = _db.privateKey(self.keyname)
         self.sendq = _deque()
@@ -97,7 +97,7 @@ class socket(object):
         expiretask.setTask(_LoopingCall(expiretask))
         expiretask.task.start(10.0)
     def sendto(self, toaddr, toport, msg):
-        msgtuple = (_ks.asKeyName(toaddr), long(toport), msg, _deferred())
+        msgtuple = (_ks.KeyName(toaddr), long(toport), msg, _deferred())
         self.sendq.append(msgtuple)
         return msgtuple[3]
     def recvfrom(self, fromaddr, fromport, msg):

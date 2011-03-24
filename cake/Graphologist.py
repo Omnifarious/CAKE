@@ -50,7 +50,7 @@ __verinfo__ = {
 from . import errors as _errors
 from .types import longconvert as _longconvert
 from . import db as _db
-from .keystuff import asKeyName as _asKeyName
+from .keystuff import KeyName as _KeyName
 
 class Graphologist(object):
     """This class creates and verifies signatures of 256-bit values (hashes)
@@ -74,7 +74,7 @@ Verify that sigbits == msgbits."""
 This creates a Graphologist that will verify signatures signed by the
 keyname given in signername.  The keyname should be convertible to a
 cake.keystuff.KeyName. """
-        self._signername = _asKeyName(signername)
+        self._signername = _KeyName(signername)
     def sign(self, msghash):
         """sign(msghash) -> valid signature by signername of msghash
 

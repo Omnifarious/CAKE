@@ -54,71 +54,29 @@ __verinfo__ = {
 
 import rawcrypto.pubkey as _pubkey
 from rawcrypto import shad_256 as _shad_256
-from rawcrypto import rsapubkey as _rsapubkey
+from rawcrypto.pubkey import AsymmetricKey as _AsymmetricKey
+from rawcrypto.pubkey import PrivateKey as _PrivateKey
 import rawcrypto.pubkey as _pubkey
-from .types.longconvert import packcount as _packcount
-from .types.longconvert import unpackcount as _unpackcount
 from rfc3548 import b2a_base32 as _b2a32
 from rfc3548 import a2b_base32 as _a2b32
-
-def serializeRSAPub(pub):
-    n = pub.getN()
-    return _packcount(len(n)) + n
-
-def deserializeRSAPub(keydata):
-    (lenn, keydata) = _unpackcount(keydata)
-    if lenn > len(keydata):
-        raise ValueError("Bad length string given for deserializing RSA "
-                         "public key.")
-    return _rsapubkey.PublicKey(keydata[:lenn])
-
-def serializeRSAPriv(priv):
-    p = priv.getP()
-    q = priv.getQ()
-    return ''.join((_packcount(len(p)), p, _packcount(len(q)), q))
-
-def deserializeRSAPriv(keydata):
-    (lenp, keydata) = _unpackcount(keydata)
-    if lenp >= len(keydata):
-        raise ValueError("Bad length string given for deserializing RSA "
-                         "private key.")
-    p = keydata[:lenp]
-    (lenq, keydata) = _unpackcount(keydata[lenp:])
-    if lenq > len(keydata):
-        raise ValueError("Bad length string given for deserializing RSA "
-                         "private key.")
-    q = keydata[:lenq]
-    return _rsapubkey.PrivateKey(p, q)
-
-_codecs = [(0, _rsapubkey.PublicKey, serializeRSAPub, deserializeRSAPub),
-           (2, _rsapubkey.PrivateKey, serializeRSAPriv, deserializeRSAPriv)]
-
-_codecs_by_type = dict((x[1], x) for x in _codecs)
-
-_codecs_by_typeval = dict((x[0], x) for x in _codecs)
-
-def serializeKey(key):
-    """serializeKey(AsymmetricKey) -> a string containing a representation
-                               of the key."""
-    (typeval, junk, serialize, junk) = _codecs_by_type[type(key)]
-    return _packcount(typeval) + serialize(key)
-
-def deserializeKey(keydata):
-    """deserializeKey(bytestring) -> an AsymmetricKey created from the previously
-                          serialized representation."""
-    (keytype, keydata) = _unpackcount(keydata)
-    (junk, junk, junk, deserialize) = _codecs_by_typeval[keytype]
-    return deserialize(keydata)
-
-def asKeyName(obj):
-    """asKeyName(obj) -> KeyName(obj) or obj if obj is already a KeyName"""
-    if isinstance(obj, KeyName):
-        return obj
-    else:
-        return KeyName(obj)
+import weakref as _weakref
 
 def a2KeyName(s):
-    """a2KeyName(s) -> KeyName - Converts base32 string s into a KeyName."""
+    """a2KeyName(s) -> KeyName - Converts base32 string s into a KeyName.
+
+    >>> a2KeyName('VQXAAFPIUIIN736K6EINLQPYEBX6DSUPFHSVVF3CNEOGVSJDPBJA')
+    <cake.keystuff.KeyName VQXAAFPIUIIN736K6EINLQPYEBX6DSUPFHSVVF3CNEOGVSJDPBJA>
+
+    >>> a2KeyName('VQXAAFPIUIIN736K6EINLQPYEBX6DSUPFHSVVF3CNEOGVSJDPBJ')
+    Traceback (most recent call last):
+        ....
+    TypeError: A printable keyname be exactly 52 base32 characters long to be converted to a <class 'cake.keystuff.KeyName'>
+
+    >>> a2KeyName('VQXAAFPIUIIN736K6EINLQPYEBX6DSUPFHSVVF3CNEOGVSJDPBJ@')
+    Traceback (most recent call last):
+        ....
+    TypeError: Non-base32 digit found.
+    """
     if len(s) != 52:
         # 256 bits / 5 bits per base32 digit = 52 bytes
         raise TypeError('A printable keyname be exactly 52 base32 characters '
@@ -128,30 +86,78 @@ def a2KeyName(s):
 
 class KeyName(object):
     """KeyName(str) -> a keyname, str must be a 32 byte string.
-KeyName(AsymmetricKey) -> The name of the AsymmetricKey passed in."""
+    KeyName(AsymmetricKey) -> The name of the AsymmetricKey passed in.
+
+    >>> from cake.types import longconvert as lc
+    >>> from rawcrypto import rsapubkey
+    >>> from binascii import unhexlify as dehex
+    >>> p = int('c97dc2210b1c344d71603aa11b4d0be647bae15984bf6449137e2915f', 16)
+    >>> q = int('f4b43ffd4efb8d0656f54dc7811f08310b50d1bc8a2a545aa5081727b', 16)
+    >>> k1 = rsapubkey.PrivateKey(lc.packl(p), lc.packl(q))
+    >>> p = int('8147ceb1de863786bf76e1cc1882d4ab42699907d30af0c2acbf7271d', 16)
+    >>> q = int('ca8aecd556111fa24c20da47b097276c9cef2f3db4f79c53b01db3f69', 16)
+    >>> k2 = rsapubkey.PrivateKey(lc.packl(p), lc.packl(q))
+    >>> kn = KeyName(k1)
+    >>> kn
+    <cake.keystuff.KeyName VQXAAFPIUIIN736K6EINLQPYEBX6DSUPFHSVVF3CNEOGVSJDPBJA>
+    >>> kn is KeyName(k1)
+    True
+    >>> KeyName(k1.publicKey())
+    <cake.keystuff.KeyName VQXAAFPIUIIN736K6EINLQPYEBX6DSUPFHSVVF3CNEOGVSJDPBJA>
+    >>> kn is KeyName(k1.publicKey())
+    True
+    >>> KeyName(k2)
+    <cake.keystuff.KeyName EWMWNJZODDXB3GV3GHILJ2T76ZDVDQPTJSG75ZBLMZ4RYD3ZFXQQ>
+    >>> kn is KeyName(k2)
+    False
+    >>> imkn = KeyName(dehex('9f0b895bf8b775914b1049cb533bc0eaed222974ddd54ac078f8ecafda7d5513'))
+    >>> imkn
+    <cake.keystuff.KeyName T4FYSW7YW52ZCSYQJHFVGO6A5LWSEKLU3XKUVQDY7DWK7WT5KUJQ>
+    >>> _b2a32(dehex('9f0b895bf8b775914b1049cb533bc0eaed222974ddd54ac078f8ecafda7d5513'))
+    'T4FYSW7YW52ZCSYQJHFVGO6A5LWSEKLU3XKUVQDY7DWK7WT5KUJQ'
+"""
+
     __slots__ = ('_name', '__weakref__')
 
-    def __init__(self, nameorkey):
-        super(KeyName, self).__init__()
+    _namecache = _weakref.WeakValueDictionary()
+
+    def __new__(cls, nameorkey):
         if isinstance(nameorkey, KeyName):
-            self._name = nameorkey._name
-        elif isinstance(nameorkey, str):
-            if len(nameorkey) != 32:  # 256 bits / 8 bits per byte = 32 bytes
-                raise TypeError('A string must be exactly 32 characters long '
-                                'to be converted to a %s' % KeyName)
-            else:
-                self._name = intern(nameorkey)
-        elif isinstance(nameorkey, _pubkey.AsymmetricKey):
-            if isinstance(nameorkey, _pubkey.PrivateKey):
-                nameorkey = nameorkey.publicKey()
-            if not isinstance(nameorkey, _pubkey.PublicKey):
-                raise TypeError("Passed in key appears to be neither a %s, "
-                                "nor a %s" % (_pubkey.PrivateKey,
-                                              _pubkey.PublicKey))
-            self._name = intern(_shad_256(serializeKey(nameorkey)).digest())
+            return nameorkey
+        elif isinstance(nameorkey, (bytes, _AsymmetricKey)):
+            if isinstance(nameorkey, _AsymmetricKey):
+                if isinstance(nameorkey, _PrivateKey):
+                    nameorkey = nameorkey.publicKey()
+                nameorkey = cls._getNameOf(nameorkey)
+            newinstance = cls._namecache.get(nameorkey)
+            if newinstance is None:
+                newinstance = super(KeyName, cls).__new__(cls)
+                newinstance._do_init(nameorkey)
+                cls._namecache[nameorkey] = newinstance
+            return newinstance
         else:
             raise TypeError("nameorkey must be a string or %s"
                             % _pubkey.AsymmetricKey)
+    @classmethod
+    def _getNameOf(cls, key):
+        try:
+            ctx = cls._nullcontext()
+            hasher = cls._shad_256()
+            ctx['hash'] = hasher
+            cls._serializer.serialize(ctx, key)
+            return hasher.digest()
+        except AttributeError:
+            from cake.types.keys import AsymmetricKey as AsymmSerializer
+            from cake.types.Serializer import NullContext
+            from cake.types.hashing import Hashed
+            from rawcrypto.sechashes import shad_256
+            cls._nullcontext = NullContext
+            cls._shad_256 = shad_256
+            cls._serializer = Hashed('hash', AsymmSerializer())
+            return cls._getNameOf(key)
+    def _do_init(self, nameorkey):
+        assert isinstance(nameorkey, bytes) and (len(nameorkey) == 32)
+        self._name = nameorkey
     def __repr__(self):
         return '<%s.%s %s>' % \
                (KeyName.__module__, KeyName.__name__, self.printableName())

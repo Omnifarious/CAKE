@@ -50,7 +50,7 @@ __verinfo__ = {
 from .Message import Message as _Message
 from .Assertion import Assertion as _Assertion
 from cakeutils import fullname
-from .keystuff import asKeyName as _asKeyName
+from .keystuff import KeyName as _KeyName
 import time as _time
 import rfc3548
 
@@ -84,7 +84,7 @@ class AssertionMessage(_Message):
     def getMessage(self):
         return self._msg
     def setAsserterName(self, assertername):
-        self._assertername = _asKeyName(assertername)
+        self._assertername = _KeyName(assertername)
     def setStartTime(self, starttime):
         if (not (isinstance(starttime, int) or isinstance(starttime, long))) \
            or (starttime < 0) or (starttime >= 2**64):

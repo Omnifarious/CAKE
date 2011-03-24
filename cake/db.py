@@ -48,7 +48,8 @@ __verinfo__ = {
     }
 
 from .types import longconvert
-from . import keystuff
+from . import keystuff as _keystuff
+from .types import keys as _keys
 import rawcrypto.pubkey as _pubkey
 import os
 import os.path
@@ -62,12 +63,12 @@ from weakref import WeakValueDictionary
 _pubkeycache = WeakValueDictionary()
 
 def publicKey(keyid, no_disk_access = False):
-    keyid = keystuff.asKeyName(keyid)
+    keyid = _keystuff.KeyName(keyid)
     pubkey = _pubkeycache.get(keyid.rawName())
     # If it's in the cache, I'm done!
     if pubkey:
         # Make sure the impossible hasn't happened.
-        assert keystuff.KeyName(pubkey) == keyid
+        assert _keystuff.KeyName(pubkey) == keyid
         # Houston, we have a key!
         return pubkey
     BadKeyError = errors.BadKeyError
@@ -78,17 +79,17 @@ def publicKey(keyid, no_disk_access = False):
     # Try to load the key from all the places it could be in.
     for fname in config.pubKeyLocations(asckeyid):
         try:
-            pubkey = keystuff.deserializeKey(file(fname, 'rb').read())
+            pubkey = _keys.bytes_to_key(file(fname, 'rb').read())
         except:
             # Assume an error in loading just means I can't get it from there,
             # and move on to the next one.
             pass
         else:
             # If loaded key's name doesn't match filename, complain.
-            if keystuff.KeyName(pubkey) != keyid:
+            if _keystuff.KeyName(pubkey) != keyid:
                 raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
                                   "the ID doesn't match the file name." % \
-                                  (keystuff.KeyName(pubkey).printableName(),
+                                  (_keystuff.KeyName(pubkey).printableName(),
                                    fname))
             # I've found a key, stop looking.
             break
@@ -108,19 +109,19 @@ def publicKey(keyid, no_disk_access = False):
         raise errors.BadPublicKeyError(keyid)
     # Make sure there haven't been any horrible errors in which I have a key
     # who's name doesn't match the one I'm looking for.  Should be impossible.
-    assert keystuff.KeyName(pubkey) == keyid
+    assert _keystuff.KeyName(pubkey) == keyid
     _pubkeycache[keyid.rawName()] = pubkey
     return pubkey
 
 _privkeycache = WeakValueDictionary()
 
 def privateKey(keyid, no_disk_access = False):
-    keyid = keystuff.asKeyName(keyid)
+    keyid = _keystuff.KeyName(keyid)
     privkey = _privkeycache.get(keyid.rawName())
     # If it's in the cache, I'm done!
     if privkey:
         # Assert that the impossible hasn't happened.
-        assert keystuff.KeyName(privkey) == keyid
+        assert _keystuff.KeyName(privkey) == keyid
         # Houston, we have a key!
         return privkey
     asckeyid = keyid.printableName()
@@ -131,17 +132,17 @@ def privateKey(keyid, no_disk_access = False):
     # Try to load the key from all the places it could be in.
     for fname in config.privKeyLocations(asckeyid):
         try:
-            privkey = keystuff.deserializeKey(file(fname, 'rb').read())
+            privkey = _keys.bytes_to_key(file(fname, 'rb').read())
         except:
             # Assume an error in loading just means I can't get it from there,
             # and move on to the next one.
             pass
         else:
             # If loaded key's name doesn't match filename, complain.
-            if keystuff.KeyName(privkey) != keyid:
+            if _keystuff.KeyName(privkey) != keyid:
                 raise BadKeyError(keyid, "Retrieved key %s from file %s and "\
                                   "the ID doesn't match the file name." % \
-                                  (keystuff.KeyName(privkey).printableName(),
+                                  (_keystuff.KeyName(privkey).printableName(),
                                    fname))
             # I've found a key, stop looking.
             break
@@ -150,12 +151,12 @@ def privateKey(keyid, no_disk_access = False):
         raise errors.BadPrivateKeyError(keyid)
     # Make sure there haven't been any horrible errors in which I have a key
     # who's name doesn't match the one I'm looking for.  Should be impossible.
-    assert keystuff.KeyName(privkey) == keyid
+    assert _keystuff.KeyName(privkey) == keyid
     _privkeycache[keyid.rawName()] = privkey
     return privkey
 
 def addKeyOnlyToCache(key):
-    namek = keystuff.KeyName(key)
+    namek = _keystuff.KeyName(key)
     if isinstance(key, _pubkey.PublicKey):
         _pubkeycache[namek.rawName()] = key
     elif isinstance(key, _pubkey.PrivateKey):
@@ -164,7 +165,7 @@ def addKeyOnlyToCache(key):
         raise TypeError("Unknown key type: %r" % key.__class__)
 
 def addKey(key):
-    namek = keystuff.KeyName(key)
+    namek = _keystuff.KeyName(key)
     asckeyname = namek.printableName()
     if isinstance(key, _pubkey.PublicKey):
         keyfile = config.newPubKeyLocation(asckeyname)
@@ -177,16 +178,16 @@ def addKey(key):
     except:
         pass
     else:
-        filekey = keystuff.deserializeKey(infiledata)
+        filekey = _keys.bytes_to_key(infiledata)
         if keystuf.KeyName(filekey) != namek:
             os.unlink(keyfile)
-        elif infiledata != keystuff.serializeKey(key):
+        elif infiledata != _keys.key_to_bytes(key):
             raise AssertionError("The impossibly improbable has happened!  Two "
                                  "different keys with the same name!")
         else:
             # No need to write the file if it already has what it's supposed to.
             return
-    file(keyfile, 'wb').write(keystuff.serializeKey(key))
+    file(keyfile, 'wb').write(_keys.key_to_bytes(key))
 
 def addAssert(asrt, asrtmsg = None):
     from AssertionMessage import AssertionMessage as asrt_t

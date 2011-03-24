@@ -48,14 +48,14 @@ __verinfo__ = {
     }
 
 from . import db as _db
-from .keystuff import asKeyName as _asKeyName
+from .keystuff import KeyName as _KeyName
 
 class EncryptionHeader(object):
     __copyright__ = __copyright__
     __slots__ = ('_enckey', '_enchmackey', '_dechmackey', '_encryptor',
                  '__weakref__')
     def __init__(self, destname, *args):
-        destname = _asKeyName(destname)
+        destname = _KeyName(destname)
         if len(args) == 0:
             self._init_make(destname)
         elif len(args) == 2:
