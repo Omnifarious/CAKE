@@ -49,6 +49,7 @@ __verinfo__ = {
 
 from . import Serializer as _serial
 from . import hashing as _hashing
+from . import encryption as _encryption
 
 # All CAKE messages of any version begin with a version number.  After
 # determining the version number, parsing is started over.
@@ -59,12 +60,13 @@ cake_hdr_v2 = _hashing.Hashed('msg_mac', _serial.Count()) # Type
 
 cake_newsess_v2 = _serial.CompoundNumbered(
     _hashing.Hashed('msg_mac',
-                 _serial.CompoundNumbered(
+                    _serial.CompoundNumbered(
             _serial.KeyName(), # Destination key
             _serial.KeyName(), # Source key
             _serial.SmallInt(64, False), # Session serial #
             _serial.CountDelimitedByteString(), # Encryption header
             _serial.CountDelimitedByteString(), # Signature.
             )),
-    _hashing.MACVerifier('msg_mac', 16) # Header HMAC
-)
+    _encryption.Encrypted('encrypter',
+                          _hashing.MACVerifier('msg_mac', 16)) # Header HMAC
+    )
