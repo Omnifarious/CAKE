@@ -141,6 +141,23 @@ class StringContext(Context):
         the given value."""
         self._stringio = (_asfile(newstr) if newstr is not None else _asfile())
 
+
+class NullContext(Context):
+    """This context simply discards data. Its used when you need to
+    use serialization to run something through a hash function, but
+    don't actually care about the serialized value. As such, you
+    cannot read from a NullContext."""
+
+    def __init__(self, bytestr=None):
+        super(NullContext, self).__init__()
+
+    def read(self, size):
+        raise ReadExhaustedError("NullContext is always empty")
+
+    def write(self, buf):
+        pass
+
+
 class FileContext(Context):
     """This context reads or writes to a Python file object."""
 
@@ -438,6 +455,7 @@ class FixedLengthByteString(Serializer):
     def deserialize(self, context):
         mylen = self._length
         return context.read(mylen)
+
 
 class KeyName(FixedLengthByteString):
     """Serializer for key names, which are 32 byte bytestrings."""
