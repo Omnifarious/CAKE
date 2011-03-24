@@ -60,8 +60,8 @@ class RSAPublicKey(_Serializer):
     """Serializer for RSA Public keys (without the initial key-type tag).
 
     >>> from .Serializer import StringContext
-    >>> p = 8679674003678980093811783605658741576714759579344721919766816350503
-    >>> q = 11270071460018861035866900466948790979368502491394809813394904834967
+    >>> p = int('c97dc2210b1c344d71603aa11b4d0be647bae15984bf6449137e2915f', 16)
+    >>> q = int('f4b43ffd4efb8d0656f54dc7811f08310b50d1bc8a2a545aa5081727b', 16)
     >>> privkey = _rsapubkey.PrivateKey(_packl(p), _packl(q))
     >>> pubkey = privkey.publicKey()
     >>> ctx = StringContext()
@@ -94,8 +94,8 @@ class RSAPrivateKey(_Serializer):
     """Serializer for RSA Public keys (without the initial key-type tag).
 
     >>> from .Serializer import StringContext
-    >>> p = 8679674003678980093811783605658741576714759579344721919766816350503
-    >>> q = 11270071460018861035866900466948790979368502491394809813394904834967
+    >>> p = int('c97dc2210b1c344d71603aa11b4d0be647bae15984bf6449137e2915f', 16)
+    >>> q = int('f4b43ffd4efb8d0656f54dc7811f08310b50d1bc8a2a545aa5081727b', 16)
     >>> privkey = _rsapubkey.PrivateKey(_packl(p), _packl(q))
     >>> ctx = StringContext()
     >>> serializer = RSAPrivateKey()
