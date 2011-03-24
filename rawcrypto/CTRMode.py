@@ -70,13 +70,16 @@ class CTRModeAES(object):
     position. It automatically translates byte position to block
     number.
 
-    >>> a = CTRModeAES(b'Fred' + b'x' * 28, b'bouncy' + b'\\0' * 10)
+    >>> import binascii
+    >>> key = b'Fred' + b'x' * 28
+    >>> nonce = b'bouncy' + b'\\xff' * 9 + b'\\xfe'
+    >>> a = CTRModeAES(key, nonce)
     >>> int(a.getByteNumber())
     0
     >>> s = a.encryptBytes(b'A 33 byte long message for tests.')
     >>> len(s)
     33
-    >>> s == b'/\\xbe\\xbf\\xb5Y\\xb7j\\xa3\\xde}m\\x81,|\\x1c\\x19`\\xf2\\x19\\xe5i*\\xba\\xcb\\xd5MA(\\xdc\\xfa\\xd4\\xc3\\x07'
+    >>> s == binascii.a2b_base64('xJRpIQbTnSgPo6+Ho/oKLoZG+K1QYONCqlK8WKbj99qV')
     True
     >>> int(a.getByteNumber())
     33
@@ -93,6 +96,9 @@ class CTRModeAES(object):
     True
     >>> a.setByteNumber(19)
     >>> a.encryptBytes(s[19:]) == b'age for tests.'
+    True
+    >>> a.setByteNumber(32)
+    >>> a.encryptBytes(s[32:]) == b'.'
     True
     """
 
