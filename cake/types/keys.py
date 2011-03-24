@@ -52,6 +52,7 @@ from .Serializer import Count as _Count
 from .Serializer import BigUInt as _BigUInt
 from .Serializer import CountDelimitedByteString as _CountDelimitedByteString
 from .Serializer import CompoundNumbered as _CompoundNumbered
+from .Serializer import StringContext as _StringContext
 from rawcrypto import rsapubkey as _rsapubkey
 from .longconvert import packl as _packl
 from .longconvert import unpackl as _unpackl
@@ -155,3 +156,21 @@ class AsymmetricKey(_Serializer):
         if key_typenum not in self.typemap:
             raise ParseError("Unknown key type %u" % (key_typenum,))
         return self.typemap[key_typenum].deserialize(context)
+
+_keyserialzier = AsymmetricKey()
+
+def key_as_bytes(key):
+    """Simply converts a key to a garbled bunch of bytes that can be
+    converted back into the exact same key."""
+    ctx = _StringContext()
+    serializer = _keyserialzier
+    serializer.serialize(ctx, key)
+    return ctx.getvalue()
+
+def bytes_as_key(bstr):
+    """Convert a garbled bunch of bytes created by key_as_bytes or
+    serializing a key with the AsymmetricKey serializer back into a
+    key."""
+    ctx = _StringContext(bstr)
+    serializer = _keyserialzier
+    return serializer.deserialize(ctx)
