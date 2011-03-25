@@ -460,7 +460,7 @@ class FixedLengthByteString(Serializer):
 class KeyName(FixedLengthByteString):
     """Serializer for key names, which are 32 byte bytestrings."""
     def __init__(self):
-        super(KeyName, self).__init__(16)
+        super(KeyName, self).__init__(32)
 
 
 class CompoundNumbered(Serializer):
