@@ -49,24 +49,42 @@ __verinfo__ = {
 
 from . import Serializer as _serial
 from . import hashing as _hashing
+from . import signing as _signing
 from . import encryption as _encryption
 
 # All CAKE messages of any version begin with a version number.  After
 # determining the version number, parsing is started over.
-cake_version = _hashing.Hashed('msg_mac', _serial.Count())
+cake_version = _hashing.Hashed(('h_mac', 'h_sig'), _serial.Count())
 
 # Version 2 CAKE message header
-cake_hdr_v2 = _hashing.Hashed('msg_mac', _serial.Count()) # Type
+cake_hdr_v2 = _hashing.Hashed(('h_mac', 'h_sig'), _serial.Count()) # Type
 
 cake_newsess_v2 = _serial.CompoundNumbered(
-    _hashing.Hashed('msg_mac',
-                    _serial.CompoundNumbered(
+    _hashing.Hashed(
+        ('h_mac', 'h_sig'),
+        _serial.CompoundNumbered(
             _serial.KeyName(), # Destination key
             _serial.KeyName(), # Source key
             _serial.SmallInt(64, False), # Session serial #
             _serial.CountDelimitedByteString(), # Encryption header
-            _serial.CountDelimitedByteString(), # Signature.
             )),
-    _encryption.Encrypted('encrypter',
-                          _hashing.MACVerifier('msg_mac', 16)) # Header HMAC
+    _hashing.Hashed(
+        'h_mac',
+        _encryption.Encrypted('enc', _signing.SignatureVerifier)
+        ),
+    _encryption.Encrypted('enc', _hashing.MACVerifier('h_mac', 16)) # Header HMAC
     )
+
+cake_session_messages_v2 = _encryption.Encrypted(
+    'enc',
+    _serial.CompoundNumbered(
+        _hashing.Hashed(
+            'h_mac',
+            _serial.CompoundNumbered(
+                _serial.Count(), # Capability handle
+                _serial.CountDelimitedByteString() # Message data
+                )
+            ), # end Hashed
+        _hashing.MACVerifier('h_mac', 16)
+        ) # end CompoundNumbered
+    ) # end Encrypted (and message)
