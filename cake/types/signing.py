@@ -68,6 +68,10 @@ class SignatureVerifier(_Serializer):
     the signature algorithm in reverse to see if it matches the hash
     computer from the message.
 
+    The idea for how this works is taken from Practical Cryptography,
+    a book be Bruce Scheier and Neils Ferguson:
+    http://www.schneier.com/book-practical.html
+
     >>> from .Serializer import StringContext, CompoundNumbered, SmallInt
     >>> from .Serializer import CountDelimitedByteString
     >>> from .Serializer import KeyName as KeyNameSer
