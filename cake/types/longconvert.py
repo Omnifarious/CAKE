@@ -124,7 +124,7 @@ def packl(lnum, padmultiple=0):
             s = b'\0' * (padmultiple - filled_so_far) + s
     return s
 
-def unpackl(bytestr, memo=None):
+def unpackl(bytestr):
     """Treats a byte string as a sequence of base 256 digits
     representing an unsigned integer in big-endian format and converts
     that representation into a Python integer.
@@ -203,7 +203,7 @@ def packcount(count):
                              "represent!")
         return tobyte(255) + tobyte(countlen) + s
 
-def unpackcount(s, off=0, memo=None):
+def unpackcount(s, off=0):
     """unpackcount(a byte string, offset in string of something
     created by packcount) -> (count value, offset of byte after count)
 

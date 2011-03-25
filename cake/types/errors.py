@@ -56,29 +56,19 @@ class NotEnoughDataError(ParseError):
 
     The dataneeded property gives a count of how many more bytes are
     needed before there is a chance (not a guarantee) that the parse
-    will succeed.
-
-    Also may contain a 'memo' that can be fed back into the parser to
-    recover parsing state."""
+    will succeed."""
 
     def __init__(self, dataneeded, *args, **kargs):
-        memo = None
-        if 'memo' in kargs:
-            memo = kargs['memo']
-            del kargs['memo']
         super(NotEnoughDataError, self).__init__(*args, **kargs)
         self._dataneeded = int(dataneeded)
-        self._memo = memo
 
     def __repr__(self):
         if len(self.args) > 0:
-            return '%s(%d, %s, memo=%r)' % \
+            return '%s(%d, %s)' % \
                 (self.__class__.__name__, self._dataneeded,
-                 ', '.join(repr(x) for x in self.args),
-                 self._memo)
+                 ', '.join(repr(x) for x in self.args))
         else:
-            return '%s(%d, memo=%r)' % \
-                (self.__class__.__name__, self._dataneeded, self._memo)
+            return '%s(%d)' % (self.__class__.__name__, self._dataneeded)
 
     def __str__(self):
         return '%d bytes needed - %s' % \
@@ -89,11 +79,3 @@ class NotEnoughDataError(ParseError):
         """How many more bytes of data are required before a parsing
         attempt may succeed."""
         return self._dataneeded
-    @property
-    def memo(self):
-        """An opaque object that contains information to allow the
-        parsing state to continue from where it left off."""
-        return self._memo
-    @memo.setter
-    def setmemo(self, memo):
-        self._memo = memo
