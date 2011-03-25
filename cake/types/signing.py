@@ -132,6 +132,9 @@ class SignatureVerifier(_Serializer):
         return None
 
     def _genSigData(self, ctx, key):
+        # This is the heart of it.  A hash function generates enough bits to
+        # be used as the key and the nonce for AES in CTR mode. Then enough 0
+        # bytes are 'encrypted' to make up enough bits for the signature.
         hasher = ctx[self._sig_hash_name]
         rawdata = hasher.digest()
         if len(rawdata) != 48:
