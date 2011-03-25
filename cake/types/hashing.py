@@ -116,6 +116,10 @@ class HashContext(_Context):
     going through it into a hash function that's stored in the parent
     context dictionary under the key mac_name.
 
+    It allows a tuple dictionary keys to be passed in as the mac_name
+    argument instead of just a single key, and if this is the case,
+    each of the hashes associated with a key in the tuple are updated.
+
     >>> from hashlib import sha256 as sha2_256
     >>> from binascii import hexlify
     >>> testctx = _StringContext()
@@ -127,27 +131,42 @@ class HashContext(_Context):
     True
     >>> testctx = _StringContext(b'Fred') # Get brand new ones.
     >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
-    >>> macctx = HashContext(testctx, 'msg_mac')
+    >>> testctx['msg_mac2'] = DelayedKeyHMAC(sha2_256, key=b'Secret2')
+    >>> macctx = HashContext(testctx, ('msg_mac', 'msg_mac2'))
     >>> macctx.read(4) == b'Fred'
     True
     >>> hexlify(testctx['msg_mac'].digest()) == mac
+    True
+    >>> mac2 = hexlify(testctx['msg_mac2'].digest())
+    >>> mac2 != mac
+    True
+    >>> mac2 == b'ab9e7270808a480cfdf2e19fe0ea6b55b4455998d5e44bf081cf453b9b38f6b1'
     True
     """
     def __init__(self, parentctx, mac_name):
         super(HashContext, self).__init__()
         self.update(parentctx) # Copy in dictionary
-        del self[mac_name] # Remove key from self because it's 'in use'.
+        if isinstance(mac_name, tuple):
+            for m in mac_name:
+                del self[m] # Remove key from self because it's 'in use'.
+        else:
+            del self[mac_name] # Remove key from self because it's 'in use'.
         self._parentctx = parentctx
-        self._hasher = parentctx[mac_name]
+        if isinstance(mac_name, tuple):
+            self._hasher = tuple(parentctx[m] for m in mac_name)
+        else:
+            self._hasher = (parentctx[mac_name],)
 
     def read(self, size):
         buf = self._parentctx.read(size)
-        self._hasher.update(buf)
+        for hasher in self._hasher:
+            hasher.update(buf)
         return buf
 
     def write(self, buf):
         self._parentctx.write(buf)
-        self._hasher.update(buf)
+        for hasher in self._hasher:
+            hasher.update(buf)
 
 class Hashed(_Serializer):
     """This conforms to the Serializer interface, but is more of a
@@ -157,6 +176,10 @@ class Hashed(_Serializer):
 
     It does this by wrapping the context in a HashContext before
     passing it to the wrapped field.
+
+    It allows a tuple dictionary keys to be passed as the first
+    argument instead of just a single key, and if this is the case,
+    each of the hashes associated with a key in the tuple are updated.
 
     >>> from hashlib import sha256 as sha2_256
     >>> from binascii import hexlify
