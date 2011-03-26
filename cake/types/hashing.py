@@ -146,16 +146,12 @@ class HashContext(_Context):
     def __init__(self, parentctx, mac_name):
         super(HashContext, self).__init__()
         self.update(parentctx) # Copy in dictionary
-        if isinstance(mac_name, tuple):
-            for m in mac_name:
-                del self[m] # Remove key from self because it's 'in use'.
-        else:
-            del self[mac_name] # Remove key from self because it's 'in use'.
+        if not isinstance(mac_name, tuple):
+            mac_name = (mac_name,)
+        for m in mac_name:
+            del self[m] # Remove key from self because it's 'in use'.
         self._parentctx = parentctx
-        if isinstance(mac_name, tuple):
-            self._hasher = tuple(parentctx[m] for m in mac_name)
-        else:
-            self._hasher = (parentctx[mac_name],)
+        self._hasher = tuple(parentctx[m] for m in mac_name)
 
     def read(self, size):
         buf = self._parentctx.read(size)
@@ -194,9 +190,16 @@ class Hashed(_Serializer):
     True
     >>> testctx = _StringContext(serialized_data) # Start with brand new ones.
     >>> testctx['msg_mac'] = DelayedKeyHMAC(sha2_256, key=b'Secret')
+    >>> testctx['msg_mac2'] = DelayedKeyHMAC(sha2_256, key=b'Secret2')
+    >>> testtype = Hashed(('msg_mac', 'msg_mac2'), CountDelimitedByteString())
     >>> testtype.deserialize(testctx) == b'Fred'
     True
     >>> hexlify(testctx['msg_mac'].digest()) == mac
+    True
+    >>> mac2 = hexlify(testctx['msg_mac2'].digest())
+    >>> mac2 != mac
+    True
+    >>> mac2 == b'6f4ab7a3038672944eb678d9a33295d825658f016494443374bd175ccc430e95'
     True
     """
     def __init__(self, hash_name, field):
