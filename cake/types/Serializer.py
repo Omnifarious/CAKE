@@ -516,3 +516,47 @@ class CompoundNumbered(Serializer):
 
     def deserialize(self, context):
         return tuple(clazz.deserialize(context) for clazz in self._classes)
+
+class DeserializeTrigger(Serializer):
+    """This calls a callback with the current context and deserialized
+    value on deserialization. The callback is stored in the current
+    context dictionary, and it must be a callable that takes two
+    arguments.
+
+    >>> calls = []
+    >>> trigger_one = lambda c, v: calls.append(('trigger_one',c,v))
+    >>> trigger_two = lambda c, v: calls.append(('trigger_two',c,v))
+    >>> triggered_int = DeserializeTrigger('trigger1', SmallInt(8, True))
+    >>> triggered_str = DeserializeTrigger('trigger2', CountDelimitedByteString())
+    >>> ctx = StringContext()
+    >>> ctx['trigger1'] = trigger_one
+    >>> ctx['trigger2'] = trigger_two
+    >>> triggered_int.serialize(ctx, 5)
+    >>> triggered_str.serialize(ctx, b'This is a byte string.')
+    >>> data = ctx.getvalue()
+    >>> len(calls)
+    0
+    >>> ctx.reset_string(data)
+    >>> triggered_int.deserialize(ctx)
+    5
+    >>> triggered_str.deserialize(ctx) == b'This is a byte string.'
+    True
+    >>> tuple((c[0], c[2]) for c in calls) == \
+          (('trigger_one', 5), ('trigger_two', b'This is a byte string.'))
+    True
+    >>> calls[0][1] is ctx
+    True
+    >>> calls[1][1] is ctx
+    True"""
+    def __init__(self, trigger_name, subfield):
+        super(DeserializeTrigger, self).__init__()
+        self._trigger_name = trigger_name
+        self._subfield = subfield
+
+    def serialize(self, context, val):
+        self._subfield.serialize(context, val)
+
+    def deserialize(self, context):
+        retval = self._subfield.deserialize(context)
+        context[self._trigger_name](context, retval)
+        return retval
