@@ -89,7 +89,7 @@ class EncryptionContext(_Context):
         super(EncryptionContext, self).__init__()
         self.update(parentctx) # Copy in dictionary
         del self[encrypter_name] # Remove key from self because it's 'in use'.
-        self._parentctx = parentctx
+        self._parentctx = parentctx # The name self._parentctx is special.
         self._encrypter = parentctx[encrypter_name]
 
     def read(self, size):

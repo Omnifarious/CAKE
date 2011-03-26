@@ -150,7 +150,7 @@ class HashContext(_Context):
             mac_name = (mac_name,)
         for m in mac_name:
             del self[m] # Remove key from self because it's 'in use'.
-        self._parentctx = parentctx
+        self._parentctx = parentctx # The name self._parentctx is special.
         self._hasher = tuple(parentctx[m] for m in mac_name)
 
     def read(self, size):

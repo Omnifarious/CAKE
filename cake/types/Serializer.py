@@ -104,6 +104,13 @@ class Context(dict):
         return '<%s %s>' % (_fullname(type(self)),
                             super(Context, self).__repr__())
 
+    def __setitem__(self, k, v):
+        """This will cause additions to the context dictionary to
+        cascade all the way up the context stack, if there is one."""
+        super(Context, self).__setitem__(k, v)
+        if hasattr(self, '_parentctx'):
+            self._parentctx.__setitem__(k, v)
+
 class ReadExhaustedError(RuntimeError):
     """Reading from a context has resulted in exhausting the all of
     the data, even data that may not have arrived yet. This means
