@@ -74,7 +74,7 @@ cake_newsess_v2 = _serial.CompoundNumbered(
                 _serial.KeyName(), # Destination key
                 _serial.KeyName(), # Source key
                 _serial.SmallInt(64, False), # Session serial #
-                _serial.CountDelimitedByteString(), # Encryption header
+                _serial.CountDelimitedByteString() # Encryption header
                 ))), # End CompoundNumbers, Hashed, DeserializeTrigger
     _serial.DeserializeTrigger(
         'sess_hdr_sigverified', # Possibly finalize some session details.
@@ -84,6 +84,23 @@ cake_newsess_v2 = _serial.CompoundNumbered(
                 'h_mac',
                 _signing.SignatureVerifier('h_sig', 'src_key')
                 ))),
+    _encryption.Encrypted(
+        'enc',
+        _hashing.MACVerifier('h_mac', 16)) # Header HMAC
+    ) # Top level CompoundNumbered
+
+# Session continuation message
+cake_sesscont_v2 = _serial.CompoundNumbered(
+    _serial.DeserializeTrigger(
+        'sesscont_hdr_recvd',  # Sets up the h_mac key and 'enc' context field.
+        _hashing.Hashed(
+            'h_mac',
+            _serial.CompoundNumbered(
+                _serial.KeyName(), # Destination key
+                _serial.KeyName(), # Source key
+                _serial.SmallInt(64, False), # Session serial #
+                _serial.SmallInt(64, False) # Session bytepos
+                ))), # End CompoundNumbers, Hashed, DeserializeTrigger
     _encryption.Encrypted(
         'enc',
         _hashing.MACVerifier('h_mac', 16)) # Header HMAC
