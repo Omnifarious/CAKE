@@ -59,21 +59,35 @@ cake_version = _hashing.Hashed(('h_mac', 'h_sig'), _serial.Count())
 # Version 2 CAKE message header
 cake_hdr_v2 = _hashing.Hashed(('h_mac', 'h_sig'), _serial.Count()) # Type
 
+# The new session message.
+#
+# The 'sess_hdr_recvd' trigger is expected to do several things. It is
+# expected to set the 'src_key' entry in the context dictionary, as
+# well as set the 'h_mac' key, the 'enc' entry, and verify that the
+# destination key is one of ours.
 cake_newsess_v2 = _serial.CompoundNumbered(
-    _hashing.Hashed(
-        ('h_mac', 'h_sig'),
-        _serial.CompoundNumbered(
-            _serial.KeyName(), # Destination key
-            _serial.KeyName(), # Source key
-            _serial.SmallInt(64, False), # Session serial #
-            _serial.CountDelimitedByteString(), # Encryption header
-            )),
-    _hashing.Hashed(
-        'h_mac',
-        _encryption.Encrypted('enc', _signing.SignatureVerifier)
-        ),
-    _encryption.Encrypted('enc', _hashing.MACVerifier('h_mac', 16)) # Header HMAC
-    )
+    _serial.DeserializeTrigger(
+        'sess_hdr_recvd',  # See explanation for this trigger above
+        _hashing.Hashed(
+            ('h_mac', 'h_sig'),
+            _serial.CompoundNumbered(
+                _serial.KeyName(), # Destination key
+                _serial.KeyName(), # Source key
+                _serial.SmallInt(64, False), # Session serial #
+                _serial.CountDelimitedByteString(), # Encryption header
+                ))), # End CompoundNumbers, Hashed, DeserializeTrigger
+    _serial.DeserializeTrigger(
+        'sess_hdr_sigverified', # Possibly finalize some session details.
+        _encryption.Encrypted(
+            'enc',
+            _hashing.Hashed(
+                'h_mac',
+                _signing.SignatureVerifier('h_sig', 'src_key')
+                ))),
+    _encryption.Encrypted(
+        'enc',
+        _hashing.MACVerifier('h_mac', 16)) # Header HMAC
+    ) # Top level CompoundNumbered
 
 cake_session_messages_v2 = _encryption.Encrypted(
     'enc',
