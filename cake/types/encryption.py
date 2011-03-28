@@ -50,6 +50,10 @@ __verinfo__ = {
 from .Serializer import Context as _Context
 from .Serializer import StringContext as _StringContext
 from .Serializer import Serializer as _Serializer
+from .Serializer import CountDelimitedByteString as _CountDelimitedByteString
+from rawcrypto import prng as _prng
+from rawcrypto.sechashes import shad_512 as _shad_512
+from collections import namedtuple as _namedtuple
 
 class EncryptionContext(_Context):
     """This context is meant to wrap another context (kind of like a
@@ -153,3 +157,62 @@ class Encrypted(_Serializer):
     def deserialize(self, context):
         return self._field.deserialize(EncryptionContext(context,
                                                          self._encrypter_name))
+
+
+SymKeyData = _namedtuple('SymKeyData', ('enc_key', 'enc_nonce', 'hmac_key'))
+
+
+class EncryptedKeyEntropy(object):
+    def __init__(self, encrypted_entropy=None, dstkey=None):
+        super(EncryptedKeyEntropy, self).__init__()
+        if encrypted_entropy is not None:
+            self._encrypted_entropy = encrypted_entropy
+        if dstkey is not None:
+            self.setDestKey(dstkey)
+
+    def setDestKey(self, dstkey):
+        if hasattr(self, '_encrypted_entropy'):
+            if hasattr(self, '_decrypted_entropy'):
+                raise RuntimeError("Destination key improperly set twice.")
+            else:
+                self._decrypted_entropy = dstkey.decryptData(self._encrypted_entropy)
+        else:
+            keybits = dstkey.maxencryptbits
+            raw_entropy = _prng.getRandomOctets((keybits + 7) // 8)
+            firstbyte = ord(raw_entropy[0:1])
+            firstbyte >>= (8 - (keybits % 8)) % 8
+            if issubclass(bytes,str):
+                raw_entropy = chr(firstbyte) + raw_entropy[1:]
+            else:
+                raw_entropy = bytes([firstbyte]) + raw_entropy[1:]
+            self._decrypted_entropy = raw_entropy
+            self._encrypted_entropy = dstkey.encryptData(raw_entropy)
+
+    def keyDataFor(self, keyname):
+        if not hasattr(self, '_decrypted_entropy'):
+            raise RuntimeError("Destination key has not yet been set.")
+        key_material = _shad_512(keyname.rawName())
+        key_material.update(self._decrypted_entropy)
+        key_material = key_material.digest()
+        return SymKeyData(enc_key=key_material[:32],
+                          enc_nonce=key_material[32:48],
+                          hmac_key=key_material[48:])
+
+    @property
+    def encrypted_entropy(self):
+        return self._encrypted_entropy
+
+
+class EncryptedKeyEntropySerializer(_Serializer):
+    def __init__(self):
+        super(EncryptedKeyEntropySerializer, self).__init__()
+        self._subserializer = _CountDelimitedByteString()
+
+    def serialize(self, context, val):
+        if not isinstance(val, EncryptedKeyEntropy):
+            raise TypeError("Can only serialize objects of type %r.", (EncryptedKeyEntropy,))
+        self._subserializer.serialize(context, val.encrypted_entropy)
+
+    def deserialize(self, context):
+        tmp = self._subserializer.deserialize(context)
+        return EncryptedKeyEntropy(encrypted_entropy=tmp)
