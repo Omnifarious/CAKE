@@ -79,7 +79,7 @@ def publicKey(keyid, no_disk_access = False):
     # Try to load the key from all the places it could be in.
     for fname in config.pubKeyLocations(asckeyid):
         try:
-            pubkey = _keys.bytes_to_key(file(fname, 'rb').read())
+            pubkey = _keys.bytes_as_key(file(fname, 'rb').read())
         except:
             # Assume an error in loading just means I can't get it from there,
             # and move on to the next one.
@@ -132,7 +132,7 @@ def privateKey(keyid, no_disk_access = False):
     # Try to load the key from all the places it could be in.
     for fname in config.privKeyLocations(asckeyid):
         try:
-            privkey = _keys.bytes_to_key(file(fname, 'rb').read())
+            privkey = _keys.bytes_as_key(file(fname, 'rb').read())
         except:
             # Assume an error in loading just means I can't get it from there,
             # and move on to the next one.
@@ -178,16 +178,16 @@ def addKey(key):
     except:
         pass
     else:
-        filekey = _keys.bytes_to_key(infiledata)
+        filekey = _keys.bytes_as_key(infiledata)
         if keystuf.KeyName(filekey) != namek:
             os.unlink(keyfile)
-        elif infiledata != _keys.key_to_bytes(key):
+        elif infiledata != _keys.key_as_bytes(key):
             raise AssertionError("The impossibly improbable has happened!  Two "
                                  "different keys with the same name!")
         else:
             # No need to write the file if it already has what it's supposed to.
             return
-    file(keyfile, 'wb').write(_keys.key_to_bytes(key))
+    file(keyfile, 'wb').write(_keys.key_as_bytes(key))
 
 def addAssert(asrt, asrtmsg = None):
     from AssertionMessage import AssertionMessage as asrt_t
