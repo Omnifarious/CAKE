@@ -51,6 +51,11 @@ from . import Serializer as _serial
 from . import hashing as _hashing
 from . import signing as _signing
 from . import encryption as _encryption
+from ..keystuff import KeyName as _KeyName
+from .. import db as _db
+from rawcrypto.sechashes import shad_512 as _shad_512
+from rawcrypto.CTRMode import CTRModeAES as _CTRModeAES
+from collections import namedtuple as _namedtuple
 
 # All CAKE messages of any version begin with a version number.  After
 # determining the version number, parsing is started over.
@@ -119,3 +124,38 @@ cake_session_messages_v2 = _encryption.Encrypted(
         _hashing.MACVerifier('h_mac', 16)
         ) # end CompoundNumbered
     ) # end Encrypted (and message)
+
+sessions = {}
+
+SessionFields = _namedtuple(
+    'SessionFields',
+    (
+        'incoming', 'dstname', 'srcname', 'sessid',
+        'symkeydata',
+        'last_byte_seen'
+        ) # field list
+    ) # namedtuple
+
+def new_session_hdr(context, hdr):
+    global sessions
+    dstname, srcname, sessid, encdata = \
+        _KeyName(hdr[0]), _KeyName(hdr[1]), hdr[2], hdr[3]
+    if (sessid & 0x1) != 0:
+        raise ParseError("Incoming session with odd (not even) "\
+                             "session id %u", (sessid,))
+    if (dstname, srcname, sessid) in sessions:
+        raise ParseError("Session (%r, %u) re-used!" % (srcname, sessid))
+    dstkey = _db.privateKey(dstname)
+    srckey = _db.publicKey(srcname)
+    encdata.setDestKey(dstkey)
+    in_key_data = encdata.keyDataFor(dstname) # I'm the destination
+    out_key_data = encdata.keyDataFor(srcname) # The other guy is the source
+    context['enc'] = _CTRModeAES(in_key_data.enc_key, in_key_data.enc_nonce)
+    context['h_mac'].set_key(in_key_data.hmac_key)
+    context['src_key'] = srckey
+    context['dst_key'] = dstkey
+    context['full_sessid'] = (dstname, srcname, sessid)
+    sessions[(dstname, srcname, sessid)] =\
+        SessionFields(True, dstname, srcname, sessid, in_key_data, 0)
+    sessions[(srcname, dstname, sessid | 0x1)] =\
+        SessionFields(False, srcname, dstname, sessid | 0x1, out_key_data, 0)
