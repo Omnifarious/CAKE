@@ -74,7 +74,7 @@ cake_newsess_v2 = _serial.CompoundNumbered(
                 _serial.KeyName(), # Destination key
                 _serial.KeyName(), # Source key
                 _serial.SmallInt(64, False), # Session serial #
-                _serial.CountDelimitedByteString() # Encryption header
+                _encryption.EncryptedKeyEntropySerializer() # Encryption header
                 ))), # End CompoundNumbers, Hashed, DeserializeTrigger
     _serial.DeserializeTrigger(
         'sess_hdr_sigverified', # Possibly finalize some session details.
