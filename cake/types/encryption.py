@@ -183,7 +183,7 @@ class EncryptedKeyEntropy(object):
     RuntimeError: Destination key has not yet been set.
     >>> e.setDestKey(dstkey.publicKey())
     >>> encrypted_entropy = e.encrypted_entropy
-    >>> keydata = e.src_to_dst_KeyData
+    >>> inkeydata = e.src_to_dst_KeyData
     >>> e = EncryptedKeyEntropy(encrypted_entropy=encrypted_entropy)
     >>> e.src_to_dst_KeyData
     Traceback (most recent call last):
@@ -194,10 +194,13 @@ class EncryptedKeyEntropy(object):
         ....
     AttributeError: 'PublicKey' object has no attribute 'decryptData'
     >>> e.setDestKey(dstkey)
-    >>> e.src_to_dst_KeyData == keydata
+    >>> e.src_to_dst_KeyData == inkeydata
     True
-    >>> e.dst_to_src_KeyData == keydata
+    >>> outkeydata = e.dst_to_src_KeyData
+    >>> outkeydata == inkeydata
     False
+    >>> [len(x) for x in inkeydata + outkeydata]
+    [32, 16, 16, 32, 16, 16]
     """
     def __init__(self, encrypted_entropy=None, dstkey=None):
         super(EncryptedKeyEntropy, self).__init__()
