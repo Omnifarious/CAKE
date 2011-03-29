@@ -51,6 +51,7 @@ from . import Serializer as _serial
 from . import hashing as _hashing
 from . import signing as _signing
 from . import encryption as _encryption
+from .errors import ParseError as _ParseError
 from ..keystuff import KeyName as _KeyName
 from .. import db as _db
 from rawcrypto.sechashes import shad_512 as _shad_512
@@ -141,10 +142,10 @@ def new_session_hdr(context, hdr):
     dstname, srcname, sessid, encdata = \
         _KeyName(hdr[0]), _KeyName(hdr[1]), hdr[2], hdr[3]
     if (sessid & 0x1) != 0:
-        raise ParseError("Incoming session with odd (not even) "\
-                             "session id %u", (sessid,))
+        raise _ParseError("Incoming session with odd (not even) "\
+                              "session id %u", (sessid,))
     if (dstname, srcname, sessid) in sessions:
-        raise ParseError("Session (%r, %u) re-used!" % (srcname, sessid))
+        raise _ParseError("Session (%r, %u) re-used!" % (srcname, sessid))
     dstkey = _db.privateKey(dstname)
     srckey = _db.publicKey(srcname)
     encdata.setDestKey(dstkey)
