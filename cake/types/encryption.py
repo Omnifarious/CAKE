@@ -163,6 +163,42 @@ SymKeyData = _namedtuple('SymKeyData', ('enc_key', 'enc_nonce', 'hmac_key'))
 
 
 class EncryptedKeyEntropy(object):
+    """This represents a blob of entropy that's shared between two
+    parties using public key encryption and is used to generate keys
+    for symmetric encryption.
+
+    >>> from ..keystuff import KeyName
+    >>> from rawcrypto import rsapubkey
+    >>> from .longconvert import packl
+    >>> p = int('c97dc2210b1c344d71603aa11b4d0be647bae15984bf6449137e2915f', 16)
+    >>> q = int('f4b43ffd4efb8d0656f54dc7811f08310b50d1bc8a2a545aa5081727b', 16)
+    >>> srckey = rsapubkey.PrivateKey(packl(p), packl(q))
+    >>> p = int('8147ceb1de863786bf76e1cc1882d4ab42699907d30af0c2acbf7271d', 16)
+    >>> q = int('ca8aecd556111fa24c20da47b097276c9cef2f3db4f79c53b01db3f69', 16)
+    >>> dstkey = rsapubkey.PrivateKey(packl(p), packl(q))
+    >>> e = EncryptedKeyEntropy()
+    >>> e.src_to_dst_KeyData
+    Traceback (most recent call last):
+        ....
+    RuntimeError: Destination key has not yet been set.
+    >>> e.setDestKey(dstkey.publicKey())
+    >>> encrypted_entropy = e.encrypted_entropy
+    >>> keydata = e.src_to_dst_KeyData
+    >>> e = EncryptedKeyEntropy(encrypted_entropy=encrypted_entropy)
+    >>> e.src_to_dst_KeyData
+    Traceback (most recent call last):
+        ....
+    RuntimeError: Destination key has not yet been set.
+    >>> e.setDestKey(dstkey.publicKey())
+    Traceback (most recent call last):
+        ....
+    AttributeError: 'PublicKey' object has no attribute 'decryptData'
+    >>> e.setDestKey(dstkey)
+    >>> e.src_to_dst_KeyData == keydata
+    True
+    >>> e.dst_to_src_KeyData == keydata
+    False
+    """
     def __init__(self, encrypted_entropy=None, dstkey=None):
         super(EncryptedKeyEntropy, self).__init__()
         if encrypted_entropy is not None:
@@ -188,22 +224,42 @@ class EncryptedKeyEntropy(object):
             self._decrypted_entropy = raw_entropy
             self._encrypted_entropy = dstkey.encryptData(raw_entropy)
 
-    def keyDataFor(self, keyname):
-        if not hasattr(self, '_decrypted_entropy'):
-            raise RuntimeError("Destination key has not yet been set.")
-        key_material = _shad_512(keyname.rawName())
-        key_material.update(self._decrypted_entropy)
-        key_material = key_material.digest()
+    @staticmethod
+    def _keyFromEntropy(key_material):
+        key_material = _shad_512(key_material).digest()
         return SymKeyData(enc_key=key_material[:32],
                           enc_nonce=key_material[32:48],
                           hmac_key=key_material[48:])
 
     @property
+    def src_to_dst_KeyData(self):
+        """The various asymmetric keys for communications from the
+        source to the destination key."""
+        if not hasattr(self, '_decrypted_entropy'):
+            raise RuntimeError("Destination key has not yet been set.")
+        entlen = len(self._decrypted_entropy) / 2
+        return self._keyFromEntropy(self._decrypted_entropy[:entlen])
+
+    @property
+    def dst_to_src_KeyData(self):
+        """The various asymmetric keys for communications from
+        destination to the source key."""
+        if not hasattr(self, '_decrypted_entropy'):
+            raise RuntimeError("Destination key has not yet been set.")
+        entlen = len(self._decrypted_entropy) / 2
+        return self._keyFromEntropy(self._decrypted_entropy[entlen:])
+
+    @property
     def encrypted_entropy(self):
+        """The entropy encrypted with the private key of the destination."""
         return self._encrypted_entropy
 
 
 class EncryptedKeyEntropySerializer(_Serializer):
+    """This is the serialier for the EncryptedKeyEntropy type.
+    Generally it will serialized encrypted entropy and deserialize to
+    an EncryptedKeyEntropy object that can then be queried to get the
+    appropriate suite of symmetric keys."""
     def __init__(self):
         super(EncryptedKeyEntropySerializer, self).__init__()
         self._subserializer = _CountDelimitedByteString()

@@ -149,8 +149,8 @@ def new_session_hdr(context, hdr):
     dstkey = _db.privateKey(dstname)
     srckey = _db.publicKey(srcname)
     encdata.setDestKey(dstkey)
-    in_key_data = encdata.keyDataFor(dstname) # I'm the destination
-    out_key_data = encdata.keyDataFor(srcname) # The other guy is the source
+    in_key_data = encdata.src_to_dst_KeyData # I'm the destination
+    out_key_data = encdata.dst_to_src_KeyData # The other guy is the source
     context['enc'] = _CTRModeAES(in_key_data.enc_key, in_key_data.enc_nonce)
     context['h_mac'].set_key(in_key_data.hmac_key)
     context['src_key'] = srckey
