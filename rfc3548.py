@@ -80,24 +80,25 @@ __verinfo__ = {
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20',
 ##     '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20', '\x20']
-_reversetable = """                                                \x0e\x08\x1a\x1b\x1c\x1d\x1e\x1f         \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19      \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19                                                                                                                                     """
-_b32enc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+_reversetable = b"""                                                \x0e\x08\x1a\x1b\x1c\x1d\x1e\x1f         \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19      \x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19                                                                                                                                     """
+_b32enc = b'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 
 def b2a_base32(b):
     """(bin) -> ascii.  Encode a chunk binary data in RFC3548 base32."""
     easylen = len(b) - (len(b) % 5)
     remainder = 5 - (len(b) % 5)
     lb32enc = _b32enc
-    outstr = ''
-    for i in xrange(0, len(b), 5):
+    outstr = b''
+    for i in range(0, len(b), 5):
         if i < easylen:
             section = b[i:i+5]
         else:
             assert remainder != 5
-            section = b[i:] + ('\0' * remainder)
+            section = b[i:] + (b'\0' * remainder)
         assert len(section) == 5
         out = [None, None, None, None, None, None, None, None]
-        section = map(lambda x: ord(x), section)
+        if isinstance(section, str):
+            section = [ord(x) for x in section]
         out[0] = lb32enc[(section[0] >> 3) & 0x1f]
         out[1] = lb32enc[(section[0] << 2 | section[1] >> 6) & 0x1f]
         out[2] = lb32enc[(section[1] >> 1) & 0x1f]
@@ -106,7 +107,10 @@ def b2a_base32(b):
         out[5] = lb32enc[(section[3] >> 2) & 0x1f]
         out[6] = lb32enc[(section[3] << 3 | section[4] >> 5) & 0x1f]
         out[7] = lb32enc[section[4] & 0x1f]
-        outstr += ''.join(out)
+        if isinstance(section, bytes):
+            outstr += bytes(out)
+        else:
+            outstr += b''.join(out)
     if remainder == 4:
         outstr = outstr[:-6]
     elif remainder == 3:
@@ -115,33 +119,44 @@ def b2a_base32(b):
         outstr = outstr[:-3]
     elif remainder == 1:
         outstr = outstr[:-1]
+    if not isinstance(outstr, str):
+        outstr = str(outstr, 'ascii')
     return outstr
 
 def a2b_base32(s):
     """(ascii) -> bin.  Decode a chunk of RFC3548 base32 data."""
+    if not isinstance(s, bytes):
+        try:
+            s = s.encode('ascii')
+        except UnicodeEncodeError:
+            raise TypeError("Non-base32 digit found.")
     table = _reversetable
-    s = s.translate(table, ' \t\r\n\f\v=')
-    if len(filter(lambda x: ord(x) > 0x1f, s)) > 0:
+    s = s.translate(table, b' \t\r\n\f\v=')
+    if any(x > b'\x1f'[0] for x in s):
         raise TypeError("Non-base32 digit found.")
     easylen = len(s) - (len(s) % 8)
     remainder = 8 - (len(s) % 8)
-    outstr = ''
-    for i in xrange(0, len(s), 8):
+    outstr = b''
+    for i in range(0, len(s), 8):
         if i < easylen:
             section = s[i:i+8]
         else:
             assert remainder != 8
-            section = s[i:] + ('\0' * remainder)
+            section = s[i:] + (b'\0' * remainder)
         assert len(section) == 8
-        section = map(ord, section)
+        if isinstance(section, str):
+            section = [ord(x) for x in section]
         out = [None, None, None, None, None]
         out[0] = (section[0] << 3 | section[1] >> 2) & 0xff
         out[1] = (section[1] << 6 | section[2] << 1 | section[3] >> 4) & 0xff
         out[2] = (section[3] << 4 | section[4] >> 1) & 0xff
         out[3] = (section[4] << 7 | section[5] << 2 | section[6] >> 3) & 0xff
         out[4] = (section[6] << 5 | section[7]) & 0xff
-        outstr += ''.join(map(chr, out))
-    left = ''
+        if isinstance(section, bytes):
+            outstr += bytes(out)
+        else:
+            outstr += b''.join(map(chr, out))
+    left = b''
     if remainder == 6:
         left = outstr[-4:]
         outstr = outstr[:-4]
@@ -156,7 +171,7 @@ def a2b_base32(s):
         outstr = outstr[:-1]
     elif remainder != 8:
         raise TypeError("Bad length string for base32 encoding.")
-    if len(filter(lambda x: x != '\0', left)) != 0:
+    if any(x != b'\0'[0] for x in left):
         raise TypeError("base32 string didn't properly terminate in trailing 0s.")
     return outstr
 
@@ -173,15 +188,15 @@ def _test_string(s, b32s = None):
     assert s == a2b_base32(intermed)
 
 def test():
-    _test_string('\xf8', '7A')
-    _test_string('\xff\xc0', '77AA')
-    _test_string('\xff\xfe', '777A')
-    _test_string('\xff\xff\xf0', '7777A')
-    _test_string('\xff\xff\xff\x80', '77777AA')
-    _test_string('\xff\xff\xff\xfc', '777777A')
-    _test_string('\xff\xff\xff\xff\xe0', '7777777A')
-    _test_string('\xff\xff\xff\xff\xff', '77777777')
-    _test_string('\xff\xff\xff\xff\xff\xf8', '777777777A')
+    _test_string(b'\xf8', '7A')
+    _test_string(b'\xff\xc0', '77AA')
+    _test_string(b'\xff\xfe', '777A')
+    _test_string(b'\xff\xff\xf0', '7777A')
+    _test_string(b'\xff\xff\xff\x80', '77777AA')
+    _test_string(b'\xff\xff\xff\xfc', '777777A')
+    _test_string(b'\xff\xff\xff\xff\xe0', '7777777A')
+    _test_string(b'\xff\xff\xff\xff\xff', '77777777')
+    _test_string(b'\xff\xff\xff\xff\xff\xf8', '777777777A')
     return 0
 
 if __name__ == "__main__":
