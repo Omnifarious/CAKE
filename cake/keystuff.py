@@ -52,11 +52,9 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-import rawcrypto.pubkey as _pubkey
 from rawcrypto import shad_256 as _shad_256
 from rawcrypto.pubkey import AsymmetricKey as _AsymmetricKey
 from rawcrypto.pubkey import PrivateKey as _PrivateKey
-import rawcrypto.pubkey as _pubkey
 from rfc3548 import b2a_base32 as _b2a32
 from rfc3548 import a2b_base32 as _a2b32
 import weakref as _weakref
@@ -137,7 +135,7 @@ class KeyName(object):
             return newinstance
         else:
             raise TypeError("nameorkey must be a string or %s"
-                            % _pubkey.AsymmetricKey)
+                            % _AsymmetricKey)
     @classmethod
     def _getNameOf(cls, key):
         try:
