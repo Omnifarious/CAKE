@@ -156,6 +156,15 @@ class KeyName(object):
     def _do_init(self, nameorkey):
         assert isinstance(nameorkey, bytes) and (len(nameorkey) == 32)
         self._name = nameorkey
+    def __getnewargs__(self):
+        return (self._name,)
+    def __getstate__(self):
+        return {'_name': self._name}
+    def __setstate__(self, state):
+        try:
+            self._name
+        except AttributeError:
+            raise RuntimeError("Trying to unpickle a _KeyName pickled with an old, unsupported protocol %r." % (state,))
     def __repr__(self):
         return '<%s.%s %s>' % \
                (KeyName.__module__, KeyName.__name__, self.printableName())
