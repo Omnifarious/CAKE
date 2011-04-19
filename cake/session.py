@@ -389,7 +389,7 @@ class Session(object):
         self._init_ephemeral_state()
 
     def _init_ephemeral_state(self):
-        self._transports = _weakref.WeakKeyDictionary()
+        self._transports = _weakref.WeakSet()
         self._transports_mutex = _threading.Lock()
 
     def __getstate__(self):
@@ -421,7 +421,7 @@ class Session(object):
 
     def addTransport(self, transport, starting=0):
         with self._transports_mutex:
-            self._transports.setdefault(transport, starting)
+            self._transports.add(transport)
 
     def bytesArrived(self, byterange):
         transport = byterange.in_use_by
