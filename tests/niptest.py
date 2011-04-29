@@ -50,13 +50,13 @@ __verinfo__ = {
 import rfc3548
 import cake.db
 import time
-import cake.KeyAssertion
-import cake.LocationAssertion
-import cake.AssertionMessage
-import cake.CAKENIPMessage
-import cake.UnicastMessage
-from cake.Generator import Generator as gen
-from cake.Parser import Parser as parser
+#import cake.KeyAssertion
+#import cake.LocationAssertion
+#import cake.AssertionMessage
+#import cake.CAKENIPMessage
+#import cake.UnicastMessage
+#from cake.Generator import Generator as gen
+#from cake.Parser import Parser as parser
 
 def runtest():
     k1n = rfc3548.a2b_base32('2BS2C2HOG62754DFYSMTNMNVFCZA7YQXRPRXNIOF67LNBZNZAK3A')

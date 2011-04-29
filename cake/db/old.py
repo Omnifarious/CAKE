@@ -47,14 +47,14 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from .types import longconvert
-from . import keystuff as _keystuff
-from .types import keys as _keys
+from cake.types import longconvert
+from cake import keystuff as _keystuff
+from cake.types import keys as _keys
 import rawcrypto.pubkey as _pubkey
 import os
 import os.path
-from . import errors
-from . import config
+from cake import errors
+from cake import config
 import errno
 import rfc3548
 import re

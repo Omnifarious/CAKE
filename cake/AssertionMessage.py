@@ -47,7 +47,8 @@ __verinfo__ = {
     'Id': '$Id$'
     }
 
-from .Message import Message as _Message
+#from .Message import Message as _Message
+_Message = object
 from .Assertion import Assertion as _Assertion
 from cakeutils import fullname
 from .keystuff import KeyName as _KeyName
@@ -118,7 +119,7 @@ class AssertionMessage(_Message):
                             self._msg)))
 
     msg_class = property(lambda x: _Message.CLS_ASSERT, None, None,
-                         _Message.msg_class.__doc__)
+                         "Dummy documentation.")
     assertername = property(lambda x: x._assertername, setAsserterName, None,
                             "The key that signs this assertion, who's owner "\
                             "is declaring the assertion to\nbe true.")

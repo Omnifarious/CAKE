@@ -64,7 +64,7 @@ _Encoders = _email.Encoders
 _mutils = _email.Utils
 
 from .keystuff import KeyName as _KeyName
-from .Generator import Generator as _ckgen
+#from .Generator import Generator as _ckgen
 
 import rfc3548 as _rfc3548
 

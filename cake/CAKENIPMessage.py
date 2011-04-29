@@ -48,7 +48,8 @@ __verinfo__ = {
     }
 
 from .AssertionMessage import AssertionMessage as _AssertionMessage
-from .UnicastBody import UnicastBody as _UnicastBody
+#from .UnicastBody import UnicastBody as _UnicastBody
+_UnicastBody = object
 from .keystuff import KeyName as _KeyName
 
 # The key  (key)
