@@ -69,6 +69,9 @@ class DB(object):
     def update_session(self, session):
         """Given a session, stuff it into the database."""
         raise NotImplementedError("Abstract class.")
+    def forget_session(self, srcname, dstname, sessid):
+        """Remove a given session from the database."""
+        raise NotImplementedError("Abstract class.")
     def transport_endpoints_by_dest(self, dstname):
         """Given a destination name, retrieve a list of endpoints
         using various network layers that can be used to reach that
