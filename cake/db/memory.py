@@ -49,7 +49,7 @@ __verinfo__ = {
 
 from cake.keystuff import KeyName as _KeyName
 from .interface import DB as _DBinterface
-import cake.pubkey as _pubkey
+from rawcrypto import pubkey as _pubkey
 from itertools import dropwhile as _dropwhile
 
 class DB(_DBinterface):
