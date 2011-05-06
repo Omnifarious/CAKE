@@ -48,11 +48,56 @@ __verinfo__ = {
     }
 
 import unittest
-import struct
-import time
-import random
+from rawcrypto import rsapubkey
+from binascii import unhexlify as dehex
+from cake.keystuff import KeyName
+from cake.db.memory import DB as MemDB
+import sys
 
-class DBTestMixing(object):
+class DBTestMixin(object):
     """This is a mixin so individual tests can be made for specific DB
     types while requiring that all DB types still support the basic
     operations appropriately."""
+
+    def setUp(self):
+        self.k1_p = dehex('0c97dc2210b1c344d71603aa11b4'
+                          'd0be647bae15984bf6449137e2915f')
+        self.k1_q = dehex('0f4b43ffd4efb8d0656f54dc7811'
+                          'f08310b50d1bc8a2a545aa5081727b')
+        self.k1 = rsapubkey.PrivateKey(self.k1_p, self.k1_q)
+        self.k2_p = dehex('08147ceb1de863786bf76e1cc188'
+                          '2d4ab42699907d30af0c2acbf7271d')
+        self.k2_q = dehex('0ca8aecd556111fa24c20da47b09'
+                          '7276c9cef2f3db4f79c53b01db3f69')
+        self.k2 = rsapubkey.PrivateKey(self.k2_p, self.k2_q)
+
+    def test_insert_private(self):
+        k1_name = KeyName(self.k1)
+        with self.assertRaises(KeyError):
+            self.db.private_key_by_name(k1_name)
+        with self.assertRaises(KeyError):
+            self.db.public_key_by_name(k1_name)
+        self.db.save_key(self.k1)
+        self.k1 = None
+        saved_k1 = self.db.private_key_by_name(k1_name)
+        self.assertEqual(KeyName(saved_k1), k1_name)
+        saved_k1 = self.db.public_key_by_name(k1_name)
+        self.assertEqual(KeyName(saved_k1), k1_name)
+
+    def test_insert_public(self):
+        k1_name = KeyName(self.k1)
+        with self.assertRaises(KeyError):
+            self.db.private_key_by_name(k1_name)
+        with self.assertRaises(KeyError):
+            self.db.public_key_by_name(k1_name)
+        self.db.save_key(self.k1.publicKey())
+        self.k1 = None
+        with self.assertRaises(KeyError):
+            self.db.private_key_by_name(k1_name)
+        saved_k1 = self.db.public_key_by_name(k1_name)
+        self.assertEqual(KeyName(saved_k1), k1_name)
+
+class TestMemoryDB(DBTestMixin, unittest.TestCase):
+    def setUp(self):
+        super(TestMemoryDB, self).setUp()
+        self.db = MemDB()
