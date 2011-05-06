@@ -66,20 +66,20 @@ class DB(_DBinterface):
         self._sessions_by_srcdst = {}
     def private_key_by_name(self, name):
         name = _KeyName(name)
-        key = self._priv_keys.get(key)
+        key = self._priv_keys.get(name)
         if (key is None) and (self._backing_db is not None):
             key = self._backing_db.private_key_by_name(name)
             self.save_key(key)
-        else:
+        if key is None:
             raise KeyError(name)
         return key
     def public_key_by_name(self, name):
         name = _KeyName(name)
-        key = self._pub_keys.get(key)
+        key = self._pub_keys.get(name)
         if (key is None) and (self._backing_db is not None):
-            key = self._backing_db.public_key_by_name(name)
+            key = self._backing_db.private_key_by_name(name)
             self.save_key(key)
-        else:
+        if key is None:
             raise KeyError(name)
         return key
     def save_key(self, key):
