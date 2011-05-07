@@ -51,6 +51,7 @@ import unittest
 from rawcrypto import rsapubkey
 from binascii import unhexlify as dehex
 from cake.keystuff import KeyName
+from cake import session
 from cake.db.memory import DB as MemDB
 import sys
 
@@ -96,6 +97,15 @@ class DBTestMixin(object):
             self.db.private_key_by_name(k1_name)
         saved_k1 = self.db.public_key_by_name(k1_name)
         self.assertEqual(KeyName(saved_k1), k1_name)
+
+    def test_save_session(self):
+        k1_name = KeyName(self.k1)
+        k2_name = KeyName(self.k2)
+        sess = session.Session(k1_name, k2_name, True, 0,
+                               session.SymKeyData(enc_key=b'\0'*256,
+                                                  enc_nonce=b'\1'*128,
+                                                  hmac_key=b'\2'*128))
+
 
 class TestMemoryDB(DBTestMixin, unittest.TestCase):
     def setUp(self):
