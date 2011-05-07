@@ -69,7 +69,10 @@ class DB(_DBinterface):
         key = self._priv_keys.get(name)
         if (key is None) and (self._backing_db is not None):
             key = self._backing_db.private_key_by_name(name)
+            tmp = self._writethrough
+            self._writethrough = False
             self.save_key(key)
+            self._writethrough = tmp
         if key is None:
             raise KeyError(name)
         return key
@@ -78,7 +81,10 @@ class DB(_DBinterface):
         key = self._pub_keys.get(name)
         if (key is None) and (self._backing_db is not None):
             key = self._backing_db.private_key_by_name(name)
+            tmp = self._writethrough
+            self._writethrough = False
             self.save_key(key)
+            self._writethrough = tmp
         if key is None:
             raise KeyError(name)
         return key
@@ -100,22 +106,50 @@ class DB(_DBinterface):
     def sessions_from_to(self, srcname, dstname):
         srcname = _KeyName(srcname)
         dstname = _KeyName(dstname)
-        key = (srcname, dstname)
+        partialkey = (srcname, dstname)
+        if self._backing_db is not None:
+            backsessions = {(s.srckey, s.dstkey, s.sessid): s for s in \
+                                self._backing_db.sessions_from_to(*key)}
+        else:
+            backsessions = {}
         empty = ()
-        return iter(self._sessions_by_srcdst.get(key, empty))
+        mysessions = {(s.srckey, s.dstkey, s.sessid): s for s in \
+                          self._sessions_by_srcdst.get(partialkey, empty)}
+        tmp = self._writethrough
+        self._writethrough = False
+        for sesskey in backsessions:
+            if sesskey not in self._sessions:
+                self.update_session(backsessions[sesskey])
+        self._writethrough = tmp
+        backsessions.update(sessions)
+        sessions = backsessions
+        return sorted(sessions.values(), key=lambda s: s.sessid, reverse=True)
     def session_by_key(self, srcname, dstname, sessid):
         srcname = _KeyName(srcname)
         dstname = _KeyName(dstname)
-        return self._sessions[(srcname, dstname, sessid)]
+        seskey = (srcname, dstname, sessid)
+        session = self._sessions.get(seskey, None)
+        if (session is None) and (self._backing_db is not None):
+            session = self._backing_db.session_by_key(*seskey)
+            tmp = self._writethrough
+            self._writethrough = False
+            self.update_session(session)
+            self._writethrough = tmp
+        if session is None:
+            raise KeyError(seskey)
+        return session
     def update_session(self, session):
         sessid = session.sessid
         key = (session.srckey, session.destkey, sessid)
         oldsess = self._sessions.get(key)
-        sesslst = self._sessions_by_srcdst[key[:2]].setdefault([])
-        if oldsess is not None:
-            sesslst.remove(oldsess)
-        self._sessions[key] = session
-        sesslst.append(session)
+        if oldsess is not session:
+            sesslst = self._sessions_by_srcdst[key[:2]].setdefault([])
+            if oldsess is not None:
+                sesslst.remove(oldsess)
+            self._sessions[key] = session
+            sesslst.append(session)
+        if self._writethrough and self._backing_db:
+            self._backing_db.update_session(session)
     def forget_session(self, srcname, dstname, sessid):
         key = (_KeyName(srcname), _KeyName(destname), sessid)
         oldsess = self._sessions.get(key)
@@ -126,3 +160,5 @@ class DB(_DBinterface):
             del self._sessions[key]
             if len(sesslst) <= 0:
                 del self._sessions_by_srcdst[partialkey]
+        if self._writethrough and self._backing_db:
+            self._backing_db.forget_session(*key)
