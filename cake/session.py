@@ -374,6 +374,7 @@ class RangeList(list):
 
 class Session(object):
     __slots__ = ('__weakref__', '_srckey', '_dstkey', '_sid', '_keydata',
+                 '_is_outgoing',
                  '_used_regions',
                  '_transports', '_transports_mutex',
                  '_cplty_handle_map')
