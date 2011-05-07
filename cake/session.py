@@ -373,15 +373,15 @@ class RangeList(list):
 
 
 class Session(object):
-    __slots__ = ('__weakref__', '_srckey', '_dstkey', '_sid', '_keydata',
+    __slots__ = ('__weakref__', '_srckey', '_destkey', '_sid', '_keydata',
                  '_is_outgoing',
                  '_used_regions',
                  '_transports', '_transports_mutex',
                  '_cplty_handle_map')
 
-    def __init__(self, srckey, dstkey, is_outgoing, sid, keydata):
+    def __init__(self, srckey, destkey, is_outgoing, sid, keydata):
         self._srckey = _KeyName(srckey)
-        self._dstkey = _KeyName(dstkey)
+        self._destkey = _KeyName(destkey)
         self._is_outgoing = (is_outgoing and True) or False
         self._sid = sid
         self._keydata = keydata
@@ -395,7 +395,7 @@ class Session(object):
 
     def __getstate__(self):
         # For pickling
-        return (self._srckey.rawName(), self._dstkey.rawName(),
+        return (self._srckey.rawName(), self._destkey.rawName(),
                 self._is_outgoing, self._sid,
                 self._keydata.enc_key, self._keydata.enc_nonce,
                 self._keydata.hmac_key,
@@ -403,7 +403,7 @@ class Session(object):
                 self._cplty_handle_map)
     def __setstate__(self, state):
         self._srckey = _KeyName(state[0])
-        self._dstkey = _KeyName(state[1])
+        self._destkey = _KeyName(state[1])
         self._is_outgoing = state[2]
         self._sid = state[3]
         self._keydata = SymKeyData(enc_key=state[4],
@@ -414,11 +414,11 @@ class Session(object):
         self._init_ephemeral_state()
 
     def __hash__(self):
-        return hash((self._srckey, self._dstkey, self._sid))
+        return hash((self._srckey, self._destkey, self._sid))
 
     def __cmp__(self, other):
-        return cmp((self._srckey, self._dstkey, self._sid),
-                   (other._srckey, other._dstkey, other._sid))
+        return cmp((self._srckey, self._destkey, self._sid),
+                   (other._srckey, other._destkey, other._sid))
 
     def addTransport(self, transport, starting=0):
         with self._transports_mutex:
@@ -453,12 +453,12 @@ class Session(object):
     @property
     def localkey(self):
         """The key that we are required to know the private key of."""
-        return (self._srckey if self._is_outgoing else self._dstkey)
+        return (self._srckey if self._is_outgoing else self._destkey)
 
     @property
     def xenokey(self):
         """The key that we probably don't know the private key of."""
-        return (self._dstkey if self._is_outgoing else self._srckey)
+        return (self._destkey if self._is_outgoing else self._srckey)
 
     @property
     def sessid(self):

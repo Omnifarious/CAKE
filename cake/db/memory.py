@@ -108,12 +108,12 @@ class DB(_DBinterface):
         dstname = _KeyName(dstname)
         partialkey = (srcname, dstname)
         if self._backing_db is not None:
-            backsessions = {(s.srckey, s.dstkey, s.sessid): s for s in \
-                                self._backing_db.sessions_from_to(*key)}
+            backsessions = {(s.srckey, s.destkey, s.sessid): s for s in \
+                                self._backing_db.sessions_from_to(*partialkey)}
         else:
             backsessions = {}
         empty = ()
-        mysessions = {(s.srckey, s.dstkey, s.sessid): s for s in \
+        mysessions = {(s.srckey, s.destkey, s.sessid): s for s in \
                           self._sessions_by_srcdst.get(partialkey, empty)}
         tmp = self._writethrough
         self._writethrough = False
@@ -121,7 +121,7 @@ class DB(_DBinterface):
             if sesskey not in self._sessions:
                 self.update_session(backsessions[sesskey])
         self._writethrough = tmp
-        backsessions.update(sessions)
+        backsessions.update(mysessions)
         sessions = backsessions
         return sorted(sessions.values(), key=lambda s: s.sessid, reverse=True)
     def session_by_key(self, srcname, dstname, sessid):
