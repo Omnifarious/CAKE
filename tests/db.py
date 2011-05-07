@@ -71,7 +71,7 @@ class DBTestMixin(object):
                           '7276c9cef2f3db4f79c53b01db3f69')
         self.k2 = rsapubkey.PrivateKey(self.k2_p, self.k2_q)
 
-    def test_insert_private(self):
+    def test_save_private(self):
         k1_name = KeyName(self.k1)
         with self.assertRaises(KeyError):
             self.db.private_key_by_name(k1_name)
@@ -84,7 +84,7 @@ class DBTestMixin(object):
         saved_k1 = self.db.public_key_by_name(k1_name)
         self.assertEqual(KeyName(saved_k1), k1_name)
 
-    def test_insert_public(self):
+    def test_save_public(self):
         k1_name = KeyName(self.k1)
         with self.assertRaises(KeyError):
             self.db.private_key_by_name(k1_name)
