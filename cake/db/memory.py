@@ -103,10 +103,10 @@ class DB(_DBinterface):
             pbk = key
             name = _KeyName(pbk)
         self._pub_keys[name] = pbk
-    def sessions_from_to(self, srcname, dstname):
+    def sessions_from_to(self, srcname, destname):
         srcname = _KeyName(srcname)
-        dstname = _KeyName(dstname)
-        partialkey = (srcname, dstname)
+        destname = _KeyName(destname)
+        partialkey = (srcname, destname)
         if self._backing_db is not None:
             backsessions = {(s.srckey, s.destkey, s.sessid): s for s in \
                                 self._backing_db.sessions_from_to(*partialkey)}
@@ -124,10 +124,10 @@ class DB(_DBinterface):
         backsessions.update(mysessions)
         sessions = backsessions
         return sorted(sessions.values(), key=lambda s: s.sessid, reverse=True)
-    def session_by_key(self, srcname, dstname, sessid):
+    def session_by_key(self, srcname, destname, sessid):
         srcname = _KeyName(srcname)
-        dstname = _KeyName(dstname)
-        seskey = (srcname, dstname, sessid)
+        destname = _KeyName(destname)
+        seskey = (srcname, destname, sessid)
         session = self._sessions.get(seskey, None)
         if (session is None) and (self._backing_db is not None):
             session = self._backing_db.session_by_key(*seskey)
@@ -150,7 +150,7 @@ class DB(_DBinterface):
             sesslst.append(session)
         if self._writethrough and self._backing_db:
             self._backing_db.update_session(session)
-    def forget_session(self, srcname, dstname, sessid):
+    def forget_session(self, srcname, destname, sessid):
         key = (_KeyName(srcname), _KeyName(destname), sessid)
         oldsess = self._sessions.get(key)
         if oldsess is not None:

@@ -58,10 +58,10 @@ class DB(object):
         """Saves a key. If it's a private key, also saves the
         associated public key."""
         raise NotImplementedError("Abstract class.")
-    def sessions_from_to(self, srcname, dstname):
-        """Fetch all current sessions from src key name to dst key name."""
+    def sessions_from_to(self, srcname, destname):
+        """Fetch all current sessions from src key name to dest key name."""
         raise NotImplementedError("Abstract class.")
-    def session_by_key(self, srcname, dstname, sessid):
+    def session_by_key(self, srcname, destname, sessid):
         """Given the source name, destination name, and session id,
         fetch the session that uniquely matches (there will be at most
         one), if any."""
@@ -69,10 +69,10 @@ class DB(object):
     def update_session(self, session):
         """Given a session, stuff it into the database."""
         raise NotImplementedError("Abstract class.")
-    def forget_session(self, srcname, dstname, sessid):
+    def forget_session(self, srcname, destname, sessid):
         """Remove a given session from the database."""
         raise NotImplementedError("Abstract class.")
-    def transport_endpoints_by_dest(self, dstname):
+    def transport_endpoints_by_dest(self, destname):
         """Given a destination name, retrieve a list of endpoints
         using various network layers that can be used to reach that
         destination."""
