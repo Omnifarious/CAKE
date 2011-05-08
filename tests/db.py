@@ -98,8 +98,7 @@ class DBTestMixin(object):
         saved_k1 = self.db.public_key_by_name(k1_name)
         self.assertEqual(KeyName(saved_k1), k1_name)
 
-    @staticmethod
-    def check_restored_session(orig, fromdb):
+    def check_restored_session(self, orig, fromdb):
         if orig is fromdb:
             return
         self.assertEqual(orig.srckey, fromdb.srckey)
@@ -135,7 +134,50 @@ class DBTestMixin(object):
         self.check_restored_session(sess1, result)
         result = tuple(self.db.sessions_from_to(*(sess1key[:2])))
         self.assertEqual(len(result), 1)
-        self.assertEqual(result[0], sess1)
+        self.check_restored_session(sess1, result[0])
+
+        sess2 = session.Session(k2_name, k1_name, False, 2,
+                                session.SymKeyData(enc_key=b'\3'*256,
+                                                   enc_nonce=b'\4'*128,
+                                                   hmac_key=b'\5'*128))
+        sess2key = (sess2.srckey, sess2.destkey, sess2.sessid)
+        with self.assertRaises(KeyError):
+            self.db.session_by_key(*sess2key)
+        self.assertEqual(tuple(self.db.sessions_from_to(*(sess2key[:2]))), ())
+        self.db.update_session(sess2)
+        result = self.db.session_by_key(*sess2key)
+        self.check_restored_session(sess2, result)
+        result = tuple(self.db.sessions_from_to(*(sess2key[:2])))
+        self.assertEqual(len(result), 1)
+        self.check_restored_session(sess2, result[0])
+
+        sess3 = session.Session(k1_name, k2_name, True, 3,
+                                session.SymKeyData(enc_key=b'\6'*256,
+                                                   enc_nonce=b'\7'*128,
+                                                   hmac_key=b'\010'*128))
+        sess3key = (sess3.srckey, sess3.destkey, sess3.sessid)
+        with self.assertRaises(KeyError):
+            self.db.session_by_key(*sess3key)
+        self.db.update_session(sess3)
+        result = self.db.session_by_key(*sess3key)
+        self.check_restored_session(sess3, result)
+        result = tuple(self.db.sessions_from_to(*(sess3key[:2])))
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result.count(sess3), 1)
+        result = result[result.index(sess3)]
+        self.check_restored_session(sess3, result)
+
+        self.db.forget_session(*sess1key)
+        with self.assertRaises(KeyError):
+            self.db.session_by_key(*sess1key)
+        result = tuple(self.db.sessions_from_to(*(sess1key[:2])))
+        self.assertEqual(len(result), 1)
+        self.assertNotIn(sess1, result)
+
+        self.db.forget_session(*sess2key)
+        with self.assertRaises(KeyError):
+            self.db.session_by_key(*sess2key)
+        self.assertEqual(tuple(self.db.sessions_from_to(*(sess2key[:2]))), ())
 
 class TestMemoryDB(DBTestMixin, unittest.TestCase):
     def setUp(self):
