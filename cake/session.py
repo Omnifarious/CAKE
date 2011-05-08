@@ -433,6 +433,9 @@ class Session(object):
                 if self._transports[transport] < byterange.end:
                     self._transports[transport] = byterange.end
 
+    def iterRanges(self):
+        return iter(self._used_regions)
+
     @property
     def transports(self):
         """A list of all the active transports that are handling this
