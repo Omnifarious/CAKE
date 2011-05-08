@@ -143,7 +143,7 @@ class DB(_DBinterface):
         key = (session.srckey, session.destkey, sessid)
         oldsess = self._sessions.get(key)
         if oldsess is not session:
-            sesslst = self._sessions_by_srcdst[key[:2]].setdefault([])
+            sesslst = self._sessions_by_srcdst.setdefault(key[:2], [])
             if oldsess is not None:
                 sesslst.remove(oldsess)
             self._sessions[key] = session
