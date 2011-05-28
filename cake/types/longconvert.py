@@ -150,6 +150,9 @@ def unpackl(bytestr):
 
 _tobyte = (chr if bytes is str else lambda x: bytes((x,)))
 
+MIN_COUNT_VAL = 0
+MAX_COUNT_VAL = 2**4080 - 1
+
 def packcount(count):
     """packcount(non-negative integer) -> string representing the count
 
