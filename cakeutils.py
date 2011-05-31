@@ -88,7 +88,7 @@ class file_as_bytestr(object):
     def _doslice(self, sliceparms):
         start, end, step = sliceparms.start, sliceparms.stop, sliceparms.step
         if step is not None:
-            raise NotImplentedError("stepping is not implemented.")
+            raise NotImplementedError("stepping is not implemented.")
         if start is None:
             start = 0;
         if start < 0:
