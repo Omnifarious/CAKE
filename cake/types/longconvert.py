@@ -77,7 +77,7 @@ from struct import pack as _pack
 from struct import unpack as _unpack
 from binascii import hexlify as _hexlify
 from binascii import unhexlify as _unhexlify
-from .errors import ParseError, NotEnoughDataError
+from cake.types.errors import ParseError, NotEnoughDataError
 
 def packl(lnum, padmultiple=0):
     """Packs the lnum (which must be convertable to a long) into a
@@ -111,18 +111,29 @@ def packl(lnum, padmultiple=0):
     """
     if lnum == 0:
         return b'\0' * padmultiple
-    elif lnum < 0:
+    elif padmultiple == 0:
+        padmultiple = 1
+    try:
+        length = (lnum.bit_length() + 7) // 8
+        remainder = length % padmultiple
+        if remainder != 0:
+            length += (padmultiple - remainder)
+        return lnum.to_bytes(length, 'big', signed=False)
+    except OverflowError:
         raise ValueError("Can only convert non-negative numbers.")
-    s = hex(lnum)[2:]
-    s = s.rstrip('L')
-    if len(s) & 1:
-        s = '0' + s
-    s = _unhexlify(s)
-    if (padmultiple != 1) and (padmultiple != 0):
-        filled_so_far = len(s) % padmultiple
-        if filled_so_far != 0:
-            s = b'\0' * (padmultiple - filled_so_far) + s
-    return s
+    except AttributeError:
+        if lnum < 0:
+            raise ValueError("Can only convert non-negative numbers.")
+        s = hex(lnum)[2:]
+        s = s.rstrip('L')
+        if len(s) & 1:
+            s = '0' + s
+        s = _unhexlify(s)
+        if padmultiple != 1:
+            filled_so_far = len(s) % padmultiple
+            if filled_so_far != 0:
+                s = b'\0' * (padmultiple - filled_so_far) + s
+        return s
 
 def unpackl(bytestr):
     """Treats a byte string as a sequence of base 256 digits
@@ -146,7 +157,10 @@ def unpackl(bytestr):
     >>> unpackl(b'\\x01\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00') == 1329227995784915872903807060280344576
     True
     """
-    return int(_hexlify(bytestr), 16) if len(bytestr) > 0 else 0
+    try:
+        return int.from_bytes(bytestr, 'big', signed=False)
+    except AttributeError:
+        return int(_hexlify(bytestr), 16) if len(bytestr) > 0 else 0
 
 _tobyte = (chr if bytes is str else lambda x: bytes((x,)))
 
