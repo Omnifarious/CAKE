@@ -266,6 +266,47 @@ class TestCompoundNumberedNested(unittest.TestCase, SerializerTestMixin):
                         (223, (222, 0, 223, 2**31 - 1), 2),
                         (223 + 8192, (223 + 8192, 127, 222 + 8192, 50), 2))
 
+class _fake_list(object):
+    def __init__(self, lenresult, lst):
+        self.lenresult = lenresult
+        self.lst = list(lst)
+    def __len__(self):
+        return self.lenresult
+    def __iter__(self):
+        return iter(self.lst)
+    def __eq__(self, other):
+        return self.lst == other
+
+class TestList(unittest.TestCase, SerializerTestMixin):
+    def setUp(self):
+        self._serializer = Serializer.List(
+            Serializer.CompoundNumbered(
+                Serializer.SmallInt(8, False),
+                Serializer.CountDelimitedByteString()
+                ))
+        fake_list = _fake_list
+        fl1 = fake_list(4, [(5, 'fred'), (6, 'barney')])
+        fl2 = fake_list(2, [(5, 'fred'), (6, 'barney'), (7, 'griselda')])
+        fl3 = fake_list(2, [(5, 'fred'), (6, 'barney')])
+        self._badvalues = ([(1, b'Fred', 5)], (1, b'Fred'), 76, fl1, fl2)
+        self._values = ([(2, b'Barney')]*5, [], [(2, b'')]*30, fl3)
+
+class TestListLimit(unittest.TestCase, SerializerTestMixin):
+    def setUp(self):
+        self._serializer = Serializer.List(
+            Serializer.CompoundNumbered(
+                Serializer.SmallInt(8, False),
+                Serializer.CountDelimitedByteString()
+                ),
+            sizelimit=30)
+        fake_list = _fake_list
+        fl1 = fake_list(4, [(5, 'fred'), (6, 'barney')])
+        fl2 = fake_list(2, [(5, 'fred'), (6, 'barney'), (7, 'griselda')])
+        fl3 = fake_list(2, [(5, 'fred'), (6, 'barney')])
+        self._badvalues = ([(1, b'Fred', 5)], [(1, b'Fred')] * 31, (1, b'Fred'),
+                           76, fl1, fl2)
+        self._values = ([(2, b'Barney')]*5, [], [(2, b'')]*30, fl3)
+
 class TestCountDelimitedByteString(unittest.TestCase, SerializerTestMixin):
     def setUp(self):
         self._serializer = Serializer.CountDelimitedByteString()

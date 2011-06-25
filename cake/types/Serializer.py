@@ -517,6 +517,71 @@ class CompoundNumbered(Serializer):
     def deserialize(self, context):
         return tuple(clazz.deserialize(context) for clazz in self._classes)
 
+class List(Serializer):
+    """This is for a variable size list of homogeneous elements. Types
+    fed in must support __len__ and iteration.
+
+    >>> testctx = StringContext()
+    >>> s = List(SmallInt(8, False))
+    >>> s.serialize(testctx, [1, 2, 3])
+    >>> b = testctx.getvalue()
+    >>> b == b'\\x03\\x01\\x02\\x03'
+    True
+    >>> testctx.reset_string(b)
+    >>> s.deserialize(testctx)
+    [1, 2, 3]
+    >>> testctx.reset_string(b)
+    >>> s = List(SmallInt(8, False), sizelimit=2)
+    >>> s.deserialize(testctx)
+    Traceback (most recent call last):
+        ...
+    ValueError: deserializing a list that says it's longer (3) than the size limit (2).
+    >>> testctx.reset_string()
+    >>> s.serialize(testctx, [1, 2, 3])
+    Traceback (most recent call last):
+        ...
+    ValueError: size of list (3) is over sizelimit of 2
+    """
+    def __init__(self, element_type, sizelimit=None):
+        super(List, self).__init__()
+        if not isinstance(element_type, Serializer):
+            raise TypeError("element_type must be derived from %r" % \
+                                (Serializer,))
+        if (sizelimit is not None) and (not isinstance(sizelimit, (int, long))):
+            raise TypeError("sizelimit must be an integer or None")
+        self._eltype = element_type
+        self._sizelimit = sizelimit
+        self._elcount = Count()
+
+    def serialize(self, context, val):
+        numels = len(val)
+        if numels < 0:
+            raise ValueError("Nonsenical negative length.")
+        if (self._sizelimit is not None) and (numels > self._sizelimit):
+            raise ValueError("size of list (%u) is over sizelimit of %u" %
+                             (numels, self._sizelimit))
+        self._elcount.serialize(context, numels)
+        for el in val:
+            if numels <= 0:
+                raise ValueError("len lied about how many elements there were.")
+            numels -= 1
+            self._eltype.serialize(context, el)
+        if numels > 0:
+            raise ValueError("len lied about how many elements there were.")
+
+    def deserialize(self, context):
+        numels = self._elcount.deserialize(context)
+        if (self._sizelimit is not None) and (self._sizelimit < numels):
+            raise ValueError("deserializing a list that says it's longer (%u) "
+                             "than the size limit (%u)." % \
+                                 (numels, self._sizelimit))
+        # Pre-allocate the list
+        lst = [None] * numels
+        # Use enumerate to avoid the range/xrange mess.
+        for idx, el in enumerate(lst):
+            lst[idx] = self._eltype.deserialize(context)
+        return lst
+
 class DeserializeTrigger(Serializer):
     """This calls a callback with the current context and deserialized
     value on deserialization. The callback is stored in the current
