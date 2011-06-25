@@ -4,3 +4,4 @@ syntax:glob
 syntax:re
 ^rawcrypto/[^/]*pract_crypto[^/]*\.so$
 ^build$
+^\.noseids$
